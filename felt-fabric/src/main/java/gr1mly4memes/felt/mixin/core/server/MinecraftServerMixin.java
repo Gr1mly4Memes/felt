@@ -8,6 +8,7 @@ import gr1mly4memes.felt.bridge.bukkit.CraftServerBridge;
 import gr1mly4memes.felt.bridge.core.command.CommandSourceBridge;
 import gr1mly4memes.felt.bridge.core.entity.EntityBridge;
 import gr1mly4memes.felt.bridge.core.server.MinecraftServerBridge;
+import gr1mly4memes.felt.bridge.core.server.network.ServerCommonPacketListenerImplBridge;
 import gr1mly4memes.felt.bridge.core.world.level.WorldBridge;
 import gr1mly4memes.felt.bridge.core.world.level.entity.PersistentEntitySectionManagerBridge;
 import gr1mly4memes.felt.mod.FeltConstants;
@@ -22,6 +23,7 @@ import gr1mly4memes.felt.mod.config.FeltConfig;
 import gr1mly4memes.felttools.mixin.Decorate;
 import gr1mly4memes.felttools.mixin.DecorationOps;
 import gr1mly4memes.felttools.mixin.Local;
+import io.papermc.paper.adventure.PaperAdventure;
 import io.papermc.paper.threadedregions.EntityScheduler;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import joptsimple.OptionSet;
@@ -30,6 +32,7 @@ import net.minecraft.ReportedException;
 import net.minecraft.util.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -44,6 +47,7 @@ import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ChunkLoadCounter;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.progress.LevelLoadListener;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.notifications.NotificationManager;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.players.PlayerList;
@@ -68,12 +72,14 @@ import org.bukkit.command.RemoteConsoleCommandSender;
 import org.bukkit.craftbukkit.CraftRegistry;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.scoreboard.CraftScoreboardManager;
+import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.server.ServerLoadEvent;
 import org.bukkit.event.world.WorldInitEvent;
 import org.bukkit.event.world.WorldLoadEvent;
 import org.bukkit.plugin.PluginLoadOrder;
 import org.objectweb.asm.Opcodes;
 import org.slf4j.Logger;
+import org.spigotmc.SpigotConfig;
 import org.spigotmc.WatchdogThread;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -82,6 +88,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
@@ -122,6 +129,16 @@ public abstract class MinecraftServerMixin extends ReentrantBlockableEventLoop<T
     // @formatter:on
 
     @Shadow private PlayerList playerList;
+
+    @Redirect(method = "kickUnlistedPlayers", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;disconnect(Lnet/minecraft/network/chat/Component;)V"))
+    private void felt$kickUnlistedPlayer(ServerGamePacketListenerImpl listener, Component original) {
+        var connection = (ServerCommonPacketListenerImplBridge) listener;
+        if (!this.playerList.isOp(connection.bridge$getPlayer().nameAndId())) {
+            connection.bridge$disconnect(PaperAdventure.asVanilla(net.kyori.adventure.text.Component.text(SpigotConfig.whitelistMessage)),
+                PlayerKickEvent.Cause.WHITELIST);
+        }
+    }
 
     @Override
     public void bridge$setRespawnWorld(ServerLevel level) {

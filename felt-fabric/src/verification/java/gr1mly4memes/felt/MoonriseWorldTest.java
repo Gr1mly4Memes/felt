@@ -88,9 +88,14 @@ public final class MoonriseWorldTest {
         }, WorldStem::new, Util.backgroundExecutor(), executor)).get(60, TimeUnit.SECONDS);
         var notifications = new NotificationManager();
         var services = new Services(null, ServicesKeySet.EMPTY, null, new net.minecraft.server.players.UserNameToIdResolver() {
-            public void add(net.minecraft.server.players.NameAndId profile) {}
-            public Optional<net.minecraft.server.players.NameAndId> get(String name) { return Optional.empty(); }
-            public Optional<net.minecraft.server.players.NameAndId> get(java.util.UUID id) { return Optional.empty(); }
+            private final java.util.concurrent.ConcurrentMap<java.util.UUID, net.minecraft.server.players.NameAndId> profiles =
+                new java.util.concurrent.ConcurrentHashMap<>();
+
+            public void add(net.minecraft.server.players.NameAndId profile) { this.profiles.put(profile.id(), profile); }
+            public Optional<net.minecraft.server.players.NameAndId> get(String name) {
+                return this.profiles.values().stream().filter(profile -> profile.name().equalsIgnoreCase(name)).findFirst();
+            }
+            public Optional<net.minecraft.server.players.NameAndId> get(java.util.UUID id) { return Optional.ofNullable(this.profiles.get(id)); }
             public void resolveOfflineUsers(boolean value) {}
             public void save() {}
         }, new net.minecraft.server.players.ProfileResolver() {

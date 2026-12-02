@@ -1,6 +1,8 @@
 package gr1mly4memes.felt;
 
 import gr1mly4memes.felt.bridge.core.world.entity.LivingEntityBridge;
+import gr1mly4memes.felt.bridge.core.world.level.WorldBridge;
+import io.papermc.paper.configuration.type.number.IntOr;
 import io.papermc.paper.event.block.PaperBlockDispenseEvent;
 import io.papermc.paper.event.entity.EntityBreakByEntityEvent;
 import io.papermc.paper.event.entity.EntityBreakEvent;
@@ -12,10 +14,13 @@ import io.papermc.paper.event.entity.EntityPotentSulfurLaunchEvent;
 import io.papermc.paper.event.entity.ItemTransportingEntitySortEvent;
 import io.papermc.paper.event.entity.SulfurCubeSwallowItemEvent;
 import io.papermc.paper.event.server.AsyncServerDataFixerRemoveBlockEntityEvent;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.OptionalInt;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -30,16 +35,21 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OminousItemSpawner;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.PortalProcessor;
 import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.entity.ai.behavior.TransportItemsBetweenContainers;
 import net.minecraft.world.entity.animal.golem.CopperGolem;
+import net.minecraft.world.entity.animal.nautilus.AbstractNautilus;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Monster;
@@ -48,29 +58,45 @@ import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.DriedGhastBlock;
 import net.minecraft.world.level.block.Portal;
+import net.minecraft.world.level.block.SnifferEggBlock;
 import net.minecraft.world.level.block.entity.PotentSulfurBlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.ticks.LevelChunkTicks;
 import org.bukkit.Material;
+import org.bukkit.craftbukkit.block.data.CraftBlockData;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockDispenseEvent;
+import org.bukkit.event.block.BlockFadeEvent;
+import org.bukkit.event.block.BlockGrowEvent;
 import org.bukkit.event.block.BlockShearEntityEvent;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPortalExitEvent;
 import org.bukkit.event.entity.EntityPortalEnterEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.EntityTameEvent;
 import org.bukkit.event.entity.EntityUnleashEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
+import org.bukkit.event.entity.ItemSpawnEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.hanging.HangingBreakEvent;
 import org.bukkit.event.player.PlayerInputEvent;
 import org.bukkit.event.player.PlayerShearEntityEvent;
@@ -94,8 +120,208 @@ final class PaperEventHooksTest {
         verifyMobBow(world, pos.above(3), plugin, EntityTypes.ILLUSIONER);
         verifyMobBow(world, pos.above(3), plugin, EntityTypes.SKELETON);
         System.out.println("Paper mob bow API: skeleton and Illusioner hand, ammunition, cancellation and replacement passed");
+        verifyHatching(world, pos.above(3), plugin);
+        verifyPotionSpawns(world, pos.above(3), plugin);
+        verifyOminousItemSpawns(world, pos.above(3), plugin);
+        verifyNautilus(world, pos.above(3), plugin);
+        PaperReconfigurationTest.verifyCommandKickCauses(world, plugin);
+        PaperReconfigurationTest.verifyTickKickCauses(world, plugin);
+        PaperReconfigurationTest.verifyQuitEvents(world, plugin);
         verifyDataFixer(world, pos, plugin);
         System.out.println("Paper event API: input, construction, break, collision, portal, sulfur, unleash and block-entity data fixing passed");
+    }
+
+    private static void verifyHatching(ServerLevel world, BlockPos pos, Plugin plugin) throws Exception {
+        var pool = pos.below();
+        var previous = world.getBlockState(pos);
+        var previousPool = world.getBlockState(pool);
+        var chunkTicks = (LevelChunkTicks<Block>) world.getChunkAt(pos).getBlockTicks();
+        var bounds = BoundingBox.fromCorners(pos, pos);
+        var config = ((WorldBridge) world).bridge$paperConfig().entities.sniffer;
+        var originalHatchTime = config.hatchTime;
+        try {
+            world.setBlock(pool, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS);
+            verifyFadeAndSpawn(world, pos, plugin, Blocks.FROGSPAWN.defaultBlockState(), Material.AIR,
+                org.bukkit.entity.EntityType.TADPOLE, CreatureSpawnEvent.SpawnReason.EGG);
+            world.setBlock(pool, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+
+            config.hatchTime = new IntOr.Default(OptionalInt.of(30));
+            var snifferEgg = Blocks.SNIFFER_EGG.defaultBlockState();
+            world.setBlock(pos, snifferEgg, Block.UPDATE_CLIENTS);
+            check(chunkTicks.getAll().anyMatch(tick -> tick.pos().equals(pos) && tick.type() == Blocks.SNIFFER_EGG
+                && tick.triggerTick() - world.getGameTime() >= 10 && tick.triggerTick() - world.getGameTime() < 310),
+                "Sniffer egg placement ignored the configured hatch time");
+            world.getBlockTicks().clearArea(bounds);
+            verifyHatchGrowth(world, pos, plugin, snifferEgg, SnifferEggBlock.HATCH, SnifferEggBlock.MAX_HATCH_LEVEL);
+            verifyFadeAndSpawn(world, pos, plugin, world.getBlockState(pos), Material.AIR,
+                org.bukkit.entity.EntityType.SNIFFER, CreatureSpawnEvent.SpawnReason.EGG);
+
+            var ghast = Blocks.DRIED_GHAST.defaultBlockState().setValue(DriedGhastBlock.WATERLOGGED, true);
+            verifyHatchGrowth(world, pos, plugin, ghast, DriedGhastBlock.HYDRATION_LEVEL, DriedGhastBlock.MAX_HYDRATION_LEVEL);
+            verifyFadeAndSpawn(world, pos, plugin, world.getBlockState(pos), Material.WATER,
+                org.bukkit.entity.EntityType.HAPPY_GHAST, CreatureSpawnEvent.SpawnReason.REHYDRATION);
+        } finally {
+            config.hatchTime = originalHatchTime;
+            world.getBlockTicks().clearArea(bounds);
+            world.setBlock(pos, previous, Block.UPDATE_CLIENTS);
+            world.setBlock(pool, previousPool, Block.UPDATE_CLIENTS);
+        }
+        System.out.println("Paper hatching API: frogspawn, sniffer egg and dried ghast cancellation, growth edits and spawn reasons passed");
+    }
+
+    private static void verifyHatchGrowth(ServerLevel world, BlockPos pos, Plugin plugin, BlockState initial,
+                                         IntegerProperty progress, int maxProgress) throws Exception {
+        world.setBlock(pos, initial, Block.UPDATE_CLIENTS);
+        var calls = new AtomicInteger();
+        try (var listener = listen(BlockGrowEvent.getHandlerList(), BlockGrowEvent.class, plugin, event -> {
+            check(event.getBlock().getX() == pos.getX() && event.getNewState().getType() == event.getBlock().getType(),
+                "Growth event reported the wrong block or proposed type");
+            event.setCancelled(calls.getAndIncrement() == 0);
+            event.getNewState().setBlockData(CraftBlockData.createData(initial.setValue(progress, maxProgress)));
+        })) {
+            initial.tick(world, pos, world.getRandom());
+            check(calls.get() == 1 && world.getBlockState(pos).equals(initial), "Canceled growth changed the block");
+            if (initial.is(Blocks.SNIFFER_EGG)) {
+                check(world.getBlockTicks().hasScheduledTick(pos, Blocks.SNIFFER_EGG), "Canceled sniffer egg growth did not retry");
+            }
+            initial.tick(world, pos, world.getRandom());
+            check(calls.get() == 2 && world.getBlockState(pos).getValue(progress) == maxProgress,
+                "Native growth overwrote the plugin's selected block data");
+        }
+    }
+
+    private static void verifyFadeAndSpawn(ServerLevel world, BlockPos pos, Plugin plugin, BlockState state,
+                                           Material faded, org.bukkit.entity.EntityType entityType,
+                                           CreatureSpawnEvent.SpawnReason reason) throws Exception {
+        world.setBlock(pos, state, Block.UPDATE_CLIENTS);
+        world.getBlockTicks().clearArea(BoundingBox.fromCorners(pos, pos));
+        var fadeCalls = new AtomicInteger();
+        var spawns = new ArrayList<org.bukkit.entity.LivingEntity>();
+        try (var fade = listen(BlockFadeEvent.getHandlerList(), BlockFadeEvent.class, plugin, event -> {
+            check(event.getNewState().getType() == faded, "Fade event proposed the wrong replacement");
+            event.setCancelled(fadeCalls.getAndIncrement() == 0);
+        }); var spawn = listen(CreatureSpawnEvent.getHandlerList(), CreatureSpawnEvent.class, plugin, event -> {
+            check(event.getEntityType() == entityType && event.getSpawnReason() == reason, "Hatch event reported the wrong spawn reason or entity");
+            spawns.add(event.getEntity());
+        })) {
+            state.tick(world, pos, world.getRandom());
+            check(fadeCalls.get() == 1 && spawns.isEmpty() && world.getBlockState(pos).equals(state),
+                "Canceled fade removed the block or spawned a creature");
+            if (state.is(Blocks.SNIFFER_EGG)) {
+                check(world.getBlockTicks().hasScheduledTick(pos, Blocks.SNIFFER_EGG), "Canceled sniffer egg hatch did not retry");
+            }
+            state.tick(world, pos, world.getRandom());
+            check(fadeCalls.get() == 2 && !spawns.isEmpty() && spawns.stream().allMatch(org.bukkit.entity.Entity::isValid),
+                "Accepted hatch did not spawn the expected creatures");
+        } finally {
+            spawns.forEach(org.bukkit.entity.Entity::remove);
+        }
+    }
+
+    private static void verifyPotionSpawns(ServerLevel world, BlockPos pos, Plugin plugin) throws Exception {
+        var host = Objects.requireNonNull(EntityTypes.PIG.create(world, EntitySpawnReason.COMMAND));
+        host.setPos(Vec3.atBottomCenterOf(pos));
+        host.getRandom().setSeed(1607);
+        for (var type : List.of(org.bukkit.entity.EntityType.SILVERFISH, org.bukkit.entity.EntityType.SLIME)) {
+            var observed = new ArrayList<org.bukkit.entity.LivingEntity>();
+            var cancel = new AtomicBoolean(true);
+            try (var listener = listen(CreatureSpawnEvent.getHandlerList(), CreatureSpawnEvent.class, plugin, event -> {
+                check(event.getEntityType() == type && event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.POTION_EFFECT,
+                    "Potion creature reported the wrong spawn reason or entity");
+                observed.add(event.getEntity());
+                event.setCancelled(cancel.get());
+            })) {
+                triggerPotionSpawn(world, host, type);
+                check(!observed.isEmpty() && observed.stream().noneMatch(org.bukkit.entity.Entity::isValid),
+                    "Canceled potion spawn created a creature");
+                observed.clear();
+                cancel.set(false);
+                triggerPotionSpawn(world, host, type);
+                check(!observed.isEmpty() && observed.stream().allMatch(org.bukkit.entity.Entity::isValid),
+                    "Allowed potion spawn did not create a creature");
+            } finally {
+                observed.forEach(org.bukkit.entity.Entity::remove);
+            }
+        }
+        System.out.println("Paper potion spawn API: infested and oozing spawns report POTION_EFFECT and honor cancellation");
+    }
+
+    private static void triggerPotionSpawn(ServerLevel world, LivingEntity host, org.bukkit.entity.EntityType type) {
+        if (type == org.bukkit.entity.EntityType.SILVERFISH) {
+            for (int i = 0; i < 64; ++i) {
+                MobEffects.INFESTED.value().onMobHurt(world, host, 0, world.damageSources().generic(), 1.0F);
+            }
+        } else {
+            MobEffects.OOZING.value().onMobRemoved(world, host, 0, Entity.RemovalReason.KILLED);
+        }
+    }
+
+    private static void verifyOminousItemSpawns(ServerLevel world, BlockPos pos, Plugin plugin) throws Exception {
+        var state = new AtomicReference<org.bukkit.entity.Entity>();
+        try (var itemListener = listen(ItemSpawnEvent.getHandlerList(), ItemSpawnEvent.class, plugin, event -> {
+            check(event.getEntity().getItemStack().getType() == Material.EMERALD, "Ominous spawner dropped the wrong item");
+            check(state.compareAndSet(null, event.getEntity()), "Ominous spawner emitted a duplicate item event");
+        }); var projectile = listen(ProjectileLaunchEvent.getHandlerList(), ProjectileLaunchEvent.class, plugin, event -> {
+            check(event.getEntityType() == org.bukkit.entity.EntityType.ARROW, "Ominous spawner launched the wrong projectile");
+            check(state.compareAndSet(null, event.getEntity()), "Ominous spawner emitted a duplicate projectile event");
+        })) {
+            for (var item : List.of(Items.EMERALD, Items.ARROW)) {
+                var spawner = OminousItemSpawner.create(world, new ItemStack(item));
+                spawner.setPos(Vec3.atBottomCenterOf(pos));
+                spawner.spawnItemAfterTicks = 0;
+                spawner.tick();
+                var spawned = state.getAndSet(null);
+                check(spawned != null && spawned.isValid(), "Ominous spawner did not add the item or projectile");
+                try {
+                    check(spawned.getEntitySpawnReason() == CreatureSpawnEvent.SpawnReason.OMINOUS_ITEM_SPAWNER,
+                        "Ominous item or projectile did not retain its spawn reason");
+                } finally {
+                    spawned.remove();
+                }
+            }
+        }
+        System.out.println("Paper ominous spawner API: dropped items and launched projectiles retain their Paper spawn reason");
+    }
+
+    private static void verifyNautilus(ServerLevel world, BlockPos pos, Plugin plugin) throws Exception {
+        var nautilus = Objects.requireNonNull(EntityTypes.NAUTILUS.create(world, EntitySpawnReason.COMMAND));
+        nautilus.setPos(Vec3.atBottomCenterOf(pos));
+        var rider = PaperReconfigurationTest.createTestPlayer(world, "NautilusFixture");
+        var api = (org.bukkit.entity.AbstractNautilus) nautilus.getBukkitEntity();
+        check(api.getInventory().getHolder() == api, "Nautilus inventory did not identify its holder");
+        rider.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.PUFFERFISH, 64));
+        nautilus.getRandom().setSeed(300);
+        var tameCalls = new AtomicInteger();
+        try (var listener = listen(EntityTameEvent.getHandlerList(), EntityTameEvent.class, plugin, event -> {
+            check(event.getEntity() == api && event.getOwner() == rider.getBukkitEntity(), "Nautilus taming reported the wrong mount or player");
+            event.setCancelled(tameCalls.getAndIncrement() == 0);
+        })) {
+            for (int i = 0; i < 32 && tameCalls.get() == 0; ++i) {
+                nautilus.mobInteract(rider, InteractionHand.MAIN_HAND);
+            }
+            check(tameCalls.get() == 1 && !nautilus.isTame(), "A canceled tame event let the player tame the Nautilus");
+            for (int i = 0; i < 32 && tameCalls.get() == 1; ++i) {
+                nautilus.mobInteract(rider, InteractionHand.MAIN_HAND);
+            }
+            check(tameCalls.get() == 2 && nautilus.isTame(), "An allowed tame event did not tame the Nautilus");
+        }
+        var effectCalls = new AtomicInteger();
+        var applyEffects = AbstractNautilus.class.getDeclaredMethod("applyEffects", Level.class);
+        applyEffects.setAccessible(true);
+        try (var listener = listen(EntityPotionEffectEvent.getHandlerList(), EntityPotionEffectEvent.class, plugin, event -> {
+            check(event.getEntity() == rider.getBukkitEntity() && event.getCause() == EntityPotionEffectEvent.Cause.NAUTILUS,
+                "Nautilus breath event reported the wrong rider or cause");
+            event.setCancelled(effectCalls.getAndIncrement() == 0);
+        })) {
+            check(rider.startRiding(nautilus, true, false), "Could not mount the Nautilus fixture");
+            applyEffects.invoke(nautilus, world);
+            check(effectCalls.get() == 1 && !rider.hasEffect(MobEffects.BREATH_OF_THE_NAUTILUS), "Canceled breath still reached the rider");
+            applyEffects.invoke(nautilus, world);
+            check(effectCalls.get() == 2 && rider.hasEffect(MobEffects.BREATH_OF_THE_NAUTILUS), "Approved breath did not reach the rider");
+        } finally {
+            rider.stopRiding();
+        }
+        System.out.println("Paper nautilus API: inventory holder, tame event and cancellable rider breath cause passed");
     }
 
     private static <T extends Monster & RangedAttackMob> void verifyMobBow(ServerLevel world, BlockPos pos,
@@ -665,7 +891,11 @@ final class PaperEventHooksTest {
     }
 
     static <E extends Event> AutoCloseable listen(HandlerList handlers, Class<E> type, Plugin plugin, Consumer<E> action) {
-        var listener = new RegisteredListener(new Listener() {}, (owner, event) -> action.accept(type.cast(event)), EventPriority.NORMAL, plugin, false);
+        var listener = new RegisteredListener(new Listener() {}, (owner, event) -> {
+            if (type.isInstance(event)) {
+                action.accept(type.cast(event));
+            }
+        }, EventPriority.NORMAL, plugin, false);
         handlers.register(listener);
         return () -> handlers.unregister(listener);
     }

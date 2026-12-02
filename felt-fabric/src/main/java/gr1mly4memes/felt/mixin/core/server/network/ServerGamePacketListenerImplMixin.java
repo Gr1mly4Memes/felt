@@ -119,7 +119,6 @@ import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.craftbukkit.event.CraftEventFactory;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.craftbukkit.inventory.CraftItemType;
-import org.bukkit.craftbukkit.util.CraftChatMessage;
 import org.bukkit.craftbukkit.util.CraftNamespacedKey;
 import org.bukkit.craftbukkit.util.LazyPlayerSet;
 import org.bukkit.entity.Player;
@@ -135,6 +134,7 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.inventory.SmithItemEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
+import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
@@ -311,10 +311,74 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
 
     @Inject(method = "removePlayerFromWorld", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lnet/minecraft/server/players/PlayerList;remove(Lnet/minecraft/server/level/ServerPlayer;)V"))
     public void felt$processQuit(CallbackInfo ci) {
-        String quitMessage = FeltCaptures.getQuitMessage();
-        if (quitMessage != null && quitMessage.length() > 0) {
-            ((PlayerListBridge) this.server.getPlayerList()).bridge$sendMessage(CraftChatMessage.fromString(quitMessage));
+        var context = ((ServerPlayerBridge) this.player).bridge$getQuitContext();
+        if (context != null && context.message() != null && !net.kyori.adventure.text.Component.empty().equals(context.message())) {
+            this.server.getPlayerList().broadcastSystemMessage(io.papermc.paper.adventure.PaperAdventure.asVanilla(context.message()), false);
         }
+    }
+
+    @Redirect(method = "tick()V", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;disconnect(Lnet/minecraft/network/chat/Component;)V"), require = 1)
+    private void felt$idleKickCause(ServerGamePacketListenerImpl listener, Component reason) {
+        this.bridge$disconnect(reason, PlayerKickEvent.Cause.IDLING);
+    }
+
+    @Redirect(method = "tickPlayer", at = @At(value = "INVOKE", ordinal = 0,
+        target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;disconnect(Lnet/minecraft/network/chat/Component;)V"), require = 1)
+    private void felt$flyingPlayerKickCause(ServerGamePacketListenerImpl listener, Component reason) {
+        var message = io.papermc.paper.configuration.GlobalConfiguration.get().messages.kick.flyingPlayer;
+        this.bridge$disconnect(io.papermc.paper.adventure.PaperAdventure.asVanilla(message), PlayerKickEvent.Cause.FLYING_PLAYER);
+    }
+
+    @Redirect(method = "tickPlayer", at = @At(value = "INVOKE", ordinal = 1,
+        target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;disconnect(Lnet/minecraft/network/chat/Component;)V"), require = 1)
+    private void felt$flyingVehicleKickCause(ServerGamePacketListenerImpl listener, Component reason) {
+        var message = io.papermc.paper.configuration.GlobalConfiguration.get().messages.kick.flyingVehicle;
+        this.bridge$disconnect(io.papermc.paper.adventure.PaperAdventure.asVanilla(message), PlayerKickEvent.Cause.FLYING_VEHICLE);
+    }
+
+    @com.llamalad7.mixinextras.injector.WrapWithCondition(method = "tickPlayer", at = @At(value = "INVOKE",
+        target = "Lorg/slf4j/Logger;warn(Ljava/lang/String;Ljava/lang/Object;)V"), require = 2, allow = 2)
+    private boolean felt$logFloatingOnlyAfterAcceptedKick(Logger logger, String message, Object playerName) {
+        return false;
+    }
+
+    @Redirect(method = "tryHandleChat", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;disconnect(Lnet/minecraft/network/chat/Component;)V"), require = 1)
+    private void felt$illegalChatCharacters(ServerGamePacketListenerImpl listener, Component reason) {
+        this.bridge$disconnectAsync(reason, PlayerKickEvent.Cause.ILLEGAL_CHARACTERS);
+    }
+
+    @Redirect(method = {"unpackAndApplyLastSeen", "handleChatAck"}, at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;disconnect(Lnet/minecraft/network/chat/Component;)V"), require = 2)
+    private void felt$chatAcknowledgementFailure(ServerGamePacketListenerImpl listener, Component reason) {
+        this.bridge$disconnectAsync(reason, PlayerKickEvent.Cause.CHAT_VALIDATION_FAILED);
+    }
+
+    @Redirect(method = "detectRateSpam", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;disconnect(Lnet/minecraft/network/chat/Component;)V"), require = 1)
+    private void felt$chatSpamKick(ServerGamePacketListenerImpl listener, Component reason) {
+        this.bridge$disconnectAsync(reason, PlayerKickEvent.Cause.SPAM);
+    }
+
+    @Redirect(method = "sendPlayerChatMessage", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;disconnect(Lnet/minecraft/network/chat/Component;)V"), require = 1)
+    private void felt$pendingChatLimit(ServerGamePacketListenerImpl listener, Component reason) {
+        this.bridge$disconnectAsync(reason, PlayerKickEvent.Cause.TOO_MANY_PENDING_CHATS);
+    }
+
+    @Redirect(method = "handleChatSessionUpdate", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;disconnect(Lnet/minecraft/network/chat/Component;)V"), require = 2)
+    private void felt$profileKeyKickCause(ServerGamePacketListenerImpl listener, Component reason) {
+        var cause = PlayerKickEvent.Cause.UNKNOWN;
+        if (reason.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents translated) {
+            cause = switch (translated.getKey()) {
+                case "multiplayer.disconnect.expired_public_key" -> PlayerKickEvent.Cause.EXPIRED_PROFILE_PUBLIC_KEY;
+                case "multiplayer.disconnect.invalid_public_key_signature" -> PlayerKickEvent.Cause.INVALID_PUBLIC_KEY_SIGNATURE;
+                default -> PlayerKickEvent.Cause.UNKNOWN;
+            };
+        }
+        this.bridge$disconnect(reason, cause);
     }
 
     /**
@@ -325,7 +389,7 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
     public void handleMoveVehicle(final ServerboundMoveVehiclePacket packetplayinvehiclemove) {
         PacketUtils.ensureRunningOnSameThread(packetplayinvehiclemove, (ServerGamePacketListenerImpl) (Object) this, this.player.level());
         if (containsInvalidValues(packetplayinvehiclemove.movingTo().position().x, packetplayinvehiclemove.movingTo().position().y, packetplayinvehiclemove.movingTo().position().z, packetplayinvehiclemove.movingTo().yRot(), packetplayinvehiclemove.movingTo().xRot())) {
-            this.disconnect(Component.translatable("multiplayer.disconnect.invalid_vehicle_movement"));
+            this.bridge$disconnect(Component.translatable("multiplayer.disconnect.invalid_vehicle_movement"), PlayerKickEvent.Cause.INVALID_VEHICLE_MOVEMENT);
         } else if (!this.updateAwaitingTeleport()) {
             Entity entity = this.player.getRootVehicle();
             if (entity != this.player && entity.getControllingPassenger() == this.player && entity == this.lastVehicle) {
@@ -511,7 +575,7 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
             this.lastBookTick = FeltConstants.currentTick - 20;
         }
         if (this.lastBookTick + 20 > FeltConstants.currentTick) {
-            this.bridge$disconnect("Book edited too quickly!");
+            this.bridge$disconnectAsync(Component.literal("Book edited too quickly!"), PlayerKickEvent.Cause.ILLEGAL_ACTION);
             return;
         }
         this.lastBookTick = FeltConstants.currentTick;
@@ -553,7 +617,7 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
     public void handleMovePlayer(ServerboundMovePlayerPacket packetplayinflying) {
         PacketUtils.ensureRunningOnSameThread(packetplayinflying, (ServerGamePacketListenerImpl) (Object) this, this.player.level());
         if (containsInvalidValues(packetplayinflying.getX(0.0D), packetplayinflying.getY(0.0D), packetplayinflying.getZ(0.0D), packetplayinflying.getYRot(0.0F), packetplayinflying.getXRot(0.0F))) {
-            this.disconnect(Component.translatable("multiplayer.disconnect.invalid_player_movement"));
+            this.bridge$disconnect(Component.translatable("multiplayer.disconnect.invalid_player_movement"), PlayerKickEvent.Cause.INVALID_PLAYER_MOVEMENT);
         } else {
             ServerLevel worldserver = this.player.level();
             if (!this.player.wonGame && !((ServerPlayerBridge) this.player).bridge$isMovementBlocked()) {
@@ -867,7 +931,7 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
                         ++this.dropCount;
                         if (this.dropCount >= 20) {
                             LOGGER.warn(this.player.getScoreboardName() + " dropped their items too quickly!");
-                            this.bridge$disconnect("You dropped your items too quickly (Hacking?)");
+                            this.bridge$disconnect(Component.literal("You dropped your items too quickly (Hacking?)"), PlayerKickEvent.Cause.ILLEGAL_ACTION);
                             return;
                         }
                     }
@@ -1010,7 +1074,7 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
 
     @Inject(method = "handleSetCarriedItem", at = @At(value = "INVOKE", shift = At.Shift.AFTER, remap = false, target = "Lorg/slf4j/Logger;warn(Ljava/lang/String;Ljava/lang/Object;)V"))
     private void felt$kickOutOfBoundClick(ServerboundSetCarriedItemPacket serverboundSetCarriedItemPacket, CallbackInfo ci) {
-        this.bridge$disconnect("Invalid hotbar selection (Hacking?)");
+        this.bridge$disconnect(Component.literal("Invalid hotbar selection (Hacking?)"), PlayerKickEvent.Cause.ILLEGAL_ACTION);
     }
 
     // InitAuther97: use more compatible injections
@@ -1237,7 +1301,7 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
         final ServerLevel world = this.player.level();
         final Entity entity = world.getEntityOrPart(packet.entityId());
         if (entity == player && !player.isSpectator()) {
-            bridge$disconnect("Cannot interact with self!");
+            bridge$disconnect(Component.literal("Cannot interact with self!"), PlayerKickEvent.Cause.SELF_INTERACTION);
             ci.cancel();
         }
     }

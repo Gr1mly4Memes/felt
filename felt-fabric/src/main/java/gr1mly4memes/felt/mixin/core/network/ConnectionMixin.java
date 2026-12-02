@@ -2,13 +2,21 @@ package gr1mly4memes.felt.mixin.core.network;
 
 import com.mojang.authlib.properties.Property;
 import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import gr1mly4memes.felt.bridge.core.network.ConnectionBridge;
+import gr1mly4memes.felt.bridge.core.server.level.ServerPlayerBridge;
+import gr1mly4memes.felt.bridge.core.server.network.ServerGamePacketListenerImplBridge;
 import gr1mly4memes.felt.mod.util.ConnectionCookieRequests;
 import gr1mly4memes.felt.mod.util.ConnectionResourcePackCallbacks;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.Channel;
+import io.netty.handler.timeout.TimeoutException;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -152,6 +160,19 @@ public class ConnectionMixin implements ConnectionBridge {
     private ChannelFuture felt$noAwaitClose(ChannelFuture future) {
         // Disconnect can run on the event loop; retain close and the native details tail.
         return future;
+    }
+
+    @WrapOperation(method = "exceptionCaught", at = @At(value = "INVOKE", target = "Lio/netty/channel/Channel;isOpen()Z"))
+    private boolean felt$recordTransportQuitReason(Channel channel, Operation<Boolean> original, @Local(argsOnly = true) Throwable cause) {
+        boolean open = original.call(channel);
+        var listener = ((Connection) (Object) this).getPacketListener();
+        if (open && listener instanceof ServerGamePacketListenerImplBridge play
+            && play.bridge$getPlayer() instanceof ServerPlayerBridge player
+            && player.bridge$getQuitContext() == null) {
+            var reason = cause instanceof TimeoutException ? PlayerQuitEvent.QuitReason.TIMED_OUT : PlayerQuitEvent.QuitReason.ERRONEOUS_STATE;
+            player.bridge$setQuitContext(new ServerPlayerBridge.QuitContext(reason, null));
+        }
+        return open;
     }
 
     @Inject(method = "channelInactive(Lio/netty/channel/ChannelHandlerContext;)V", at = @At("HEAD"))

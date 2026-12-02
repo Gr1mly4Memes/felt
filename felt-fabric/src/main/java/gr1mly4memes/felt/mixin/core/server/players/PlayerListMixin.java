@@ -18,7 +18,6 @@ import gr1mly4memes.felt.bridge.core.world.level.WorldBridge;
 import gr1mly4memes.felt.bridge.core.world.clock.ServerClockOwnerBridge;
 import gr1mly4memes.felt.mod.server.FeltServer;
 import gr1mly4memes.felt.mod.server.world.border.FeltBorderChangeListener;
-import gr1mly4memes.felt.mod.util.FeltCaptures;
 import gr1mly4memes.felt.mod.util.Blackhole;
 import gr1mly4memes.felttools.mixin.Decorate;
 import gr1mly4memes.felttools.mixin.DecorationOps;
@@ -294,16 +293,22 @@ public abstract class PlayerListMixin implements PlayerListBridge {
 
     @Inject(method = "remove", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/PlayerList;save(Lnet/minecraft/server/level/ServerPlayer;)V"))
     private void felt$playerQuitPre(ServerPlayer playerIn, CallbackInfo ci) {
+        var bridge = (ServerPlayerBridge) playerIn;
+        var player = bridge.bridge$getBukkitEntity();
         if (playerIn.inventoryMenu != playerIn.containerMenu) {
-            ((ServerPlayerBridge) playerIn).bridge$getBukkitEntity().closeInventory();
+            bridge.bridge$closeContainer(org.bukkit.event.inventory.InventoryCloseEvent.Reason.DISCONNECT);
         }
-        var quitMessage = FeltCaptures.getQuitMessage();
-        PlayerQuitEvent playerQuitEvent = new PlayerQuitEvent(((ServerPlayerBridge) playerIn).bridge$getBukkitEntity(), quitMessage != null ? quitMessage : "\u00A7e" + playerIn.getScoreboardName() + " left the game");
+        var context = bridge.bridge$getQuitContext();
+        var reason = context == null ? PlayerQuitEvent.QuitReason.DISCONNECTED : context.reason();
+        var name = io.papermc.paper.configuration.GlobalConfiguration.get().messages.useDisplayNameInQuitMessage
+            ? player.displayName() : PaperAdventure.asAdventure(playerIn.getDisplayName());
+        var quitMessage = reason == PlayerQuitEvent.QuitReason.KICKED ? context.message()
+            : net.kyori.adventure.text.Component.translatable("multiplayer.player.left", net.kyori.adventure.text.format.NamedTextColor.YELLOW, name);
+        PlayerQuitEvent playerQuitEvent = new PlayerQuitEvent(player, quitMessage, reason);
         cserver.getPluginManager().callEvent(playerQuitEvent);
-        ((ServerPlayerBridge) playerIn).bridge$getBukkitEntity().disconnect();
-        // playerIn.doTick();
-        FeltCaptures.captureQuitMessage(playerQuitEvent.getQuitMessage());
-        cserver.getScoreboardManager().removePlayer(((ServerPlayerBridge) playerIn).bridge$getBukkitEntity());
+        player.disconnect();
+        bridge.bridge$setQuitContext(new ServerPlayerBridge.QuitContext(reason, playerQuitEvent.quitMessage()));
+        cserver.getScoreboardManager().removePlayer(player);
     }
 
     @Decorate(method = "sendLevelInfo", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;send(Lnet/minecraft/network/protocol/Packet;)V"))

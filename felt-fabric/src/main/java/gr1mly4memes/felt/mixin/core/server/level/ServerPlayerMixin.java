@@ -121,6 +121,18 @@ import java.util.function.Consumer;
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin extends PlayerMixin implements ServerPlayerBridge {
 
+    @Unique private volatile QuitContext felt$quitContext;
+
+    @Override
+    public QuitContext bridge$getQuitContext() {
+        return this.felt$quitContext;
+    }
+
+    @Override
+    public void bridge$setQuitContext(QuitContext context) {
+        this.felt$quitContext = context;
+    }
+
     // @formatter:off
     @Shadow @Final public MinecraftServer server;
     @Shadow @Final public ServerPlayerGameMode gameMode;

@@ -14,6 +14,7 @@ import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSpawnChangeEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
@@ -22,6 +23,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public interface ServerPlayerBridge extends PlayerBridge {
+
+    record QuitContext(PlayerQuitEvent.QuitReason reason, @Nullable Component message) {}
+
+    @Nullable QuitContext bridge$getQuitContext();
+
+    void bridge$setQuitContext(QuitContext context);
 
     boolean bridge$setPostEffects(java.util.Collection<net.minecraft.resources.Identifier> postEffects);
 

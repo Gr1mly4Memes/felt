@@ -2,6 +2,8 @@ package gr1mly4memes.felt.mixin.core.server.network;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import gr1mly4memes.felt.bridge.core.network.ConnectionBridge;
 import gr1mly4memes.felt.bridge.core.server.level.ServerPlayerBridge;
 import gr1mly4memes.felt.bridge.core.server.network.ServerCommonPacketListenerImplBridge;
@@ -11,17 +13,14 @@ import gr1mly4memes.felt.bridge.core.server.MinecraftServerBridge;
 import gr1mly4memes.felt.mod.mixins.annotation.CreateConstructor;
 import gr1mly4memes.felt.mod.mixins.annotation.ShadowConstructor;
 import gr1mly4memes.felt.mod.server.FeltServer;
-import gr1mly4memes.felt.mod.util.FeltCaptures;
-import gr1mly4memes.felttools.mixin.Decorate;
-import gr1mly4memes.felttools.mixin.DecorationOps;
 import io.papermc.paper.adventure.PaperAdventure;
 import io.papermc.paper.adventure.providers.ClickCallbackProviderImpl;
+import io.papermc.paper.configuration.GlobalConfiguration;
 import io.papermc.paper.connection.PlayerCommonConnection;
 import io.papermc.paper.event.player.PaperPlayerCustomClickEvent;
 import io.netty.channel.ChannelFutureListener;
 import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import net.minecraft.ChatFormatting;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.DisconnectionDetails;
@@ -29,7 +28,6 @@ import net.minecraft.network.PacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
-import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
@@ -45,9 +43,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
-import org.bukkit.craftbukkit.util.CraftChatMessage;
 import org.bukkit.craftbukkit.util.Waitable;
 import org.bukkit.event.player.PlayerKickEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
@@ -192,17 +190,38 @@ public abstract class ServerCommonPacketListenerImplMixin implements ServerCommo
         }
     }
 
-    @Decorate(method = "disconnect(Lnet/minecraft/network/DisconnectionDetails;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;send(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;)V"))
-    private void felt$kickEvent(Connection instance, Packet<?> packet, ChannelFutureListener listener, DisconnectionDetails disconnectionDetails) throws Throwable {
-        if (this.processedDisconnect) {
-            DecorationOps.cancel().invoke();
+    @Override
+    public void bridge$disconnectAsync(Component reason, PlayerKickEvent.Cause cause) {
+        if (this.cserver.isPrimaryThread()) {
+            this.bridge$disconnect(reason, cause);
             return;
         }
+        var channel = this.connection.channel;
+        boolean resumeReads = channel != null && channel.config().isAutoRead();
+        this.connection.setReadOnly();
+        ((MinecraftServerBridge) this.server).bridge$queuedProcess(() -> {
+            try {
+                this.bridge$disconnect(reason, cause);
+            } finally {
+                if (resumeReads && this.connection.channel == channel && channel.isActive() && !this.processedDisconnect) {
+                    channel.config().setAutoRead(true);
+                }
+            }
+        });
+    }
+
+    @Inject(method = "disconnect(Lnet/minecraft/network/DisconnectionDetails;)V", at = @At("HEAD"), cancellable = true)
+    private void felt$kickEvent(CallbackInfo ci, @Local(argsOnly = true) LocalRef<DisconnectionDetails> details) {
+        if (this.processedDisconnect || !this.connection.isConnected()) {
+            ci.cancel();
+            return;
+        }
+        DisconnectionDetails original = details.get();
         if (!this.cserver.isPrimaryThread()) {
             Waitable<?> waitable = new Waitable<>() {
                 @Override
                 protected Object evaluate() {
-                    disconnect(disconnectionDetails);
+                    disconnect(original);
                     return null;
                 }
             };
@@ -216,31 +235,41 @@ public abstract class ServerCommonPacketListenerImplMixin implements ServerCommo
             } catch (ExecutionException e) {
                 throw new RuntimeException(e);
             }
-            DecorationOps.cancel().invoke();
+            ci.cancel();
             return;
         }
-        boolean inGame = this instanceof ServerGamePacketListenerImplBridge;
-        if (inGame) {
+        if (this instanceof ServerGamePacketListenerImplBridge) {
             // Consume before callbacks so an ordinary reentrant disconnect remains UNKNOWN.
             PlayerKickEvent.Cause cause = this.felt$kickCause;
             this.felt$kickCause = PlayerKickEvent.Cause.UNKNOWN;
-            String leaveMessage = ChatFormatting.YELLOW + this.player.getScoreboardName() + " left the game.";
-            var serializer = LegacyComponentSerializer.legacySection();
-            PlayerKickEvent event = new PlayerKickEvent(getCraftPlayer(), serializer.deserialize(CraftChatMessage.fromComponent(disconnectionDetails.reason())), serializer.deserialize(leaveMessage), cause);
+            CraftPlayer player = this.getCraftPlayer();
+            var name = GlobalConfiguration.get().messages.useDisplayNameInQuitMessage
+                ? player.displayName() : net.kyori.adventure.text.Component.text(this.player.getScoreboardName());
+            var leaveMessage = net.kyori.adventure.text.Component.translatable("multiplayer.player.left", NamedTextColor.YELLOW, name);
+            PlayerKickEvent event = new PlayerKickEvent(player, PaperAdventure.asAdventure(original.reason()), leaveMessage, cause);
             if (this.cserver.getServer().isRunning()) {
                 this.cserver.getPluginManager().callEvent(event);
             }
             if (event.isCancelled()) {
-                DecorationOps.cancel().invoke();
+                ci.cancel();
                 return;
             }
-            FeltCaptures.captureQuitMessage(event.getLeaveMessage());
-            Component textComponent = CraftChatMessage.fromString(event.getReason(), true)[0];
-            packet = new ClientboundDisconnectPacket(textComponent);
+            ((ServerPlayerBridge) this.player).bridge$setQuitContext(
+                new ServerPlayerBridge.QuitContext(PlayerQuitEvent.QuitReason.KICKED, event.leaveMessage()));
+            switch (cause) {
+                case FLYING_PLAYER -> LOGGER.warn("{} was kicked for floating too long!", this.player.getPlainTextName());
+                case FLYING_VEHICLE -> LOGGER.warn("{} was kicked for floating a vehicle too long!", this.player.getPlainTextName());
+                default -> {}
+            }
+            details.set(new DisconnectionDetails(PaperAdventure.asVanilla(event.reason()), original.report(), original.bugReportLink()));
         }
-        DecorationOps.callsite().invoke(instance, packet, listener);
-        if (inGame) {
-            this.onDisconnect(disconnectionDetails);
+    }
+
+    @Inject(method = "disconnect(Lnet/minecraft/network/DisconnectionDetails;)V", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
+        target = "Lnet/minecraft/network/Connection;send(Lnet/minecraft/network/protocol/Packet;Lio/netty/channel/ChannelFutureListener;)V"))
+    private void felt$finishGameDisconnect(DisconnectionDetails details, CallbackInfo ci) {
+        if (this instanceof ServerGamePacketListenerImplBridge) {
+            this.onDisconnect(details);
         }
     }
 

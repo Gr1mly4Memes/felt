@@ -250,20 +250,6 @@ public class FeltCaptures {
         }
     }
 
-    private static String quitMessage;
-
-    public static void captureQuitMessage(String quitMessage) {
-        FeltCaptures.quitMessage = quitMessage;
-    }
-
-    public static String getQuitMessage() {
-        try {
-            return quitMessage;
-        } finally {
-            quitMessage = null;
-        }
-    }
-
     private static Direction placeEventDirection;
 
     public static void capturePlaceEventDirection(Direction direction) {

@@ -16,6 +16,7 @@ public interface ServerCommonPacketListenerImplBridge {
     void bridge$disconnect(String s);
 
     void bridge$disconnect(Component component, PlayerKickEvent.Cause cause);
+    void bridge$disconnectAsync(Component component, PlayerKickEvent.Cause cause);
 
     void bridge$registerResourcePackCallback(java.util.UUID id, net.kyori.adventure.resource.ResourcePackCallback callback);
 

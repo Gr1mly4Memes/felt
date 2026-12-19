@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/util/DummyLevelAccessor.java b/paper-server/src/main/java/org/bukkit/craftbukkit/util/DummyLevelAccessor.java
+index f8818ccef5..c31a8d997d 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/util/DummyLevelAccessor.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/util/DummyLevelAccessor.java
-@@ -213,17 +213,14 @@
+@@ -208,17 +208,14 @@ public class DummyLevelAccessor implements WorldGenLevel {
          return Fluids.EMPTY.defaultFluidState(); // SPIGOT-6634
      }
  

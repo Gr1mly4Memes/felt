@@ -1,5 +1,6 @@
 diff --git a/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/MoonriseTicketManager.java b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/MoonriseTicketManager.java
 new file mode 100644
+index 0000000000..8a517f33e9
 --- /dev/null
 +++ b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/MoonriseTicketManager.java
 @@ -0,0 +1,785 @@

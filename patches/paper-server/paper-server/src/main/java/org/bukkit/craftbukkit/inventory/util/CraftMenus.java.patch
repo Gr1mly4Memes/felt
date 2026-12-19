@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/util/CraftMenus.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/util/CraftMenus.java
+index 7df2b8dd12..8e9288deaf 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/util/CraftMenus.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/util/CraftMenus.java
-@@ -50,7 +50,8 @@
+@@ -50,7 +50,8 @@ public final class CraftMenus {
  
      // This is a temporary measure that will likely be removed with the rewrite of HumanEntity#open[] methods
      public static void openMerchantMenu(final ServerPlayer player, final MerchantMenu merchant) {

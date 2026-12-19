@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftShulkerBullet.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftShulkerBullet.java
+index 9a1a581e52..7a40de3e86 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftShulkerBullet.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftShulkerBullet.java
-@@ -17,7 +17,9 @@
+@@ -17,7 +17,9 @@ public class CraftShulkerBullet extends AbstractProjectile implements ShulkerBul
  
      @Override
      public org.bukkit.entity.Entity getTarget() {

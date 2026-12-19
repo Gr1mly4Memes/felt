@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/VanillaWorldMigration.java b/paper-server/src/main/java/io/papermc/paper/world/migration/VanillaWorldMigration.java
+index 00ab529b50..9e18cae0c3 100644
 --- a/paper-server/src/main/java/io/papermc/paper/world/migration/VanillaWorldMigration.java
 +++ b/paper-server/src/main/java/io/papermc/paper/world/migration/VanillaWorldMigration.java
 @@ -1,6 +1,5 @@
@@ -8,7 +9,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/Vanilla
  import com.mojang.serialization.Dynamic;
  import io.papermc.paper.world.saveddata.PaperLevelOverrides;
  import io.papermc.paper.world.saveddata.PaperWorldMetadata;
-@@ -21,16 +20,17 @@
+@@ -21,16 +20,17 @@ import net.minecraft.world.level.saveddata.WanderingTraderData;
  import net.minecraft.world.level.saveddata.WeatherData;
  import net.minecraft.world.level.storage.LevelData;
  import net.minecraft.world.level.storage.LevelResource;
@@ -28,7 +29,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/Vanilla
  
      private VanillaWorldMigration() {
      }
-@@ -147,7 +147,7 @@
+@@ -147,7 +147,7 @@ final class VanillaWorldMigration {
              return null;
          }
  

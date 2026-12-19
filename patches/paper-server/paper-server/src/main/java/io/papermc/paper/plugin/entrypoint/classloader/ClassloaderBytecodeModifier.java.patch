@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/ClassloaderBytecodeModifier.java b/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/ClassloaderBytecodeModifier.java
+index 93b5196a96..a709af266a 100644
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/ClassloaderBytecodeModifier.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/ClassloaderBytecodeModifier.java
-@@ -11,7 +11,7 @@
+@@ -11,7 +11,7 @@ public interface ClassloaderBytecodeModifier {
          return Provider.INSTANCE;
      }
  

@@ -44,8 +44,8 @@ dependencies {
     shadowBundle(project(':felt-paper-api')) { transitive = false }
     implementation "org.jline:jline:${jline_version}"
     shadowBundle("org.jline:jline:${jline_version}") { transitive = false }
-    implementation("io.netty:netty-codec-haproxy:4.2.16.Final") { transitive = false }
-    shadowBundle("io.netty:netty-codec-haproxy:4.2.16.Final") { transitive = false }
+    implementation("io.netty:netty-codec-haproxy:${paper_netty_version}") { transitive = false }
+    shadowBundle("io.netty:netty-codec-haproxy:${paper_netty_version}") { transitive = false }
 
     implementation "me.lucko:fabric-permissions-api:${fabric_permissions_api_version}"
     include "me.lucko:fabric-permissions-api:${fabric_permissions_api_version}"
@@ -53,7 +53,9 @@ dependencies {
     common(project(':bootstrap')) { transitive = false }
     shadowBundle(project(':bootstrap')) { transitive = false }
 
-    implementation "org.spongepowered:configurate-yaml:${configurate_paper_version}"
+    implementation "org.geysermc.configurate:configurate-yaml:${configurate_paper_version}"
+    implementation platform("io.papermc.pearl:pearl-bom:${paper_pearl_version}")
+    implementation "io.papermc.pearl:pearl-console-log4j"
     implementation("com.googlecode.json-simple:json-simple:${json_simple_version}") { transitive = false }
     implementation platform("net.kyori:adventure-bom:${adventure_version}")
     implementation "net.kyori:adventure-text-serializer-ansi"

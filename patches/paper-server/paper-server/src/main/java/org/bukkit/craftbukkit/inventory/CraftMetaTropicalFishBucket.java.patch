@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaTropicalFishBucket.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaTropicalFishBucket.java
+index a3ffefcc0f..8b7040e74f 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaTropicalFishBucket.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaTropicalFishBucket.java
-@@ -40,7 +40,7 @@
+@@ -40,7 +40,7 @@ public class CraftMetaTropicalFishBucket extends CraftMetaItem implements Tropic
      private @Nullable CompoundTag entityTag;
      private @Nullable CompoundTag bucketEntityTag;
  

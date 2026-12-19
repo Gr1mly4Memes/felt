@@ -24,7 +24,6 @@ import gr1mly4memes.felttools.mixin.DecorationOps;
 import gr1mly4memes.felttools.mixin.Eject;
 import gr1mly4memes.felttools.mixin.Local;
 import io.papermc.paper.adventure.PaperAdventure;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.network.Connection;
@@ -87,7 +86,6 @@ import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerSpawnChangeEvent;
-import org.spigotmc.SpigotConfig;
 import org.spigotmc.event.player.PlayerSpawnLocationEvent;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -96,7 +94,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -281,14 +278,6 @@ public abstract class PlayerListMixin implements PlayerListBridge {
         if (craft.getHandleRaw() == player && !craft.taskScheduler.isRetired()) {
             craft.taskScheduler.retire();
         }
-    }
-
-    @ModifyArg(method = "removeAll()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;disconnect(Lnet/minecraft/network/chat/Component;)V"), index = 0, require = 1)
-    private Component felt$restartDisconnectMessage(Component original) {
-        if (((MinecraftServerBridge) this.server).bridge$isRestarting()) {
-            return PaperAdventure.asVanilla(LegacyComponentSerializer.legacySection().deserialize(SpigotConfig.restartMessage));
-        }
-        return original;
     }
 
     @Inject(method = "remove", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/PlayerList;save(Lnet/minecraft/server/level/ServerPlayer;)V"))

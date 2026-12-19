@@ -10,7 +10,6 @@ import gr1mly4memes.felttools.mixin.Decorate;
 import gr1mly4memes.felttools.mixin.DecorationOps;
 import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.food.FoodProperties;
@@ -111,7 +110,7 @@ public abstract class FoodDataMixin implements FoodDataBridge {
         this.felt$eatStack = null;
         int deltaFoodLevel = foodLevelIn;
         if (this.entityhuman != null && stack != null) {
-            int newFoodLevel = Mth.clamp(this.foodLevel + foodLevelIn, 0, 20);
+            int newFoodLevel = Math.clamp(this.foodLevel + foodLevelIn, 0, 20);
             FoodLevelChangeEvent event = CraftEventFactory.callFoodLevelChangeEvent(this.entityhuman, newFoodLevel, stack);
             if (event.isCancelled()) {
                 return;
@@ -132,7 +131,7 @@ public abstract class FoodDataMixin implements FoodDataBridge {
         return result;
     }
 
-    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;heal(F)V"))
+    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;healNaturally(F)V"))
     public void felt$heal(ServerPlayer player, CallbackInfo ci) {
         if (entityhuman == null) {
             entityhuman = player;

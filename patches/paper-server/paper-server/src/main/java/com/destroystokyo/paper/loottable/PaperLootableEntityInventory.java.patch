@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/com/destroystokyo/paper/loottable/PaperLootableEntityInventory.java b/paper-server/src/main/java/com/destroystokyo/paper/loottable/PaperLootableEntityInventory.java
+index 5c57acc95f..b22e58aee1 100644
 --- a/paper-server/src/main/java/com/destroystokyo/paper/loottable/PaperLootableEntityInventory.java
 +++ b/paper-server/src/main/java/com/destroystokyo/paper/loottable/PaperLootableEntityInventory.java
-@@ -16,7 +16,7 @@
+@@ -16,7 +16,7 @@ public interface PaperLootableEntityInventory extends LootableEntityInventory, P
  
      @Override
      default PaperLootableInventoryData lootableDataForAPI() {

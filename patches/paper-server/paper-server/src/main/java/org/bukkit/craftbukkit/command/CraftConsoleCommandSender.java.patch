@@ -1,16 +1,17 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/command/CraftConsoleCommandSender.java b/paper-server/src/main/java/org/bukkit/craftbukkit/command/CraftConsoleCommandSender.java
+index f8753cf0d2..c06b78767c 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/command/CraftConsoleCommandSender.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/command/CraftConsoleCommandSender.java
-@@ -88,10 +88,41 @@
+@@ -88,7 +88,38 @@ public class CraftConsoleCommandSender extends ServerCommandSender implements Co
  
      @Override
      public void sendMessage(final net.kyori.adventure.text.Component message) {
 -        this.sendRawMessage(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().serialize(message));
 +        this.sendRawMessage(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().serialize(
 +            net.kyori.adventure.translation.GlobalTranslator.render(message, java.util.Locale.getDefault())));
-     }
- 
-     @Override
++    }
++
++    @Override
 +    public void sendMessage(final net.kyori.adventure.text.Component message, final net.kyori.adventure.chat.ChatType.Bound boundChatType) {
 +        this.sendMessage(decorateMessage(message, boundChatType,
 +            ((org.bukkit.craftbukkit.CraftServer) this.getServer()).getServer().registryAccess()));
@@ -38,9 +39,6 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/command/CraftCons
 +            io.papermc.paper.adventure.PaperAdventure.asVanilla(boundChatType.name()),
 +            java.util.Optional.ofNullable(io.papermc.paper.adventure.PaperAdventure.asVanilla(boundChatType.target())));
 +        return io.papermc.paper.adventure.PaperAdventure.asAdventure(bound.decorate(io.papermc.paper.adventure.PaperAdventure.asVanilla(message)));
-+    }
-+
-+    @Override
-     public boolean hasPermission(String name) {
-         return io.papermc.paper.configuration.GlobalConfiguration.get().console.hasAllPermissions || super.hasPermission(name);
      }
+ 
+     @Override

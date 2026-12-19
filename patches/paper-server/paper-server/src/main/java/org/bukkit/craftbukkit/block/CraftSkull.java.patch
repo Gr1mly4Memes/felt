@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftSkull.java b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftSkull.java
+index 9fd65a76a9..3658923784 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftSkull.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftSkull.java
-@@ -88,9 +88,9 @@
+@@ -88,9 +88,9 @@ public class CraftSkull extends CraftBlockEntityState<SkullBlockEntity> implemen
              return false;
          }
  

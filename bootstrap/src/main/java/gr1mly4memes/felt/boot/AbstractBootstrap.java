@@ -105,7 +105,7 @@ public interface AbstractBootstrap {
     }
 
     default void setupMod(FeltPlatform platform, boolean extract) throws Exception {
-        FeltVersion.setVersion(FeltVersion.V26_3);
+        FeltVersion.setVersion(FeltVersion.V26_4);
         FeltPlatform.setPlatform(platform);
         if (!extract && Boolean.getBoolean("fabric.development")) {
             LogManager.getLogger("Felt").info("Running Felt from development source roots");

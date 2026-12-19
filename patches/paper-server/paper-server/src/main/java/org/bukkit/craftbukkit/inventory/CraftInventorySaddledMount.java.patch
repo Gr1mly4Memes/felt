@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventorySaddledMount.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventorySaddledMount.java
+index bd7877a5dd..be60785e47 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventorySaddledMount.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventorySaddledMount.java
-@@ -2,13 +2,16 @@
+@@ -2,13 +2,16 @@ package org.bukkit.craftbukkit.inventory;
  
  import com.google.common.base.Preconditions;
  import net.minecraft.world.Container;
@@ -19,7 +20,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftIn
      private final Container bodyArmorInventory;
      private final Container saddleInventory;
  
-@@ -20,12 +23,12 @@
+@@ -20,12 +23,12 @@ public class CraftInventorySaddledMount extends CraftInventory implements Saddle
  
      @Override
      public ItemStack getSaddle() {
@@ -34,7 +35,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftIn
      }
  
      public Container getMainInventory() {
-@@ -41,11 +44,11 @@
+@@ -41,11 +44,11 @@ public class CraftInventorySaddledMount extends CraftInventory implements Saddle
      }
  
      public ItemStack getArmor() {
@@ -48,7 +49,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftIn
      }
  
      @Override
-@@ -62,11 +65,11 @@
+@@ -62,11 +65,11 @@ public class CraftInventorySaddledMount extends CraftInventory implements Saddle
      public ItemStack[] getContents() {
          ItemStack[] items = new ItemStack[this.getSize()];
  
@@ -64,7 +65,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftIn
              items[i] = item.isEmpty() ? null : CraftItemStack.asBukkitMirror(item);
          }
  
-@@ -77,29 +80,29 @@
+@@ -77,29 +80,29 @@ public class CraftInventorySaddledMount extends CraftInventory implements Saddle
      public void setContents(ItemStack[] items) {
          Preconditions.checkArgument(items.length <= this.getSize(), "Invalid inventory size (%s); expected %s or less", items.length, this.getSize());
  
@@ -102,7 +103,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftIn
                  shiftedIndex--;
              }
  
-@@ -110,16 +113,16 @@
+@@ -110,16 +113,16 @@ public class CraftInventorySaddledMount extends CraftInventory implements Saddle
  
      @Override
      public void setItem(final int index, final ItemStack item) {

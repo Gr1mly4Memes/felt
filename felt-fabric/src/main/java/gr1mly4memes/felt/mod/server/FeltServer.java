@@ -86,6 +86,13 @@ public class FeltServer {
     @SuppressWarnings("ConstantConditions")
     public static CraftServer createOrLoad(DedicatedServer console, PlayerList playerList) {
         if (server == null) {
+            var options = ((MinecraftServerBridge) console).bridge$getOptions();
+            try {
+                paperConfigurations = io.papermc.paper.configuration.PaperConfigurationsInitializer.create(options);
+                paperConfigurations.initializeGlobalConfiguration(console);
+            } catch (Exception exception) {
+                throw new IllegalStateException("Cannot initialize global Paper configuration", exception);
+            }
             try {
                 server = new CraftServer(console, playerList);
                 ((MinecraftServerBridge) console).bridge$setServer(server);
@@ -99,16 +106,11 @@ public class FeltServer {
                 LOGGER.info("registry.begin");
                 BukkitRegistry.registerAll(console);
                 try {
-                    paperConfigurations = io.papermc.paper.configuration.PaperConfigurations.setup(
-                        java.nio.file.Path.of("paper.yml"),
-                        java.nio.file.Path.of(io.papermc.paper.configuration.PaperConfigurations.CONFIG_DIR),
-                        server.getWorldContainer().toPath(), new File("./spigot.yml"));
-                    SpigotConfig.init(new File("./spigot.yml"));
-                    paperConfigurations.initializeGlobalConfiguration(console.registryAccess());
+                    SpigotConfig.init((File) options.valueOf("spigot-settings"));
                     ((MinecraftServerBridge) console).bridge$setConsole(new TerminalConsoleCommandSender());
                     paperConfigurations.initializeWorldDefaultsConfiguration(console.registryAccess());
                 } catch (Exception exception) {
-                    throw new IllegalStateException("Cannot initialize Paper configuration", exception);
+                    throw new IllegalStateException("Cannot initialize world defaults configuration", exception);
                 }
                 SpigotConfig.registerCommands();
                 Bukkit.getCommandMap().register("felt", new ModListCommand("mods"));

@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/org/spigotmc/RestartCommand.java b/paper-server/src/main/java/org/spigotmc/RestartCommand.java
+index d58c19bb92..7affe094ed 100644
 --- a/paper-server/src/main/java/org/spigotmc/RestartCommand.java
 +++ b/paper-server/src/main/java/org/spigotmc/RestartCommand.java
 @@ -1,8 +1,8 @@
@@ -11,7 +12,7 @@ diff --git a/paper-server/src/main/java/org/spigotmc/RestartCommand.java b/paper
  import net.minecraft.server.level.ServerPlayer;
  import org.bukkit.command.Command;
  import org.bukkit.command.CommandSender;
-@@ -73,7 +73,7 @@
+@@ -73,7 +73,7 @@ public class RestartCommand extends Command {
              System.exit(0);
          } else {
              // Mark the server to shutdown at the end of the tick
@@ -20,7 +21,7 @@ diff --git a/paper-server/src/main/java/org/spigotmc/RestartCommand.java b/paper
  
              // wait 10 seconds to see if we're actually going to try shutdown
              try {
-@@ -82,7 +82,7 @@
+@@ -82,7 +82,7 @@ public class RestartCommand extends Command {
  
              // Check if we've actually hit a state where the server is going to safely shutdown
              // if we have, let the server stop as usual

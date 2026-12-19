@@ -6,6 +6,7 @@ import net.kyori.adventure.text.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -580,7 +581,7 @@ final class PaperDispenserApiTest {
 
     private static ItemStack dispense(BlockSource source, ItemStack stack) {
         var block = (DispenserBlock) source.state().getBlock();
-        return block.getDispenseMethod(source.level(), stack).dispense(source, stack);
+        return DispenseBehavior.dispense(block.getDispenseMethods(source.level(), stack), source, stack);
     }
 
     private static void checkItem(BlockSource source, ItemStack stack, BlockDispenseEvent event) {

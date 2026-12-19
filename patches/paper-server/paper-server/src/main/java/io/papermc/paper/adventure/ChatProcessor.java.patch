@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor.java b/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor.java
+index 1e0e0a8963..24d9d1b841 100644
 --- a/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor.java
 +++ b/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor.java
 @@ -1,5 +1,9 @@
@@ -11,7 +12,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor
  import io.papermc.paper.chat.ChatRenderer;
  import io.papermc.paper.event.player.AbstractChatEvent;
  import io.papermc.paper.event.player.AsyncChatEvent;
-@@ -20,7 +24,6 @@
+@@ -20,7 +24,6 @@ import net.kyori.adventure.audience.ForwardingAudience;
  import net.kyori.adventure.key.Key;
  import net.kyori.adventure.text.Component;
  import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -19,7 +20,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor
  import net.minecraft.Optionull;
  import net.minecraft.util.Util;
  import net.minecraft.core.registries.Registries;
-@@ -31,8 +34,8 @@
+@@ -31,8 +34,8 @@ import net.minecraft.resources.ResourceKey;
  import net.minecraft.resources.Identifier;
  import net.minecraft.server.MinecraftServer;
  import net.minecraft.server.level.ServerPlayer;
@@ -29,7 +30,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor
  import org.bukkit.craftbukkit.entity.CraftPlayer;
  import org.bukkit.craftbukkit.util.LazyPlayerSet;
  import org.bukkit.craftbukkit.util.Waitable;
-@@ -50,7 +53,7 @@
+@@ -50,7 +53,7 @@ import static net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializ
  
  @DefaultQualifier(NonNull.class)
  public final class ChatProcessor {
@@ -38,7 +39,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor
      static final String DEFAULT_LEGACY_FORMAT = "<%1$s> %2$s"; // copied from PlayerChatEvent/AsyncPlayerChatEvent
      final MinecraftServer server;
      final ServerPlayer player;
-@@ -145,7 +148,7 @@
+@@ -145,7 +148,7 @@ public final class ChatProcessor {
      }
  
      private void processModern(final ChatRenderer renderer, final Set<Audience> viewers, final Component message, final Player player, final boolean cancelled) {
@@ -47,7 +48,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor
          final AsyncChatEvent ae = new AsyncChatEvent(this.async, player, viewers, renderer, message, this.paper$originalMessage, signedMessage);
          ae.setCancelled(cancelled); // propagate cancelled state
          this.post(ae);
-@@ -222,7 +225,20 @@
+@@ -222,7 +225,20 @@ public final class ChatProcessor {
      final class ServerOutgoingChat implements OutgoingChat {
          @Override
          public void sendFormatChangedViewerAware(CraftPlayer player, Component displayName, Component message, ChatRenderer renderer, Set<Audience> viewers, ChatType.Bound chatType) {
@@ -69,7 +70,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor
          }
  
          @Override
-@@ -236,6 +252,12 @@
+@@ -236,6 +252,12 @@ public final class ChatProcessor {
          }
      }
  
@@ -82,7 +83,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor
      final class ViewersOutgoingChat implements OutgoingChat {
          @Override
          public void sendFormatChangedViewerAware(CraftPlayer player, Component displayName, Component message, ChatRenderer renderer, Set<Audience> viewers, ChatType.Bound chatType) {
-@@ -259,7 +281,7 @@
+@@ -259,7 +281,7 @@ public final class ChatProcessor {
                  } else {
                      final net.minecraft.network.chat.@Nullable Component unsigned = Optionull.map(msgFunction, f -> f.apply(viewer));
                      final PlayerChatMessage msg = unsigned == null ? ChatProcessor.this.message : ChatProcessor.this.message.withUnsignedContent(unsigned);
@@ -91,7 +92,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor
                  }
              }
          }
-@@ -305,20 +327,19 @@
+@@ -305,20 +327,19 @@ public final class ChatProcessor {
  
          private void sendNative(final Audience viewer, final ChatType.Bound chatType, final @Nullable Function<Audience, net.minecraft.network.chat.Component> msgFunction) {
              if (viewer instanceof ConsoleCommandSender) {
@@ -118,7 +119,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor
      }
  
      private Set<Audience> viewersFromLegacy(final Set<Player> recipients) {
-@@ -338,7 +359,7 @@
+@@ -338,7 +359,7 @@ public final class ChatProcessor {
      }
  
      static Component displayName(final CraftPlayer player) {
@@ -127,7 +128,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/ChatProcessor
              return player.teamDisplayName();
          }
          return player.displayName();
-@@ -375,7 +396,7 @@
+@@ -375,7 +396,7 @@ public final class ChatProcessor {
      }
  
      private void post(final Event event) {

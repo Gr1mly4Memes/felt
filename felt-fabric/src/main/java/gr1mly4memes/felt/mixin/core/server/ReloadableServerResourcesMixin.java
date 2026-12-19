@@ -30,7 +30,7 @@ public abstract class ReloadableServerResourcesMixin implements ReloadableServer
             List<DataComponentInitializers.PendingComponents<?>> newComponents, CallbackInfo ci) {
         // A completed constructor is still only a reload candidate. Keep its lookup
         // with the candidate, without publishing it through Paper's live registrar.
-        this.felt$commandBuildContext = CommandBuildContext.simple(loadingContext.lookupWithUpdatedTags(), enabledFeatures);
+        this.felt$commandBuildContext = CommandBuildContext.simple(enabledFeatures);
     }
 
     @Override

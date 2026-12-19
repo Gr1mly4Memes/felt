@@ -47,6 +47,23 @@ public abstract class FishingHookMixin extends ProjectileMixin implements Fishin
     // @formatter:on
 
     private net.minecraft.world.InteractionHand felt$retrieveHand;
+    @org.spongepowered.asm.mixin.Unique private float felt$maxDistance = 32.0F;
+
+    @Override
+    public float bridge$getMaxFishHookDistance() {
+        return this.felt$maxDistance;
+    }
+
+    @Override
+    public void bridge$setMaxFishHookDistance(float distance) {
+        this.felt$maxDistance = distance;
+    }
+
+    @org.spongepowered.asm.mixin.injection.ModifyConstant(method = "shouldStopFishing",
+        constant = @org.spongepowered.asm.mixin.injection.Constant(doubleValue = 1024.0))
+    private double felt$customMaxDistance(double vanillaDistanceSquared) {
+        return (double) this.felt$maxDistance * this.felt$maxDistance;
+    }
 
     @Override
     public net.minecraft.world.InteractionHand bridge$getRetrieveHand() {

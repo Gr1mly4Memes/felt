@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaAsyncScheduler.java b/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaAsyncScheduler.java
+index 34add668cb..a1794886ad 100644
 --- a/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaAsyncScheduler.java
 +++ b/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaAsyncScheduler.java
 @@ -1,16 +1,14 @@
@@ -20,7 +21,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
  import java.util.concurrent.SynchronousQueue;
  import java.util.concurrent.ThreadFactory;
  import java.util.concurrent.ThreadPoolExecutor;
-@@ -21,9 +19,9 @@
+@@ -21,9 +19,9 @@ import java.util.logging.Level;
  
  public final class FoliaAsyncScheduler implements AsyncScheduler {
  
@@ -32,7 +33,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
          30L, TimeUnit.SECONDS, new SynchronousQueue<>(),
          new ThreadFactory() {
              private final AtomicInteger idGenerator = new AtomicInteger();
-@@ -43,7 +41,7 @@
+@@ -43,7 +41,7 @@ public final class FoliaAsyncScheduler implements AsyncScheduler {
          }
      );
  
@@ -41,12 +42,12 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
          @Override
          public Thread newThread(final Runnable run) {
              final Thread ret = new Thread(run);
-@@ -59,9 +57,32 @@
+@@ -59,9 +57,32 @@ public final class FoliaAsyncScheduler implements AsyncScheduler {
      });
  
      private final Set<AsyncScheduledTask> tasks = ConcurrentHashMap.newKeySet();
 +    private volatile boolean closed;
- 
++
 +    public FoliaAsyncScheduler() {
 +        this.timerThread.setRemoveOnCancelPolicy(true);
 +        this.timerThread.setExecuteExistingDelayedTasksAfterShutdownPolicy(false);
@@ -67,7 +68,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
 +    private void checkOpen() {
 +        if (this.closed) throw new IllegalPluginAccessException("Scheduler is shut down");
 +    }
-+
+ 
      @Override
 -    public ScheduledTask runNow(final Plugin plugin, final Consumer<ScheduledTask> task) {
 +    public synchronized ScheduledTask runNow(final Plugin plugin, final Consumer<ScheduledTask> task) {
@@ -75,7 +76,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
          Objects.requireNonNull(plugin, "Plugin may not be null");
          Objects.requireNonNull(task, "Task may not be null");
  
-@@ -83,8 +104,9 @@
+@@ -83,8 +104,9 @@ public final class FoliaAsyncScheduler implements AsyncScheduler {
      }
  
      @Override
@@ -86,7 +87,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
          Objects.requireNonNull(plugin, "Plugin may not be null");
          Objects.requireNonNull(task, "Task may not be null");
          Objects.requireNonNull(unit, "Time unit may not be null");
-@@ -100,8 +122,9 @@
+@@ -100,8 +122,9 @@ public final class FoliaAsyncScheduler implements AsyncScheduler {
      }
  
      @Override
@@ -97,7 +98,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
          Objects.requireNonNull(plugin, "Plugin may not be null");
          Objects.requireNonNull(task, "Task may not be null");
          Objects.requireNonNull(unit, "Time unit may not be null");
-@@ -142,7 +165,7 @@
+@@ -142,7 +165,7 @@ public final class FoliaAsyncScheduler implements AsyncScheduler {
      }
  
      @Override
@@ -106,7 +107,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
          Objects.requireNonNull(plugin, "Plugin may not be null");
  
          for (final AsyncScheduledTask task : this.tasks) {
-@@ -188,9 +211,15 @@
+@@ -188,9 +211,15 @@ public final class FoliaAsyncScheduler implements AsyncScheduler {
              final boolean repeating = this.isRepeatingTask();
              // try to advance state
              final boolean timer;
@@ -122,7 +123,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
                      this.delay = null;
                      this.state = STATE_SCHEDULED_EXECUTOR;
                  } else if (this.state != STATE_SCHEDULED_EXECUTOR) {
-@@ -202,46 +231,56 @@
+@@ -202,45 +231,55 @@ public final class FoliaAsyncScheduler implements AsyncScheduler {
                  } else {
                      timer = false;
                      this.state = STATE_EXECUTING;
@@ -169,6 +170,8 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
 -                        // cancelled repeating task
 -                        this.state = STATE_CANCELLED;
 -                        removeFromTasks = true;
+-                    }
+-                }
 +                // Keep resubmission atomic with shutdown, using the scheduler-before-task lock order.
 +                synchronized (FoliaAsyncScheduler.this) {
 +                    synchronized (this) {
@@ -190,22 +193,19 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
 +                            this.scheduleTarget = currTime + delay;
 +                            this.delay = FoliaAsyncScheduler.this.timerThread.schedule(this, delay, TimeUnit.NANOSECONDS);
 +                        }
-+
+ 
+-                if (removeFromTasks) {
+-                    this.run = null;
+-                    FoliaAsyncScheduler.this.tasks.remove(this);
 +                        if (removeFromTasks) {
 +                            this.run = null;
 +                            FoliaAsyncScheduler.this.tasks.remove(this);
 +                        }
-                     }
++                    }
                  }
--
--                if (removeFromTasks) {
--                    this.run = null;
--                    FoliaAsyncScheduler.this.tasks.remove(this);
--                }
              }
          }
- 
-@@ -278,7 +317,8 @@
+@@ -278,7 +317,8 @@ public final class FoliaAsyncScheduler implements AsyncScheduler {
                              return CancelledState.RUNNING;
                          }
                          this.state = STATE_EXECUTING_CANCELLED;
@@ -215,7 +215,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
                      }
                      case STATE_EXECUTING_CANCELLED: {
                          return CancelledState.NEXT_RUNS_CANCELLED_ALREADY;
-@@ -293,13 +333,14 @@
+@@ -293,13 +333,14 @@ public final class FoliaAsyncScheduler implements AsyncScheduler {
                          throw new IllegalStateException("Unknown state: " + this.state);
                      }
                  }

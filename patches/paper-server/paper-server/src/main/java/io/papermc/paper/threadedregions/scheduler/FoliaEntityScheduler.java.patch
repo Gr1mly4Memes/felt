@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java b/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java
+index 45cf8599aa..9964dc4ccb 100644
 --- a/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java
 +++ b/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java
 @@ -1,6 +1,6 @@
@@ -9,28 +10,26 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
  import net.minecraft.world.entity.Entity;
  import org.bukkit.craftbukkit.entity.CraftEntity;
  import org.bukkit.plugin.IllegalPluginAccessException;
-@@ -14,35 +14,25 @@
+@@ -14,35 +14,25 @@ import java.util.logging.Level;
  public final class FoliaEntityScheduler implements EntityScheduler {
  
      private final CraftEntity entity;
 +    private final java.util.Set<EntityScheduledTask> tasks = java.util.concurrent.ConcurrentHashMap.newKeySet();
  
+-    public FoliaEntityScheduler(final CraftEntity entity) {
+-        this.entity = entity;
+-    }
+-
+-    private static Consumer<? extends Entity> wrap(final Plugin plugin, final Runnable runnable) {
 +    public void cancelTasks(final Plugin plugin) {
-+        Objects.requireNonNull(plugin, "Plugin may not be null");
+         Objects.requireNonNull(plugin, "Plugin may not be null");
+-        Objects.requireNonNull(runnable, "Runnable may not be null");
 +        for (var task : this.tasks) {
 +            if (task.plugin == plugin) task.cancel();
 +        }
 +        this.entity.taskScheduler.cancelTasks(plugin);
 +    }
-+
-     public FoliaEntityScheduler(final CraftEntity entity) {
-         this.entity = entity;
-     }
  
--    private static Consumer<? extends Entity> wrap(final Plugin plugin, final Runnable runnable) {
--        Objects.requireNonNull(plugin, "Plugin may not be null");
--        Objects.requireNonNull(runnable, "Runnable may not be null");
--
 -        return (final Entity nmsEntity) -> {
 -            if (!plugin.isEnabled()) {
 -                // don't execute if the plugin is disabled
@@ -42,8 +41,10 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
 -                plugin.getLogger().log(Level.WARNING, "Entity task for " + plugin.getDescription().getFullName() + " generated an exception", throwable);
 -            }
 -        };
--    }
--
++    public FoliaEntityScheduler(final CraftEntity entity) {
++        this.entity = entity;
+     }
+ 
      @Override
      public boolean execute(final Plugin plugin, final Runnable run, final Runnable retired,
                             final long delay) {
@@ -56,7 +57,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
      }
  
      @Override
-@@ -65,7 +55,9 @@
+@@ -65,7 +55,9 @@ public final class FoliaEntityScheduler implements EntityScheduler {
  
          final EntityScheduledTask ret = new EntityScheduledTask(plugin, -1, task, retired);
  
@@ -66,7 +67,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
              return null;
          }
  
-@@ -95,7 +87,9 @@
+@@ -95,7 +87,9 @@ public final class FoliaEntityScheduler implements EntityScheduler {
  
          final EntityScheduledTask ret = new EntityScheduledTask(plugin, periodTicks, task, retired);
  
@@ -76,13 +77,13 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
              return null;
          }
  
-@@ -125,8 +119,16 @@
+@@ -125,7 +119,15 @@ public final class FoliaEntityScheduler implements EntityScheduler {
          private Runnable retired;
          private volatile int state;
  
 -        private static final VarHandle STATE_HANDLE = ConcurrentUtil.getVarHandle(EntityScheduledTask.class, "state", int.class);
 +        private static final VarHandle STATE_HANDLE;
- 
++
 +        static {
 +            try {
 +                STATE_HANDLE = MethodHandles.lookup().findVarHandle(EntityScheduledTask.class, "state", int.class);
@@ -90,11 +91,10 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
 +                throw new ExceptionInInitializerError(exception);
 +            }
 +        }
-+
+ 
          private EntityScheduledTask(final Plugin plugin, final long repeatDelay, final Consumer<ScheduledTask> run, final Runnable retired) {
              this.plugin = plugin;
-             this.repeatDelay = repeatDelay;
-@@ -150,7 +152,7 @@
+@@ -150,7 +152,7 @@ public final class FoliaEntityScheduler implements EntityScheduler {
          public void accept(final Entity entity) {
              if (!this.plugin.isEnabled()) {
                  // don't execute if the plugin is disabled
@@ -103,7 +103,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
                  return;
              }
  
-@@ -160,7 +162,7 @@
+@@ -160,7 +162,7 @@ public final class FoliaEntityScheduler implements EntityScheduler {
                  return;
              }
  
@@ -112,7 +112,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
  
              try {
                  if (!retired) {
-@@ -171,29 +173,31 @@
+@@ -171,29 +173,31 @@ public final class FoliaEntityScheduler implements EntityScheduler {
                      }
                  }
              } catch (final Throwable throwable) {
@@ -151,7 +151,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
                      }
                  }
              }
-@@ -215,9 +219,10 @@
+@@ -215,9 +219,10 @@ public final class FoliaEntityScheduler implements EntityScheduler {
                  switch (curr) {
                      case STATE_IDLE: {
                          if (STATE_IDLE == (curr = this.compareAndExchangeStateVolatile(STATE_IDLE, STATE_CANCELLED))) {

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/PaperAdventure.java b/paper-server/src/main/java/io/papermc/paper/adventure/PaperAdventure.java
+index 42c718df6f..5f5378fb72 100644
 --- a/paper-server/src/main/java/io/papermc/paper/adventure/PaperAdventure.java
 +++ b/paper-server/src/main/java/io/papermc/paper/adventure/PaperAdventure.java
-@@ -128,7 +128,10 @@
+@@ -128,7 +128,10 @@ public final class PaperAdventure {
              return decoded.toString();
          }
      };

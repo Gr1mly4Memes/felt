@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java b/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java
+index 6f580f7b17..167b2c4e83 100644
 --- a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java
 +++ b/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityScheduler.java
 @@ -1,7 +1,5 @@
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
  import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
  import net.minecraft.world.entity.Entity;
  import org.bukkit.craftbukkit.entity.CraftEntity;
-@@ -10,8 +8,6 @@
+@@ -10,8 +8,6 @@ import java.util.ArrayDeque;
  import java.util.ArrayList;
  import java.util.List;
  import java.util.Objects;
@@ -18,7 +19,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
  import java.util.function.Consumer;
  
  /**
-@@ -50,6 +46,8 @@
+@@ -50,6 +46,8 @@ public final class EntityScheduler {
      private boolean insideScheduledList;
  
      private final ArrayDeque<ScheduledTask> currentlyExecuting = new ArrayDeque<>();
@@ -27,14 +28,14 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
  
      public EntityScheduler(final CraftEntity entity) {
          this.entity = Objects.requireNonNull(entity);
-@@ -57,9 +55,21 @@
+@@ -57,7 +55,19 @@ public final class EntityScheduler {
  
      // must own state lock
      private boolean hasTasks() {
 -        return !this.currentlyExecuting.isEmpty() || !this.oneTimeDelayed.isEmpty();
 +        return this.retiring || this.executingTask != null || !this.currentlyExecuting.isEmpty() || !this.oneTimeDelayed.isEmpty();
-     }
- 
++    }
++
 +    // must own state lock
 +    private void removeFromScheduledListIfEmpty() {
 +        if (this.insideScheduledList && !this.hasTasks()) {
@@ -45,12 +46,10 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
 +                this.insideScheduledList = false;
 +            }
 +        }
-+    }
-+
+     }
+ 
      public void registerTo(final EntitySchedulerTickList newTickList) {
-         synchronized (this.stateLock) {
-             final EntitySchedulerTickList prevList = this.scheduledList;
-@@ -88,6 +98,46 @@
+@@ -88,6 +98,46 @@ public final class EntityScheduler {
          }
      }
  
@@ -97,7 +96,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
      /**
       * Returns whether this scheduler is retired.
       *
-@@ -97,7 +147,9 @@
+@@ -97,7 +147,9 @@ public final class EntityScheduler {
       * @return whether this scheduler is retired.
       */
      public boolean isRetired() {
@@ -108,7 +107,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
      }
  
      /**
-@@ -111,38 +163,67 @@
+@@ -111,37 +163,66 @@ public final class EntityScheduler {
       * @throws IllegalStateException If the scheduler is already retired.
       */
      public void retire() {
@@ -179,7 +178,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
 +                    this.registerTo(null);
 +                }
 +            }
-         }
++        }
 +        if (failure instanceof RuntimeException runtimeException) {
 +            throw runtimeException;
 +        }
@@ -188,11 +187,10 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
 +        }
 +        if (failure != null) {
 +            throw new RuntimeException(failure);
-+        }
+         }
      }
  
-     /**
-@@ -161,7 +242,7 @@
+@@ -161,7 +242,7 @@ public final class EntityScheduler {
  
          final Entity handle = this.entity.getHandleRaw();
  
@@ -201,7 +199,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
              return Boolean.valueOf(this.schedule(run, null, 1L));
          }
  
-@@ -206,6 +287,13 @@
+@@ -206,6 +287,13 @@ public final class EntityScheduler {
              if (this.tickCount == RETIRED_TICK_COUNT) {
                  return false;
              }
@@ -215,7 +213,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
              this.oneTimeDelayed.computeIfAbsent(this.tickCount + Math.max(1L, delay), (final long keyInMap) -> {
                  return new ArrayList<>();
              }).add(task);
-@@ -225,59 +313,53 @@
+@@ -225,58 +313,52 @@ public final class EntityScheduler {
       * @throws IllegalStateException If the scheduler is retired.
       */
      public void executeTick() {
@@ -236,26 +234,26 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
 -            if (this.scheduledList != null && !this.hasTasks()) {
 -                this.scheduledList.remove(this);
 -                this.insideScheduledList = false;
-+            final List<ScheduledTask> toRun = this.oneTimeDelayed.remove(this.tickCount);
-+            if (toRun != null) {
-+                this.currentlyExecuting.addAll(toRun);
-             }
+-            }
 -
 -            if (this.oneTimeDelayed.isEmpty()) {
 -                toRun = null;
 -            } else {
 -                toRun = this.oneTimeDelayed.remove(this.tickCount);
 -            }
+-        }
+-
+-        if (toRun != null) {
+-            for (int i = 0, len = toRun.size(); i < len; ++i) {
+-                this.currentlyExecuting.addLast(toRun.get(i));
++            final List<ScheduledTask> toRun = this.oneTimeDelayed.remove(this.tickCount);
++            if (toRun != null) {
++                this.currentlyExecuting.addAll(toRun);
+             }
 +            taskCount = this.currentlyExecuting.size();
 +            this.removeFromScheduledListIfEmpty();
          }
  
--        if (toRun != null) {
--            for (int i = 0, len = toRun.size(); i < len; ++i) {
--                this.currentlyExecuting.addLast(toRun.get(i));
--            }
--        }
--
          // Note: It is allowed for the tasks executed to retire the entity in a given task.
 -        for (int i = 0, len = this.currentlyExecuting.size(); i < len; ++i) {
 -            if (!TickThread.isTickThreadFor(thisEntity)) {
@@ -297,14 +295,13 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/EntityS
      public static final class EntitySchedulerTickList {
  
 -        private static final EntityScheduler[] ENTITY_SCHEDULER_ARRAY = new EntityScheduler[0];
+-
+-        private final ReferenceList<EntityScheduler> entitySchedulers = new ReferenceList<>(ENTITY_SCHEDULER_ARRAY);
 +        private final java.util.Set<EntityScheduler> entitySchedulers = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
  
--        private final ReferenceList<EntityScheduler> entitySchedulers = new ReferenceList<>(ENTITY_SCHEDULER_ARRAY);
--
          public boolean add(final EntityScheduler scheduler) {
              synchronized (this) {
-                 return this.entitySchedulers.add(scheduler);
-@@ -291,13 +373,8 @@
+@@ -291,13 +373,8 @@ public final class EntityScheduler {
          }
  
          public EntityScheduler[] getAllSchedulers() {

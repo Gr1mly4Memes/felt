@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/loader/PaperClasspathBuilder.java b/paper-server/src/main/java/io/papermc/paper/plugin/loader/PaperClasspathBuilder.java
+index 4bef544df4..a423c8f849 100644
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/loader/PaperClasspathBuilder.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/loader/PaperClasspathBuilder.java
 @@ -1,5 +1,6 @@
@@ -8,7 +9,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/loader/PaperClas
  import io.papermc.paper.plugin.bootstrap.PluginProviderContext;
  import io.papermc.paper.plugin.entrypoint.classloader.PaperPluginClassLoader;
  import io.papermc.paper.plugin.loader.library.ClassPathLibrary;
-@@ -50,8 +51,21 @@
+@@ -50,8 +51,21 @@ public class PaperClasspathBuilder implements PluginClasspathBuilder {
          }
  
          try {

@@ -31,7 +31,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.CombatTracker;
@@ -241,12 +240,12 @@ public abstract class LivingEntityMixin extends EntityMixin implements LivingEnt
     }
 
     public SoundEvent getDrinkingSound0(ItemStack itemstack) {
-        return itemstack.getOrDefault(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK).sound().value();
+        return itemstack.getOrDefault(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK).sound().map(net.minecraft.core.Holder::value).orElse(net.minecraft.sounds.SoundEvents.GENERIC_DRINK.value());
     }
 
     public SoundEvent getEatingSound0(ItemStack itemstack) {
         Consumable consumable = itemstack.get(DataComponents.CONSUMABLE);
-        return (consumable != null ? consumable : Consumables.DEFAULT_FOOD).sound().value();
+        return (consumable != null ? consumable : Consumables.DEFAULT_FOOD).sound().map(net.minecraft.core.Holder::value).orElse(net.minecraft.sounds.SoundEvents.GENERIC_EAT.value());
     }
 
     // Preserve NMS invocation for Citizens2
@@ -553,7 +552,7 @@ public abstract class LivingEntityMixin extends EntityMixin implements LivingEnt
         if (this instanceof ServerPlayerBridge && ((ServerPlayerBridge) this).bridge$initialized()) {
             CraftPlayer player = ((ServerPlayerBridge) this).bridge$getBukkitEntity();
 
-            double realHealth = Mth.clamp(health, 0.0F, player.getMaxHealth());
+            double realHealth = Math.clamp((double) health, 0.0, player.getMaxHealth());
             player.setRealHealth(realHealth);
 
             player.updateScaledHealth(false);
@@ -729,7 +728,7 @@ public abstract class LivingEntityMixin extends EntityMixin implements LivingEnt
         this.heal(healAmount);
     }
 
-    @Redirect(method = "heal", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setHealth(F)V"))
+    @Redirect(method = {"heal", "healNaturally"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setHealth(F)V"))
     public void felt$healEvent(LivingEntity livingEntity, float health) {
         EntityRegainHealthEvent.RegainReason regainReason = felt$regainReason == null ? EntityRegainHealthEvent.RegainReason.CUSTOM : felt$regainReason;
         felt$regainReason = null;
@@ -745,7 +744,7 @@ public abstract class LivingEntityMixin extends EntityMixin implements LivingEnt
         }
     }
 
-    @Inject(method = "heal", at = @At(value = "RETURN"))
+    @Inject(method = {"heal", "healNaturally"}, at = @At(value = "RETURN"))
     public void felt$resetReason(float healAmount, CallbackInfo ci) {
         felt$regainReason = null;
     }
@@ -1036,7 +1035,7 @@ public abstract class LivingEntityMixin extends EntityMixin implements LivingEnt
             Equippable equipable = newItem.get(DataComponents.EQUIPPABLE);
             if (!this.level().isClientSide() && !this.isSpectator()) {
                 if (!this.isSilent() && equipable != null && equipable.slot() == slot && !silent) {
-                    this.level().playSeededSound(null, this.getX(), this.getY(), this.getZ(), equipable.equipSound(), this.getSoundSource(), 1.0F, 1.0F, this.random.nextLong());
+                    equipable.equipSound().ifPresent(sound -> this.level().playSeededSound(null, this.getX(), this.getY(), this.getZ(), sound, this.getSoundSource(), 1.0F, 1.0F, this.random.nextLong()));
                 }
 
                 if (this.doesEmitEquipEvent(slot)) {

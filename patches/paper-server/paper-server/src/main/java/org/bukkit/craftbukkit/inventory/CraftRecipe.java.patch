@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftRecipe.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftRecipe.java
+index fa9e36a4e0..c8baf6186c 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftRecipe.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftRecipe.java
-@@ -38,7 +38,7 @@
+@@ -38,7 +38,7 @@ public interface CraftRecipe extends Recipe {
      RecipeHolder<?> toMinecraftRecipe();
  
      default void addToRecipeManager() {
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftRe
      }
  
      static Optional<Ingredient> toPossibleIngredient(@Nullable RecipeChoice bukkit, boolean requireNotEmpty) {
-@@ -54,7 +54,7 @@
+@@ -54,7 +54,7 @@ public interface CraftRecipe extends Recipe {
              stack = Ingredient.of(PaperRegistrySets.convertToNms(Registries.ITEM, Conversions.global().lookup(), itemTypeChoice.itemTypes()));
          } else if (bukkit instanceof final RecipeChoice.PredicateChoice predicateChoice) {
              stack = Ingredient.ofStacks(Collections.singletonList(CraftItemStack.asNMSCopy(predicateChoice.getItemStack())));
@@ -19,7 +20,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftRe
          } else if (bukkit instanceof RecipeChoice.MaterialChoice) {
              stack = Ingredient.of(((RecipeChoice.MaterialChoice) bukkit).getChoices().stream().map(CraftItemType::bukkitToMinecraft));
          } else if (bukkit instanceof RecipeChoice.ExactChoice) {
-@@ -63,6 +63,8 @@
+@@ -63,6 +63,8 @@ public interface CraftRecipe extends Recipe {
              // Their impl of Ingredient.of() will error, ingredients need at least one entry.
              // Callers running into this exception may have passed an incorrect empty() recipe choice to a non-empty slot or
              // spigot calls this method in a wrong place.
@@ -28,7 +29,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftRe
          } else if (bukkit == RecipeChoice.empty()) {
              throw new IllegalArgumentException("This ingredient cannot be empty");
              // Paper end - support "empty" choices
-@@ -70,7 +72,7 @@
+@@ -70,7 +72,7 @@ public interface CraftRecipe extends Recipe {
              throw new IllegalArgumentException("Unknown recipe stack instance " + bukkit);
          }
  
@@ -37,7 +38,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftRe
              Preconditions.checkArgument(!stack.isEmpty(), "Recipe requires at least one non-air choice");
          }
  
-@@ -82,19 +84,22 @@
+@@ -82,19 +84,22 @@ public interface CraftRecipe extends Recipe {
      }
  
      static RecipeChoice toChoice(Ingredient ingredient) {

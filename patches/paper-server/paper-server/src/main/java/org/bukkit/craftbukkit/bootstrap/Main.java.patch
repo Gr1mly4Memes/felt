@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/bootstrap/Main.java b/paper-server/src/main/java/org/bukkit/craftbukkit/bootstrap/Main.java
+index 8a4f95049c..d64126bcf8 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/bootstrap/Main.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/bootstrap/Main.java
-@@ -42,8 +42,12 @@
+@@ -42,8 +42,12 @@ public class Main {
  
              boolean readOnly = Boolean.getBoolean("bundlerReadOnly");
              List<URL> extractedUrls = new ArrayList<>();
@@ -16,7 +17,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/bootstrap/Main.ja
  
              if (mainClassName == null || mainClassName.isEmpty()) {
                  System.out.println("Empty main class specified, exiting");
-@@ -81,8 +85,17 @@
+@@ -81,8 +85,17 @@ public class Main {
          }
      }
  
@@ -36,7 +37,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/bootstrap/Main.ja
          Path subdirPath = outputDir.resolve(subdir);
          for (FileEntry entry : entries) {
              if (entry.path.startsWith("minecraft-server")) {
-@@ -93,12 +106,12 @@
+@@ -93,12 +106,12 @@ public class Main {
                  this.checkAndExtractJar(subdir, entry, outputFile);
              }
              extractedUrls.add(outputFile.toUri().toURL());
@@ -50,7 +51,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/bootstrap/Main.ja
              this.extractJar(subdir, entry.path, outputFile);
          }
      }
-@@ -158,6 +171,38 @@
+@@ -158,6 +171,38 @@ public class Main {
          }
      }
  

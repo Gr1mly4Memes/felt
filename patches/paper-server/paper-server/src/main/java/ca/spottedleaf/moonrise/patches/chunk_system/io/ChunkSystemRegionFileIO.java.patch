@@ -1,5 +1,6 @@
 diff --git a/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/io/ChunkSystemRegionFileIO.java b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/io/ChunkSystemRegionFileIO.java
 new file mode 100644
+index 0000000000..90078fa1bd
 --- /dev/null
 +++ b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/io/ChunkSystemRegionFileIO.java
 @@ -0,0 +1,59 @@

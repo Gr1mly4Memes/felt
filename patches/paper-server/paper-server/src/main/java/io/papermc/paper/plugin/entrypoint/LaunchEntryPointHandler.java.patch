@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/LaunchEntryPointHandler.java b/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/LaunchEntryPointHandler.java
+index c75f72b470..b938a0b0b7 100644
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/LaunchEntryPointHandler.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/LaunchEntryPointHandler.java
-@@ -40,14 +40,27 @@
+@@ -40,14 +40,27 @@ public class LaunchEntryPointHandler implements EntrypointHandler {
          this.enteredMap.put(entrypoint, true);
      }
  

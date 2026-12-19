@@ -1,0 +1,12 @@
+diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/transformation/ServerPropertiesAccess.java b/paper-server/src/main/java/io/papermc/paper/configuration/transformation/ServerPropertiesAccess.java
+--- a/paper-server/src/main/java/io/papermc/paper/configuration/transformation/ServerPropertiesAccess.java
++++ b/paper-server/src/main/java/io/papermc/paper/configuration/transformation/ServerPropertiesAccess.java
+@@ -40,7 +40,7 @@
+                     final Properties properties = new Properties();
+                     properties.putAll(config.properties);
+                     editor.accept(properties);
+-                    return config.reload(registries, properties, options);
++                    return config.reload(registries, properties);
+                 });
+             }
+         };

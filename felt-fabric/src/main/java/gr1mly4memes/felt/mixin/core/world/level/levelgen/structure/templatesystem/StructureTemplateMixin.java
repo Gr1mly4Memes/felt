@@ -45,7 +45,7 @@ public abstract class StructureTemplateMixin implements StructureTemplateBridge 
         }
     }
 
-    @Inject(method = "load", at = @At("RETURN"))
+    @Inject(method = "loadFrom", at = @At("RETURN"))
     private void felt$loadPdc(HolderGetter<Block> reg, CompoundTag tag, CallbackInfo ci) {
         var base = tag.get("BukkitValues");
         if (base instanceof CompoundTag compoundTag) {

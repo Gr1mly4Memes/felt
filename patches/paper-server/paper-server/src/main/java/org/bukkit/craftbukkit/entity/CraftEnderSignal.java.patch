@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnderSignal.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnderSignal.java
+index 4348da60ad..c5b8d6b9b5 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnderSignal.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnderSignal.java
-@@ -36,7 +36,19 @@
+@@ -36,7 +36,19 @@ public class CraftEnderSignal extends CraftEntity implements EnderSignal {
      public void setTargetLocation(Location location, boolean update) {
          // Paper end - Change EnderEye target without changing other things
          Preconditions.checkArgument(this.getWorld().equals(location.getWorld()), "Cannot target EnderSignal across worlds");

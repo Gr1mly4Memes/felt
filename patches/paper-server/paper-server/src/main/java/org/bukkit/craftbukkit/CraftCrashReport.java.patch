@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftCrashReport.java b/paper-server/src/main/java/org/bukkit/craftbukkit/CraftCrashReport.java
+index b568f90116..3432b41742 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftCrashReport.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/CraftCrashReport.java
-@@ -6,7 +6,6 @@
+@@ -6,7 +6,6 @@ import java.util.Arrays;
  import java.util.Collection;
  import java.util.Map;
  import net.minecraft.CrashReportDetail;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftCrashReport.
  import org.bukkit.Bukkit;
  import org.bukkit.Chunk;
  import org.bukkit.World;
-@@ -22,7 +21,7 @@
+@@ -22,7 +21,7 @@ public class CraftCrashReport implements CrashReportDetail<Object> {
          StringWriter value = new StringWriter();
          try {
              value.append("\n   BrandInfo: ").append(String.format("%s (%s) version %s", build.brandName(), build.brandId(), build.asString(io.papermc.paper.ServerBuildInfo.StringRepresentation.VERSION_FULL)));
@@ -18,7 +19,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftCrashReport.
              value.append("\n   Plugins: {");
              for (Plugin plugin : Bukkit.getPluginManager().getPlugins()) {
                  PluginDescriptionFile description = plugin.getDescription();
-@@ -30,7 +29,7 @@
+@@ -30,7 +29,7 @@ public class CraftCrashReport implements CrashReportDetail<Object> {
                  value.append(' ').append(description.getFullName()).append(legacy ? "*" : "").append(' ').append(description.getMain()).append(' ').append(Arrays.toString(description.getAuthors().toArray())).append(',');
              }
              value.append("}\n   Warnings: ").append(Bukkit.getWarningState().name());

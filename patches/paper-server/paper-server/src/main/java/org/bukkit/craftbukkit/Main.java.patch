@@ -1,9 +1,10 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/Main.java b/paper-server/src/main/java/org/bukkit/craftbukkit/Main.java
+index 6dc732ffe3..7c678e1dd5 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/Main.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/Main.java
-@@ -206,7 +206,7 @@
-                 System.setProperty("library.jansi.version", "Paper"); // Paper - set meaningless jansi version to prevent git builds from crashing on Windows
+@@ -212,7 +212,7 @@ public class Main {
                  System.setProperty("jdk.console", "java.base"); // Paper - revert default console provider back to java.base so we can have our own jline
+                 io.papermc.pearl.console.log4j.ConsoleShutdown.disableDefaultHooks(); // Paper's shutdown hooks stop logging and restore the terminal once the server has stopped
  
 -                io.papermc.paper.PaperBootstrap.boot(options);
 +                throw new UnsupportedOperationException("Direct CraftBukkit startup is not supported; launch the packaged Felt server JAR instead");

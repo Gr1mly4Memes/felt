@@ -33,25 +33,24 @@ public abstract class LegacyQueryHandlerEventMixin {
     }
 
     @Decorate(method = "channelRead(Lio/netty/channel/ChannelHandlerContext;Ljava/lang/Object;)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/LegacyQueryHandler;readCustomPayloadPacket(Lio/netty/buffer/ByteBuf;)Z"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/LegacyQueryHandler;readCustomPayloadPacket(Lio/netty/buffer/ByteBuf;)Lnet/minecraft/network/ServerConnectionDetails;"),
         require = 1, allow = 1)
-    private boolean felt$legacyClientDetails(ByteBuf input,
+    private net.minecraft.network.ServerConnectionDetails felt$legacyClientDetails(ByteBuf input,
                                                 @Local(allocate = "feltLegacyProtocol") int protocol,
                                                 @Local(allocate = "feltLegacyVirtualHost") InetSocketAddress virtualHost) throws Throwable {
         int start = input.readerIndex();
-        boolean valid = (boolean) DecorationOps.callsite().invoke(input);
-        if (valid) {
+        var details = (net.minecraft.network.ServerConnectionDetails) DecorationOps.callsite().invoke(input);
+        if (details != null) {
             // Inspect only an accepted native request, without advancing its reader index or changing validation.
             ByteBuf request = input.duplicate().readerIndex(start);
             request.readUnsignedByte();
             LegacyProtocolUtils.readLegacyString(request);
             request.readUnsignedShort();
             protocol = request.readUnsignedByte();
-            String hostname = LegacyProtocolUtils.readLegacyString(request);
-            virtualHost = PaperNetworkClient.prepareVirtualHost(hostname, request.readInt());
+            virtualHost = PaperNetworkClient.prepareVirtualHost(details.host(), details.port());
             DecorationOps.blackhole().invoke(protocol, virtualHost);
         }
-        return valid;
+        return details;
     }
 
     @SuppressWarnings("deprecation")

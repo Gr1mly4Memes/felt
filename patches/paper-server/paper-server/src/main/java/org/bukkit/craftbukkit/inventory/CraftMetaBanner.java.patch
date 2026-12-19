@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBanner.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBanner.java
+index 0d1ae9683c..b05a26d8db 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBanner.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBanner.java
-@@ -27,7 +27,7 @@
+@@ -27,7 +27,7 @@ public class CraftMetaBanner extends CraftMetaItem implements BannerMeta {
  
      private List<Pattern> patterns = new ArrayList<>();
  

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerLoginConnection.java b/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerLoginConnection.java
+index dc6a88505e..cb2a57ee06 100644
 --- a/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerLoginConnection.java
 +++ b/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerLoginConnection.java
-@@ -28,9 +28,8 @@
+@@ -28,9 +28,8 @@ public class PaperPlayerLoginConnection extends ReadablePlayerCookieConnectionIm
  
      @Override
      public @Nullable PlayerProfile getUnsafeProfile() {
@@ -13,7 +14,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerL
      }
  
      @Override
-@@ -53,7 +52,7 @@
+@@ -53,7 +52,7 @@ public class PaperPlayerLoginConnection extends ReadablePlayerCookieConnectionIm
  
      @Override
      public @org.jspecify.annotations.Nullable InetSocketAddress getHAProxyAddress() {

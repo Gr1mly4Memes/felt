@@ -182,12 +182,12 @@ public class ConnectionMixin implements ConnectionBridge {
         this.felt$cookieRequests.close();
     }
 
-    @Inject(method = "handleDisconnection", at = @At(value = "FIELD", target = "Lnet/minecraft/network/Connection;disconnectionHandled:Z", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+    @Inject(method = "handleDisconnection(Z)V", at = @At(value = "FIELD", target = "Lnet/minecraft/network/Connection;disconnectionHandled:Z", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
     private void felt$markFirstDisconnection(CallbackInfo ci, @Share("felt$firstDisconnection") LocalBooleanRef firstDisconnection) {
         firstDisconnection.set(true);
     }
 
-    @Inject(method = "handleDisconnection", at = @At("RETURN"))
+    @Inject(method = "handleDisconnection(Z)V", at = @At("RETURN"))
     private void felt$clearDisconnectedQueue(CallbackInfo ci, @Share("felt$firstDisconnection") LocalBooleanRef firstDisconnection) {
         // Only the first closed branch's normal tail; exceptions retain the queue.
         if (firstDisconnection.get()) {
@@ -195,7 +195,7 @@ public class ConnectionMixin implements ConnectionBridge {
         }
     }
 
-    @Inject(method = "handleDisconnection", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "handleDisconnection(Z)V", at = @At("HEAD"), cancellable = true)
     private void felt$noDisconnectTwiceWarn(CallbackInfo ci) {
         if (disconnectionHandled) {
             ci.cancel();

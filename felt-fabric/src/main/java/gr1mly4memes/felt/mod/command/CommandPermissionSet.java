@@ -27,6 +27,10 @@ public final class CommandPermissionSet implements PermissionSet {
         return this.handle == permissions;
     }
 
+    public CommandSourceStack source() {
+        return (CommandSourceStack) this.source;
+    }
+
     @Override
     public boolean hasPermission(Permission permission) {
         // Evaluate the raw set exactly once, before consulting Bukkit or the current node.

@@ -1,7 +1,8 @@
 diff --git a/paper-api/src/main/java/io/papermc/paper/datacomponent/DataComponentTypes.java b/paper-api/src/main/java/io/papermc/paper/datacomponent/DataComponentTypes.java
+index 2bed65e820..306cd342f7 100644
 --- a/paper-api/src/main/java/io/papermc/paper/datacomponent/DataComponentTypes.java
 +++ b/paper-api/src/main/java/io/papermc/paper/datacomponent/DataComponentTypes.java
-@@ -130,6 +130,7 @@
+@@ -131,6 +131,7 @@ public final class DataComponentTypes {
      public static final DataComponentType.Valued<Component> CUSTOM_NAME = valued("custom_name");
      public static final DataComponentType.Valued<Float> MINIMUM_ATTACK_CHARGE = valued("minimum_attack_charge");
      public static final DataComponentType.Valued<DamageType> DAMAGE_TYPE = valued("damage_type");

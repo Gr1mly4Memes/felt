@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/org/spigotmc/WatchdogThread.java b/paper-server/src/main/java/org/spigotmc/WatchdogThread.java
+index d74f51a232..3926aa5c52 100644
 --- a/paper-server/src/main/java/org/spigotmc/WatchdogThread.java
 +++ b/paper-server/src/main/java/org/spigotmc/WatchdogThread.java
 @@ -1,35 +1,20 @@
@@ -14,10 +15,10 @@ diff --git a/paper-server/src/main/java/org/spigotmc/WatchdogThread.java b/paper
 -import net.minecraft.server.MinecraftServer;
 -import org.bukkit.Bukkit;
 -import org.bukkit.craftbukkit.CraftServer;
+-
+-public class WatchdogThread extends ca.spottedleaf.moonrise.common.util.TickThread { // Paper - rewrite chunk system
 +public class WatchdogThread extends Thread {
  
--public class WatchdogThread extends ca.spottedleaf.moonrise.common.util.TickThread { // Paper - rewrite chunk system
--
      public static final boolean DISABLE_WATCHDOG = Boolean.getBoolean("disable.watchdog"); // Paper - Improved watchdog support
      private static WatchdogThread instance;
      private long timeoutTime;
@@ -40,7 +41,7 @@ diff --git a/paper-server/src/main/java/org/spigotmc/WatchdogThread.java b/paper
      }
  
      private static long monotonicMillis() {
-@@ -48,132 +33,23 @@
+@@ -48,132 +33,23 @@ public class WatchdogThread extends ca.spottedleaf.moonrise.common.util.TickThre
      }
  
      public static void tick() {
@@ -79,7 +80,7 @@ diff --git a/paper-server/src/main/java/org/spigotmc/WatchdogThread.java b/paper
 -                    logger.log(Level.SEVERE, "If you see a plugin in the Server thread dump below, then please report it to that author");
 -                    logger.log(Level.SEVERE, "\t *Especially* if it looks like HTTP or MySQL operations are occurring");
 -                    logger.log(Level.SEVERE, "If you see a world save or edit, then it means you did far more than your server can handle at once");
--                    logger.log(Level.SEVERE, "\t If this is the case, consider increasing timeout-time in spigot.yml but note that this will replace the crash with LARGE lag spikes");
+-                    logger.log(Level.SEVERE, "\t If this is the case, consider increasing watchdog.timeout-seconds in paper-global.yml but note that this will replace the crash with LARGE lag spikes");
 -                    logger.log(Level.SEVERE, "If you are unsure or still think this is a Paper bug, please report this to https://github.com/PaperMC/Paper/issues");
 -                    logger.log(Level.SEVERE, "Be sure to include ALL relevant console errors and Minecraft crash reports");
 -                    logger.log(Level.SEVERE, "Paper version: " + Bukkit.getServer().getVersion());
@@ -129,7 +130,7 @@ diff --git a/paper-server/src/main/java/org/spigotmc/WatchdogThread.java b/paper
 -                    if (!server.hasStopped()) {
 -                        server.forceTicks = true;
 -                        if (this.restart) {
--                            RestartCommand.addShutdownHook(SpigotConfig.restartScript);
+-                            RestartCommand.addShutdownHook(io.papermc.paper.configuration.GlobalConfiguration.get().watchdog.restartScript);
 -                        }
 -                        // try one last chance to safe shutdown on main in case it 'comes back'
 -                        server.abnormalExit = true;
@@ -153,11 +154,8 @@ diff --git a/paper-server/src/main/java/org/spigotmc/WatchdogThread.java b/paper
 -            } catch (InterruptedException ex) {
 -                this.interrupt();
 -            }
-+        gr1mly4memes.felt.mod.server.FeltServer.LOGGER.info("Started pseudo Spigot watchdog thread.");
-+        while (!Thread.interrupted() && !this.stopping) {
-+            java.util.concurrent.locks.LockSupport.parkNanos(Long.MAX_VALUE);
-         }
-     }
+-        }
+-    }
 -
 -    private static void dumpThread(ThreadInfo thread, Logger logger) {
 -        logger.log(Level.SEVERE, "------------------------------");
@@ -177,6 +175,9 @@ diff --git a/paper-server/src/main/java/org/spigotmc/WatchdogThread.java b/paper
 -
 -        for (StackTraceElement stack : thread.getStackTrace()) {
 -            logger.log(Level.SEVERE, "\t\t" + stack);
--        }
--    }
++        gr1mly4memes.felt.mod.server.FeltServer.LOGGER.info("Started pseudo Spigot watchdog thread.");
++        while (!Thread.interrupted() && !this.stopping) {
++            java.util.concurrent.locks.LockSupport.parkNanos(Long.MAX_VALUE);
+         }
+     }
  }

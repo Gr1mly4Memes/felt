@@ -85,7 +85,7 @@ public abstract class MinecraftServerCommandReloadMixin {
 
     @Unique
     private static void felt$bindPaperCommands(ReloadableServerResources resources) {
-        PaperCommands.INSTANCE.setDispatcher(resources.getCommands(),
+        PaperCommands.INSTANCE.setDispatcher(((gr1mly4memes.felt.bridge.core.commands.CommandsBridge) resources.getCommands()).bridge$getDispatcher(),
             ((ReloadableServerResourcesBridge) resources).bridge$getCommandBuildContext());
         try {
             io.papermc.paper.command.PaperCommands.registerCommands();

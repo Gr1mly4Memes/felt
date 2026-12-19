@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/ban/CraftProfileBanList.java b/paper-server/src/main/java/org/bukkit/craftbukkit/ban/CraftProfileBanList.java
+index 89ad99df2f..2ab6db4af8 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/ban/CraftProfileBanList.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/ban/CraftProfileBanList.java
-@@ -7,7 +7,6 @@
+@@ -7,7 +7,6 @@ import java.time.Instant;
  import java.util.Date;
  import java.util.Set;
  import java.util.UUID;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/ban/CraftProfileB
  import net.minecraft.server.players.NameAndId;
  import net.minecraft.server.players.UserBanList;
  import net.minecraft.server.players.UserBanListEntry;
-@@ -205,10 +204,10 @@
+@@ -205,10 +204,10 @@ public class CraftProfileBanList implements ProfileBanList {
      }
  
      static NameAndId getProfileByUUID(UUID uuid) {

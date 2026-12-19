@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/world/PaperWorldLoader.java b/paper-server/src/main/java/io/papermc/paper/world/PaperWorldLoader.java
+index 72e73c26b5..68c85d131a 100644
 --- a/paper-server/src/main/java/io/papermc/paper/world/PaperWorldLoader.java
 +++ b/paper-server/src/main/java/io/papermc/paper/world/PaperWorldLoader.java
 @@ -1,34 +1,22 @@
@@ -40,7 +41,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/PaperWorldLoader.
  @NullMarked
  public record PaperWorldLoader(MinecraftServer server, String levelId) {
      public static PaperWorldLoader create(final MinecraftServer server, final String levelId) {
-@@ -51,154 +39,22 @@
+@@ -51,154 +39,22 @@ public record PaperWorldLoader(MinecraftServer server, String levelId) {
  
      public record WorldLoadingInfoAndData(WorldLoadingInfo info, LoadedWorldData data) {}
  
@@ -130,9 +131,8 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/PaperWorldLoader.
 -        for (ServerLevel serverLevel : this.server.getAllLevels()) {
 -            this.server.prepareLevel(serverLevel);
 -        }
-+        throw new UnsupportedOperationException("Paper initial world loading is unsupported: native Felt owns world loading and storage");
-     }
- 
+-    }
+-
 -    private void loadInitialWorld(final LevelStem stem, final boolean hasWorldData) {
 -        final WorldLoadingInfoAndData loading = this.getWorldInfoAndData(stem);
 -        if (loading == null) {
@@ -167,16 +167,16 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/PaperWorldLoader.
 -        final ResourceKey<LevelStem> stemKey = this.server.registryAccess().lookupOrThrow(Registries.LEVEL_STEM).getResourceKey(stem).orElseThrow();
 -        final ResourceKey<Level> dimensionKey = Registries.levelStemToLevel(stemKey);
 -        return Files.isDirectory(this.server.storageSource.getDimensionPath(dimensionKey));
--    }
--
++        throw new UnsupportedOperationException("Paper initial world loading is unsupported: native Felt owns world loading and storage");
+     }
+ 
      public static WorldGenSettings loadWorldGenSettings(
          final LevelStorageSource.LevelStorageAccess access, final net.minecraft.core.HolderLookup.Provider registryAccess, final ResourceKey<Level> dimension
      ) {
 -        return LevelStorageSource.readExistingSavedData(access, dimension, registryAccess, WorldGenSettings.TYPE)
 -            .getOrThrow(err -> new IllegalStateException("Unable to read or access the world gen settings file for dimension " + dimension.identifier() + ". " + err));
-+        throw new UnsupportedOperationException("Paper world generation settings loading is unsupported: native Felt owns world loading and storage");
-     }
- 
+-    }
+-
 -    private static String defaultWorldName(final String levelId, final ResourceKey<LevelStem> stemKey) {
 -        if (stemKey == LevelStem.OVERWORLD) {
 -            return levelId;
@@ -195,6 +195,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/PaperWorldLoader.
 -            return World.Environment.NORMAL.toString().toLowerCase(Locale.ROOT);
 -        }
 -        return stemKey.identifier().getNamespace() + "_" + stemKey.identifier().getPath();
--    }
--
++        throw new UnsupportedOperationException("Paper world generation settings loading is unsupported: native Felt owns world loading and storage");
+     }
+ 
  }

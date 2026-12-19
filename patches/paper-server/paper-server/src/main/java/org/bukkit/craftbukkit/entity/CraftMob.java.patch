@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftMob.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftMob.java
+index 8d57af40aa..741a792a64 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftMob.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftMob.java
-@@ -42,12 +42,12 @@
+@@ -42,12 +42,12 @@ public abstract class CraftMob extends CraftLivingEntity implements Mob, io.pape
      @Override
      public void setDespawnInPeacefulOverride(final TriState state) {
          Preconditions.checkArgument(state != null, "TriState cannot be null");
@@ -16,7 +17,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftMob.j
      }
  
      @Override
-@@ -60,10 +60,11 @@
+@@ -60,10 +60,11 @@ public abstract class CraftMob extends CraftLivingEntity implements Mob, io.pape
          Preconditions.checkState(!this.getHandle().generation, "Cannot set target during world generation");
  
          net.minecraft.world.entity.Mob entity = this.getHandle();

@@ -1,8 +1,11 @@
 package gr1mly4memes.felt.mixin.core.world.level.block;
 
+import gr1mly4memes.felt.bridge.core.world.damagesource.DamageSourceBridge;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -12,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SpeleothemThickness;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
+import org.bukkit.craftbukkit.block.CraftBlock;
 import org.bukkit.craftbukkit.event.CraftEventFactory;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -45,5 +49,10 @@ public class SpeleothemBlockMixin {
                                        ServerLevel p_154036_, BlockPos source, Direction p_154038_) {
         var state = receiver.defaultBlockState().setValue(TIP_DIRECTION, direction).setValue(THICKNESS, thickness).setValue(WATERLOGGED, level.getFluidState(pos).is(Fluids.WATER));
         CraftEventFactory.handleBlockSpreadEvent(level, source, pos, state, 3);
+    }
+
+    @Redirect(method = "fallOnDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/damagesource/DamageSources;stalagmite()Lnet/minecraft/world/damagesource/DamageSource;"))
+    private DamageSource felt$blockDamage(DamageSources instance, Level level, BlockState blockState, BlockPos blockPos) {
+        return ((DamageSourceBridge) instance.stalagmite()).bridge$directBlock(CraftBlock.at(level, blockPos));
     }
 }

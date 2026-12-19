@@ -1,5 +1,6 @@
 diff --git a/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/starlight/blockstate/StarlightAbstractBlockState.java b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/starlight/blockstate/StarlightAbstractBlockState.java
 new file mode 100644
+index 0000000000..8e6d79b7c1
 --- /dev/null
 +++ b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/starlight/blockstate/StarlightAbstractBlockState.java
 @@ -0,0 +1,7 @@

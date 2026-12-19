@@ -74,7 +74,7 @@ public abstract class LivingEntityMixin_Vanilla extends EntityMixin_Vanilla impl
     }
     */
 
-    @Decorate(method = "hurtServer", inject = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)F"))
+    @Decorate(method = "hurtServer", inject = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;applyItemBlocking(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Ljava/util/Optional;"))
     private void felt$vanilla$postApplyShield(ServerLevel level, DamageSource source, float original, @Local(allocate = "feltDamageContainer") FeltDamageContainer container) throws Throwable {
         original = container.calculateStage(EntityDamageEvent.DamageModifier.BLOCKING, original);
         DecorationOps.blackhole().invoke(original);

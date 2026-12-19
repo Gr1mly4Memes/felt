@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/com/destroystokyo/paper/loottable/PaperLootableInventory.java b/paper-server/src/main/java/com/destroystokyo/paper/loottable/PaperLootableInventory.java
+index 9e7c22ef49..c5f5bff784 100644
 --- a/paper-server/src/main/java/com/destroystokyo/paper/loottable/PaperLootableInventory.java
 +++ b/paper-server/src/main/java/com/destroystokyo/paper/loottable/PaperLootableInventory.java
-@@ -21,7 +21,7 @@
+@@ -21,7 +21,7 @@ public interface PaperLootableInventory extends PaperLootable, LootableInventory
      /* LootableInventory */
      @Override
      default boolean isRefillEnabled() {
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/loottable/PaperL
      }
  
      @Override
-@@ -36,7 +36,7 @@
+@@ -36,7 +36,7 @@ public interface PaperLootableInventory extends PaperLootable, LootableInventory
  
      @Override
      default boolean canPlayerLoot(final UUID player) {

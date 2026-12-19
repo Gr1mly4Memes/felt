@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftChunk.java b/paper-server/src/main/java/org/bukkit/craftbukkit/CraftChunk.java
+index 299dfa8b75..c303521881 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftChunk.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/CraftChunk.java
-@@ -3,7 +3,6 @@
+@@ -3,7 +3,6 @@ package org.bukkit.craftbukkit;
  import com.google.common.base.Preconditions;
  import com.google.common.base.Predicates;
  import com.mojang.serialization.Codec;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftChunk.java b
  import java.util.ArrayList;
  import java.util.Arrays;
  import java.util.Collection;
-@@ -46,7 +45,7 @@
+@@ -46,7 +45,7 @@ public class CraftChunk implements Chunk {
      private final ServerLevel level;
      private final int x;
      private final int z;
@@ -18,7 +19,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftChunk.java b
      private static final byte[] FULL_LIGHT = new byte[2048];
      private static final byte[] EMPTY_LIGHT = new byte[2048];
  
-@@ -73,7 +72,7 @@
+@@ -73,7 +72,7 @@ public class CraftChunk implements Chunk {
  
      public ChunkAccess getHandle(ChunkStatus chunkStatus) {
          // Paper start - chunk system
@@ -27,7 +28,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftChunk.java b
          if (full != null) {
              return full;
          }
-@@ -112,12 +111,14 @@
+@@ -112,12 +111,14 @@ public class CraftChunk implements Chunk {
  
      @Override
      public boolean isEntitiesLoaded() {
@@ -44,17 +45,16 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftChunk.java b
      }
  
      @Override
-@@ -190,8 +191,7 @@
- 
+@@ -191,7 +192,7 @@ public class CraftChunk implements Chunk {
      @Override
      public boolean isSlimeChunk() {
--        // 987234911L is taken from Slime when seeing if a slime can spawn in a chunk
--        return this.level.paperConfig().entities.spawning.allChunksAreSlimeChunks || WorldgenRandom.seedSlimeChunk(this.getX(), this.getZ(), this.getWorld().getSeed(), level.spigotConfig.slimeSeed).nextInt(10) == 0; // Paper
-+        return this.level.paperConfig().entities.spawning.allChunksAreSlimeChunks || WorldgenRandom.seedSlimeChunk(this.getX(), this.getZ(), this.getWorld().getSeed(), ((gr1mly4memes.felt.bridge.core.world.level.WorldBridge) level).bridge$spigotConfig().slimeSeed).nextInt(10) == 0; // Paper
+         // 987234911L is taken from Slime when seeing if a slime can spawn in a chunk
+-        return this.level.paperConfig().entities.spawning.allChunksAreSlimeChunks || WorldgenRandom.seedSlimeChunk(this.getX(), this.getZ(), this.getWorld().getSeed(), level.paperConfig().entities.spawning.slimeChunkSeed.or(987234911L)).nextInt(10) == 0; // Paper
++        return ((gr1mly4memes.felt.bridge.core.world.level.WorldBridge) this.level).bridge$paperConfig().entities.spawning.allChunksAreSlimeChunks || WorldgenRandom.seedSlimeChunk(this.getX(), this.getZ(), this.getWorld().getSeed(), level.paperConfig().entities.spawning.slimeChunkSeed.or(987234911L)).nextInt(10) == 0; // Paper
      }
  
      @Override
-@@ -329,7 +329,8 @@
+@@ -329,7 +330,8 @@ public class CraftChunk implements Chunk {
  
      @Override
      public LoadLevel getLoadLevel() {

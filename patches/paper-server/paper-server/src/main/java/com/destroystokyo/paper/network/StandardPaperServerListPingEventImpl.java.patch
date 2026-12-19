@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/com/destroystokyo/paper/network/StandardPaperServerListPingEventImpl.java b/paper-server/src/main/java/com/destroystokyo/paper/network/StandardPaperServerListPingEventImpl.java
+index 8f2714f9ec..9a8609d973 100644
 --- a/paper-server/src/main/java/com/destroystokyo/paper/network/StandardPaperServerListPingEventImpl.java
 +++ b/paper-server/src/main/java/com/destroystokyo/paper/network/StandardPaperServerListPingEventImpl.java
 @@ -1,6 +1,7 @@
@@ -9,16 +10,16 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/network/Standard
  import io.papermc.paper.adventure.AdventureComponent;
  import java.util.ArrayList;
  import java.util.Collections;
-@@ -21,7 +22,7 @@
+@@ -21,7 +22,7 @@ public final class StandardPaperServerListPingEventImpl extends PaperServerListP
      private List<NameAndId> originalSample;
  
-     private StandardPaperServerListPingEventImpl(MinecraftServer server, Connection connection, ServerStatus ping) {
--        super(server, new PaperStatusClient(connection), ping.version().map(ServerStatus.Version::protocol).orElse(-1), server.server.getServerIcon());
-+        super(server, new PaperStatusClient(connection), ping.version().map(ServerStatus.Version::protocol).orElse(-1), ((gr1mly4memes.felt.bridge.core.server.MinecraftServerBridge) server).bridge$getServer().getServerIcon());
+     private StandardPaperServerListPingEventImpl(final MinecraftServer server, final Connection connection, final ServerStatus ping) {
+-        super(server, new PaperStatusClient(connection), ping.version().map(ServerStatus.Version::protocol).orElse(-1), server.server.getServerIcon(), ping.contact().orElse(null));
++        super(server, new PaperStatusClient(connection), ping.version().map(ServerStatus.Version::protocol).orElse(-1), ((gr1mly4memes.felt.bridge.core.server.MinecraftServerBridge) server).bridge$getServer().getServerIcon(), ping.contact().orElse(null));
          this.originalSample = ping.players().map(ServerStatus.Players::sample).orElse(null); // GH-1473 - pre-tick race condition NPE
      }
  
-@@ -63,9 +64,9 @@
+@@ -63,9 +64,9 @@ public final class StandardPaperServerListPingEventImpl extends PaperServerListP
          return profiles;
      }
  
@@ -30,12 +31,3 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/network/Standard
  
          // Close connection immediately if event is cancelled
          if (event.isCancelled()) {
-@@ -96,7 +97,7 @@
-         } else {
-             favicon = Optional.empty();
-         }
--        final ServerStatus ping = new ServerStatus(description, players, Optional.of(version), favicon, server.enforceSecureProfile());
-+        final ServerStatus ping = statusFactory.bridge$platform$createServerStatus(description, players, Optional.of(version), favicon, server.enforceSecureProfile());
- 
-         // Send response
-         connection.send(new ClientboundStatusResponsePacket(ping));

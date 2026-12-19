@@ -152,7 +152,7 @@ public abstract class EnderDragonMixin extends MobMixin {
                     for (ItemStack stack : craftBlock.getBlockState().getDrops(loottableinfo_builder)) {
                         Block.popResource(this.level(), blockposition2, stack);
                     }
-                    craftBlock.getBlockState().spawnAfterBreak((ServerLevel) this.level(), blockposition2, ItemStack.EMPTY, false);
+                    craftBlock.getBlockState().spawnAfterBreak((ServerLevel) this.level(), blockposition2, ItemStack.EMPTY, false, (net.minecraft.world.entity.Entity) (Object) this);
                     // net.minecraft.block.Block.spawnDrops(craftBlock.getBlockState(), loottableinfo_builder);
                 }
                 nmsBlock.wasExploded(serverLevel, blockposition2, this.explosionSource);

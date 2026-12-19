@@ -20,8 +20,8 @@ import static net.minecraft.commands.arguments.EntityArgument.ERROR_ONLY_PLAYERS
 public class EntityArgumentMixin implements EntityArgumentBridge {
 
     // @formatter:off
-    @Shadow @Final boolean single;
-    @Shadow @Final boolean playersOnly;
+    @Shadow @Final private boolean singleResult;
+    @Shadow @Final private boolean playersOnly;
     // @formatter:on
 
     @Override
@@ -38,7 +38,7 @@ public class EntityArgumentMixin implements EntityArgumentBridge {
     public EntitySelector parse(StringReader reader, boolean allowSelectors, boolean overridePermissions) throws CommandSyntaxException {
         EntitySelectorParser entityselectorparser = new EntitySelectorParser(reader, allowSelectors);
         EntitySelector entityselector = ((EntitySelectorParserBridge) entityselectorparser).bridge$parse(overridePermissions);
-        if (entityselector.getMaxResults() > 1 && this.single) {
+        if (entityselector.getMaxResults() > 1 && this.singleResult) {
             if (this.playersOnly) {
                 reader.setCursor(0);
                 throw ERROR_NOT_SINGLE_PLAYER.createWithContext(reader);

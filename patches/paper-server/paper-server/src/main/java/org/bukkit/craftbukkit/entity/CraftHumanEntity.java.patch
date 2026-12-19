@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java
+index b461beae03..57b1c713c0 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java
-@@ -205,7 +205,8 @@
+@@ -205,7 +205,8 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
          }
  
          final BedRule bedRule = bedBlock.getBedRule(level, pos);
@@ -11,7 +12,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
              return false;
          }
  
-@@ -330,7 +331,13 @@
+@@ -330,7 +331,13 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
  
      @Override
      public InventoryView getOpenInventory() {
@@ -26,7 +27,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
      }
  
      @Override
-@@ -361,9 +368,9 @@
+@@ -361,9 +368,9 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
  
          if (menuProvider != null) {
              this.getHandle().openMenu(menuProvider);
@@ -38,7 +39,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
              this.getHandle().openNautilusInventory(nautilus.getHandle(), craft.getInventory());
          } else {
              MenuType<?> container = CraftContainer.getNotchInventoryType(inventory);
-@@ -374,13 +381,13 @@
+@@ -374,13 +381,13 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
              return null;
          }
          this.getHandle().containerMenu.checkReachable = false;
@@ -54,7 +55,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
  
          // Paper start - Add titleOverride to InventoryOpenEvent
          final com.mojang.datafixers.util.Pair<net.kyori.adventure.text.Component, AbstractContainerMenu> result = CraftEventFactory.callInventoryOpenEventWithTitle(player, container);
-@@ -388,13 +395,13 @@
+@@ -388,13 +395,13 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
          // Paper end - Add titleOverride to InventoryOpenEvent
          if (container == null) return;
  
@@ -72,7 +73,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
          player.containerMenu = container;
          player.initMenu(container);
      }
-@@ -414,7 +421,7 @@
+@@ -414,7 +421,7 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
          if (force) {
              this.getHandle().containerMenu.checkReachable = false;
          }
@@ -81,7 +82,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
      }
  
      @Override
-@@ -447,7 +454,7 @@
+@@ -447,7 +454,7 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
          if (force) {
              this.getHandle().containerMenu.checkReachable = false;
          }
@@ -90,7 +91,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
      }
  
      @Override
-@@ -465,7 +472,7 @@
+@@ -465,7 +472,7 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
              container = ((CraftInventoryView) inventory).getHandle();
              Preconditions.checkArgument(!(container instanceof InventoryMenu), "Can not open player's InventoryView");
          } else {
@@ -99,7 +100,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
          }
  
          // Trigger an INVENTORY_OPEN event
-@@ -488,7 +495,7 @@
+@@ -488,7 +495,7 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
          net.kyori.adventure.text.Component adventure$title = inventory.title(); // Paper
          if (adventure$title == null) adventure$title = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(inventory.getTitle()); // Paper
          if (result.getFirst() != null) adventure$title = result.getFirst(); // Paper - Add titleOverride to InventoryOpenEvent
@@ -108,7 +109,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
              if (container instanceof AbstractMountInventoryMenu mountMenu) {
                  player.connection.send(new ClientboundMountScreenOpenPacket(mountMenu.containerId, getMountInventoryColumns(mountMenu), mountMenu.mount.getId()));
              } else {
-@@ -539,7 +546,7 @@
+@@ -539,7 +546,7 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
          mcMerchant.setTradingPlayer(this.getHandle());
          mcMerchant.openTradingScreen(this.getHandle(), name, level);
  
@@ -117,7 +118,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
      }
  
      @Override
-@@ -599,9 +606,11 @@
+@@ -599,9 +606,11 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
          } else {
              throw new IllegalArgumentException("Unsupported inventory type: " + material);
          }
@@ -131,7 +132,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
      }
  
      @Override
-@@ -672,7 +681,7 @@
+@@ -672,7 +681,7 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
          Preconditions.checkArgument(item != null, "Item cannot be null");
  
          Identifier cooldownGroup = this.getHandle().getCooldowns().getCooldownGroup(CraftItemStack.asNMSCopy(item));
@@ -140,7 +141,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
      }
  
      @Override
-@@ -687,7 +696,7 @@
+@@ -687,7 +696,7 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
      public int getCooldown(Key cooldownGroup) {
          Preconditions.checkArgument(cooldownGroup != null, "cooldownGroup cannot be null");
  
@@ -149,7 +150,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
      }
  
      @Override
-@@ -778,7 +787,7 @@
+@@ -778,7 +787,7 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
      @Override
      public boolean dropItem(boolean dropAll) {
          if (!(this.getHandle() instanceof ServerPlayer player)) return false;
@@ -158,7 +159,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
          if (!success) {
              return false;
          }
-@@ -810,7 +819,7 @@
+@@ -810,7 +819,7 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
          final net.minecraft.world.item.ItemStack dropContent = nmsItemStack.split(amount);
  
          // This will return the itemstack back to its original amount in case events fail
@@ -167,7 +168,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
          return droppedEntity == null ? null : (Item) droppedEntity.getBukkitEntity();
      }
  
-@@ -824,7 +833,7 @@
+@@ -824,7 +833,7 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
          final net.minecraft.world.item.ItemStack nmsItemStack = CraftItemStack.asNMSCopy(itemStack);
  
          // Do *not* call the event here, the item is not in the player inventory, they are not dropping it / do not need recovering logic (which would be a dupe).
@@ -176,7 +177,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftHuman
          return droppedEntity == null ? null : (Item) droppedEntity.getBukkitEntity();
      }
  
-@@ -903,7 +912,8 @@
+@@ -903,7 +912,8 @@ public class CraftHumanEntity extends CraftLivingEntity implements HumanEntity {
          Preconditions.checkArgument(boosterItem != null, "boosterItem cannot be null");
  
          FireworkRocketEntity fireworks = new FireworkRocketEntity(this.getHandle().level(), CraftItemStack.asNMSCopy(boosterItem), this.getHandle());

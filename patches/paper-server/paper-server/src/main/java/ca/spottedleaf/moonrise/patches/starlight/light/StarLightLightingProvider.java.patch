@@ -1,5 +1,6 @@
 diff --git a/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/starlight/light/StarLightLightingProvider.java b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/starlight/light/StarLightLightingProvider.java
 new file mode 100644
+index 0000000000..7fe59ab705
 --- /dev/null
 +++ b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/starlight/light/StarLightLightingProvider.java
 @@ -0,0 +1,29 @@

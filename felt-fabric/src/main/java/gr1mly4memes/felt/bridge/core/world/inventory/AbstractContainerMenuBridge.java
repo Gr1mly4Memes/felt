@@ -1,11 +1,23 @@
 package gr1mly4memes.felt.bridge.core.world.inventory;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.bukkit.craftbukkit.entity.CraftHumanEntity;
 import org.bukkit.inventory.InventoryView;
+import org.bukkit.entity.HumanEntity;
+
+import java.util.function.Predicate;
 
 public interface AbstractContainerMenuBridge {
+
+    default void bridge$setValidator(Predicate<? super HumanEntity> validator) {
+        throw new UnsupportedOperationException("Implemented by AbstractContainerMenuMixin");
+    }
+
+    default boolean bridge$stillValidWithApi(Player player) {
+        return ((AbstractContainerMenu) this).stillValid(player);
+    }
 
     default void bridge$startOpen() {
         throw new UnsupportedOperationException("Implemented by AbstractContainerMenuMixin");

@@ -7,18 +7,17 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 
-public record FeltRegistryCopyLookup(RegistryOps.RegistryInfoLookup delegate,
-                                     HolderLookup.Provider builderLookups) implements RegistryOps.RegistryInfoLookup {
+public record FeltRegistryCopyLookup(HolderGetter.Provider delegate,
+                                     HolderLookup.Provider builderLookups) implements HolderGetter.Provider {
     @Override
-    public <T> Optional<HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
+    public <T> Optional<? extends HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
         return this.delegate.lookup(registryKey);
     }
 
     @SuppressWarnings("unchecked")
-    public static <T> Function<ResourceKey<T>, Optional<T>> forBuilders(RegistryOps.RegistryInfoLookup lookup,
+    public static <T> Function<ResourceKey<T>, Optional<T>> forBuilders(HolderGetter.Provider lookup,
             ResourceKey<? extends Registry<T>> registryKey) {
         if (lookup instanceof FeltRegistryCopyLookup context) {
             var builderLookup = context.builderLookups().lookupOrThrow(registryKey);
@@ -27,7 +26,7 @@ public record FeltRegistryCopyLookup(RegistryOps.RegistryInfoLookup delegate,
             }
             return key -> builderLookup.get(key).filter(Holder.Reference::isBound).map(Holder.Reference::value);
         }
-        var holderGetter = lookup.lookup(registryKey).orElseThrow();
+        var holderGetter = lookup.lookupOrThrow(registryKey);
         return key -> holderGetter.get(key).filter(Holder.Reference::isBound).map(Holder.Reference::value);
     }
 }

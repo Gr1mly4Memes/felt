@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaFirework.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaFirework.java
+index 283259e89b..e125103426 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaFirework.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaFirework.java
-@@ -32,7 +32,7 @@
+@@ -32,7 +32,7 @@ public class CraftMetaFirework extends CraftMetaItem implements FireworkMeta {
      private List<FireworkEffect> effects;
      public Integer power;
  

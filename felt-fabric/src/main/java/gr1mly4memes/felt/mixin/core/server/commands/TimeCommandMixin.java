@@ -2,6 +2,8 @@ package gr1mly4memes.felt.mixin.core.server.commands;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.brigadier.context.CommandContext;
 import gr1mly4memes.felt.bridge.core.world.clock.ServerClockOwnerBridge;
 import net.minecraft.core.Holder;
 import net.minecraft.world.clock.WorldClock;
@@ -77,11 +79,16 @@ public class TimeCommandMixin {
         return source.getLevel().clockManager();
     }
 
-    // Both actual platform JARs and fixed CB retain exactly these two global
-    // lookups. Keep them separate from the optional seven-method adapter above.
-    @Redirect(method = {"suggestTimeMarkers", "setRate"},
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;clockManager()Lnet/minecraft/world/clock/ServerClockManager;"), require = 2)
-    private static ServerClockManager felt$markerAndRateWorldClock(MinecraftServer server, CommandSourceStack source) {
+    @Redirect(method = "setRate",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;clockManager()Lnet/minecraft/world/clock/ServerClockManager;"), require = 1)
+    private static ServerClockManager felt$rateWorldClock(MinecraftServer server, CommandSourceStack source) {
         return source.getLevel().clockManager();
+    }
+
+    @WrapOperation(method = "lambda$suggestTimeMarker$0",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;clockManager()Lnet/minecraft/world/clock/ServerClockManager;"))
+    private static ServerClockManager felt$markerWorldClock(MinecraftServer server, Operation<ServerClockManager> original,
+            @Local(argsOnly = true) CommandContext<CommandSourceStack> context) {
+        return context.getSource().getLevel().clockManager();
     }
 }

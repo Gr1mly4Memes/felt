@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperSimplePluginClassLoader.java b/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperSimplePluginClassLoader.java
+index d97f63347c..ec5900dc0f 100644
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperSimplePluginClassLoader.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperSimplePluginClassLoader.java
 @@ -1,5 +1,9 @@
@@ -11,7 +12,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/class
  import io.papermc.paper.plugin.configuration.PluginMeta;
  import io.papermc.paper.plugin.util.NamespaceChecker;
  import org.jetbrains.annotations.ApiStatus;
-@@ -21,7 +25,7 @@
+@@ -21,7 +25,7 @@ import java.util.jar.Manifest;
   * Represents a simple classloader used for paper plugin bootstrappers.
   */
  @ApiStatus.Internal
@@ -20,7 +21,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/class
  
      static {
          ClassLoader.registerAsParallelCapable();
-@@ -32,6 +36,7 @@
+@@ -32,6 +36,7 @@ public class PaperSimplePluginClassLoader extends URLClassLoader {
      protected final Manifest jarManifest;
      protected final URL jarUrl;
      protected final JarFile jar;
@@ -28,10 +29,11 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/class
  
      public PaperSimplePluginClassLoader(Path source, JarFile file, PluginMeta configuration, ClassLoader parentLoader) throws IOException {
          super(source.getFileName().toString(), new URL[]{source.toUri().toURL()}, parentLoader);
-@@ -44,6 +49,19 @@
+@@ -43,6 +48,19 @@ public class PaperSimplePluginClassLoader extends URLClassLoader {
+         this.jar = file;
      }
  
-     @Override
++    @Override
 +    public synchronized ClassLoaderRemapper getRemapper() {
 +        if (this.remapper == null) {
 +            this.remapper = FeltRemapper.createClassLoaderRemapper(this);
@@ -44,11 +46,10 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/class
 +        return FeltRemapConfig.PLUGIN;
 +    }
 +
-+    @Override
+     @Override
      public URL getResource(String name) {
          return this.findResource(name);
-     }
-@@ -80,7 +98,8 @@
+@@ -80,7 +98,8 @@ public class PaperSimplePluginClassLoader extends URLClassLoader {
              throw new ClassNotFoundException(name, ex);
          }
  

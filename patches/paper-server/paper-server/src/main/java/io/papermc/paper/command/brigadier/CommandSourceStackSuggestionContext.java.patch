@@ -1,0 +1,20 @@
+diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/CommandSourceStackSuggestionContext.java b/paper-server/src/main/java/io/papermc/paper/command/brigadier/CommandSourceStackSuggestionContext.java
+--- a/paper-server/src/main/java/io/papermc/paper/command/brigadier/CommandSourceStackSuggestionContext.java
++++ b/paper-server/src/main/java/io/papermc/paper/command/brigadier/CommandSourceStackSuggestionContext.java
+@@ -34,7 +34,7 @@
+ 
+     public static SuggestionContext from(final CommandSender commandSender, final CommandSourceStack commandSourceStack) {
+         if (commandSender instanceof final CraftPlayer player)
+-            return new ServerPlayerSuggestionContext(player.getHandle(), commandSourceStack);
++            return new ServerPlayerSuggestionContext(player.getHandle());
+         return new CommandSourceStackSuggestionContext(commandSourceStack);
+     }
+ 
+@@ -128,7 +128,6 @@
+         return this.commandSourceStack.holderLookups();
+     }
+ 
+-    @Override
+     public CommandSourceStack legacyCommandSourceStack() {
+         return this.commandSourceStack;
+     }

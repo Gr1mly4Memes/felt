@@ -9,7 +9,8 @@ import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -30,20 +31,11 @@ public class ClassInstanceMultiMapMixin<T> {
 
     private static final ArrayList<?> EMPTY_LIST = new ArrayList<>();
 
-    @Redirect(method = "<init>", at = @At(value = "INVOKE", remap = false, target = "Lcom/google/common/collect/Maps;newHashMap()Ljava/util/HashMap;"))
-    private HashMap<Class<?>, List<T>> optimization$dropClass() {
-        return null;
-    }
-
     @SuppressWarnings("unchecked")
-    @Redirect(method = "<init>", at = @At(value = "INVOKE", remap = false, target = "Lcom/google/common/collect/Lists;newArrayList()Ljava/util/ArrayList;"))
-    private ArrayList<T> optimization$dropList() {
-        return (ArrayList<T>) EMPTY_LIST;
-    }
-
-    @Redirect(method = "<init>", at = @At(value = "INVOKE", remap = false, target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"))
-    private Object optimization$dropPut(Map<?, ?> map, Object key, Object value) {
-        return null;
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void optimization$useEmptyCollections(CallbackInfo ci) {
+        this.byClass = null;
+        this.allInstances = (List<T>) EMPTY_LIST;
     }
 
     /**

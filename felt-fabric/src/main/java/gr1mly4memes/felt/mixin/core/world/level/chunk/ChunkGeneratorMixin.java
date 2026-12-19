@@ -5,8 +5,8 @@ import gr1mly4memes.felt.bridge.core.world.level.chunk.ChunkGeneratorBridge;
 import gr1mly4memes.felt.mod.mixins.annotation.InvokeSpecial;
 import gr1mly4memes.felttools.mixin.Decorate;
 import gr1mly4memes.felttools.mixin.DecorationOps;
+import net.minecraft.world.level.chunk.StructureAccess;
 import gr1mly4memes.felttools.mixin.Local;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -49,18 +49,19 @@ public abstract class ChunkGeneratorMixin implements ChunkGeneratorBridge {
         this.addDecorations(level, chunkAccess, manager);
     }
 
-    @Decorate(method = "tryGenerateStructure", inject = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/StructureManager;setStartForStructure(Lnet/minecraft/world/level/levelgen/structure/Structure;Lnet/minecraft/world/level/levelgen/structure/StructureStart;Lnet/minecraft/world/level/chunk/StructureAccess;)V"))
-    private void felt$structureSpawn(@Local(ordinal = -1) StructureManager manager, @Local(ordinal = -1) ChunkPos chunkPos, @Local(ordinal = -1) Structure structure, @Local(ordinal = -1) StructureStart structurestart) throws Throwable {
+    @Decorate(method = "lambda$createStructuresForSets$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/StructureManager;setStartForStructure(Lnet/minecraft/world/level/levelgen/structure/Structure;Lnet/minecraft/world/level/levelgen/structure/StructureStart;Lnet/minecraft/world/level/chunk/StructureAccess;)V"))
+    private void felt$structureSpawn(StructureManager manager, Structure structure, StructureStart structurestart,
+                           StructureAccess access, @Local(ordinal = 0) ChunkAccess chunk) throws Throwable {
         if (LevelAccessorBridge.from(manager.level) instanceof LevelAccessorBridge bridge) {
             var box = structurestart.getBoundingBox();
+            var chunkPos = chunk.getPos();
             var event = new org.bukkit.event.world.AsyncStructureSpawnEvent(bridge.bridge$getMinecraftWorld().bridge$getWorld(), CraftStructure.minecraftToBukkit(structure), new org.bukkit.util.BoundingBox(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ()), chunkPos.x(), chunkPos.z());
             Bukkit.getPluginManager().callEvent(event);
             if (event.isCancelled()) {
-                DecorationOps.cancel().invoke(true);
                 return;
             }
         }
-        DecorationOps.blackhole().invoke();
+        DecorationOps.callsite().invoke(manager, structure, structurestart, access);
     }
 
     @InvokeSpecial

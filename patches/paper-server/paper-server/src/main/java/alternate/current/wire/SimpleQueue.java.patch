@@ -1,5 +1,6 @@
 diff --git a/paper-server/src/main/java/alternate/current/wire/SimpleQueue.java b/paper-server/src/main/java/alternate/current/wire/SimpleQueue.java
 new file mode 100644
+index 0000000000..2b30074252
 --- /dev/null
 +++ b/paper-server/src/main/java/alternate/current/wire/SimpleQueue.java
 @@ -0,0 +1,112 @@

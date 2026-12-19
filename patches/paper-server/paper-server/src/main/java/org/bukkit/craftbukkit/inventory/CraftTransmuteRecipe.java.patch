@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftTransmuteRecipe.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftTransmuteRecipe.java
+index 9af33a2400..1920ce24f4 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftTransmuteRecipe.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftTransmuteRecipe.java
 @@ -1,9 +1,7 @@
@@ -11,7 +12,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftTr
  import org.bukkit.Material;
  import org.bukkit.NamespacedKey;
  import org.bukkit.craftbukkit.util.CraftNamespacedKey;
-@@ -12,10 +10,44 @@
+@@ -12,8 +10,42 @@ import org.bukkit.inventory.TransmuteRecipe;
  
  public class CraftTransmuteRecipe extends TransmuteRecipe implements CraftRecipe {
  
@@ -24,8 +25,8 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftTr
 -        super(key, result, input, material);
 +        this(key, CraftItemStack.asTemplate(new org.bukkit.inventory.ItemStack(result)), input, material,
 +            net.minecraft.world.item.crafting.TransmuteRecipe.DEFAULT_MATERIAL_COUNT, false);
-     }
- 
++    }
++
 +    public CraftTransmuteRecipe(NamespacedKey key, net.minecraft.world.item.ItemStackTemplate result, RecipeChoice input, RecipeChoice material,
 +                               net.minecraft.advancements.predicates.MinMaxBounds.Ints materialCount, boolean addMaterialCountToResult) {
 +        this(key, net.minecraft.world.item.crafting.TransmuteResult.fromTemplate(result), result, input, material, materialCount, addMaterialCountToResult);
@@ -52,12 +53,10 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftTr
 +
 +    public int getMaximumMaterialCount() {
 +        return this.materialCount.max().orElse(8);
-+    }
-+
+     }
+ 
      public static CraftTransmuteRecipe fromBukkitRecipe(TransmuteRecipe recipe) {
-         if (recipe instanceof CraftTransmuteRecipe) {
-             return (CraftTransmuteRecipe) recipe;
-@@ -28,14 +60,15 @@
+@@ -28,14 +60,15 @@ public class CraftTransmuteRecipe extends TransmuteRecipe implements CraftRecipe
  
      @Override
      public RecipeHolder<?> toMinecraftRecipe() {

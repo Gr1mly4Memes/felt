@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAllay.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAllay.java
+index dc87bacd4c..2eb2635501 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAllay.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAllay.java
-@@ -78,7 +78,7 @@
+@@ -78,7 +78,7 @@ public class CraftAllay extends CraftCreature implements org.bukkit.entity.Allay
  
      @Override
      public org.bukkit.entity.Allay duplicateAllay() {

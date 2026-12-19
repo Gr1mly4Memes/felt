@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/generator/CraftLimitedRegion.java b/paper-server/src/main/java/org/bukkit/craftbukkit/generator/CraftLimitedRegion.java
+index 7445a138f2..fbad11fd31 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/generator/CraftLimitedRegion.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/generator/CraftLimitedRegion.java
-@@ -285,8 +285,9 @@
+@@ -284,8 +284,9 @@ public class CraftLimitedRegion extends CraftRegionAccessor implements LimitedRe
          }
  
          BlockPos pos = new BlockPos(x, y, z);

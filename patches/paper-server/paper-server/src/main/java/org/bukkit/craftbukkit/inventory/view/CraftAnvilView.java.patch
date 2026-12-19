@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/CraftAnvilView.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/CraftAnvilView.java
+index 2b3844f5ec..a22dd8ccae 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/CraftAnvilView.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/CraftAnvilView.java
-@@ -52,12 +52,12 @@
+@@ -52,12 +52,12 @@ public class CraftAnvilView extends CraftInventoryView<AnvilMenu, AnvilInventory
  
      @Override
      public boolean bypassesEnchantmentLevelRestriction() {

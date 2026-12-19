@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/inventory/PaperInventoryCustomHolderContainer.java b/paper-server/src/main/java/io/papermc/paper/inventory/PaperInventoryCustomHolderContainer.java
+index f3ef363497..6c01b5313a 100644
 --- a/paper-server/src/main/java/io/papermc/paper/inventory/PaperInventoryCustomHolderContainer.java
 +++ b/paper-server/src/main/java/io/papermc/paper/inventory/PaperInventoryCustomHolderContainer.java
 @@ -1,6 +1,7 @@
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/inventory/PaperInventor
  import net.kyori.adventure.text.Component;
  import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
  import net.minecraft.world.Container;
-@@ -19,9 +20,9 @@
+@@ -19,9 +20,9 @@ import org.checkerframework.framework.qual.DefaultQualifier;
  import java.util.List;
  
  @DefaultQualifier(NonNull.class)
@@ -21,15 +22,15 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/inventory/PaperInventor
      private final Container delegate;
      private final InventoryType type;
      private final String title;
-@@ -125,6 +126,11 @@
+@@ -124,6 +125,11 @@ public final class PaperInventoryCustomHolderContainer implements Container {
+         return this.owner;
      }
  
-     @Override
++    @Override
 +    public void setOwner(InventoryHolder owner) {
 +        this.owner = owner;
 +    }
 +
-+    @Override
+     @Override
      public void setMaxStackSize(int size) {
          this.delegate.setMaxStackSize(size);
-     }

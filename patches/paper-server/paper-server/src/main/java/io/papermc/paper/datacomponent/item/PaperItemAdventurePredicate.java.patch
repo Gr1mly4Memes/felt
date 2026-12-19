@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/datacomponent/item/PaperItemAdventurePredicate.java b/paper-server/src/main/java/io/papermc/paper/datacomponent/item/PaperItemAdventurePredicate.java
+index 8e658a1203..4c870a31ec 100644
 --- a/paper-server/src/main/java/io/papermc/paper/datacomponent/item/PaperItemAdventurePredicate.java
 +++ b/paper-server/src/main/java/io/papermc/paper/datacomponent/item/PaperItemAdventurePredicate.java
-@@ -17,8 +17,7 @@
+@@ -17,8 +17,7 @@ public record PaperItemAdventurePredicate(
  ) implements ItemAdventurePredicate, Handleable<net.minecraft.world.item.AdventureModePredicate> {
  
      private static List<BlockPredicate> convert(final net.minecraft.world.item.AdventureModePredicate nmsModifiers) {
@@ -11,7 +12,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/datacomponent/item/Pape
      }
  
      @Override
-@@ -31,12 +30,23 @@
+@@ -31,12 +30,23 @@ public record PaperItemAdventurePredicate(
          return convert(this.impl);
      }
  

@@ -178,14 +178,13 @@ public abstract class SulfurCubeEventsMixin {
     }
 
     @WrapOperation(method = "knockback", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/world/entity/monster/cubemob/SulfurCube;setDeltaMovement(DDD)V"))
+        target = "Lnet/minecraft/world/entity/monster/cubemob/SulfurCube;addDeltaMovement(DDD)V"))
     private void felt$eventKnockback(SulfurCube cube, double x, double y, double z, Operation<Void> original,
                                      @Local(argsOnly = true, ordinal = 0) double force) {
-        Vec3 before = cube.getDeltaMovement();
-        Vec3 knockback = ((LivingEntityBridge) cube).bridge$fireKnockbackEvent(force, new Vec3(x, y, z).subtract(before));
+        Vec3 knockback = ((LivingEntityBridge) cube).bridge$fireKnockbackEvent(force, new Vec3(x, y, z));
         if (knockback != null) {
             cube.needsSync = true;
-            original.call(cube, before.x + knockback.x, before.y + knockback.y, before.z + knockback.z);
+            original.call(cube, knockback.x, knockback.y, knockback.z);
         }
     }
 

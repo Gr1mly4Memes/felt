@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntitySnapshot.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntitySnapshot.java
+index 40ac5542e8..7f840f358b 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntitySnapshot.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntitySnapshot.java
-@@ -69,7 +69,7 @@
+@@ -69,7 +69,7 @@ public class CraftEntitySnapshot implements EntitySnapshot {
          try (final ProblemReporter.ScopedCollector problemReporter = new ProblemReporter.ScopedCollector(
              () -> "EntitySnapshot#createEntity", LOGGER
          )) {
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntit
          }
  
          return internal;
-@@ -108,7 +108,7 @@
+@@ -108,7 +108,7 @@ public class CraftEntitySnapshot implements EntitySnapshot {
              () -> "create", LOGGER
          )) {
              EntityType type = net.minecraft.world.entity.EntityType.by(

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java b/paper-server/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java
+index ba32d58c33..83f3c01c1a 100644
 --- a/paper-server/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java
 +++ b/paper-server/src/main/java/com/destroystokyo/paper/PaperVersionFetcher.java
-@@ -6,7 +6,6 @@
+@@ -6,7 +6,6 @@ import com.google.gson.JsonArray;
  import com.google.gson.JsonElement;
  import com.google.gson.JsonObject;
  import com.google.gson.JsonSyntaxException;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/PaperVersionFetc
  import io.papermc.paper.ServerBuildInfo;
  import java.io.BufferedReader;
  import java.io.IOException;
-@@ -36,7 +35,7 @@
+@@ -36,7 +35,7 @@ import static io.papermc.paper.ServerBuildInfo.StringRepresentation.VERSION_SIMP
  
  @DefaultQualifier(NonNull.class)
  public class PaperVersionFetcher implements VersionFetcher {

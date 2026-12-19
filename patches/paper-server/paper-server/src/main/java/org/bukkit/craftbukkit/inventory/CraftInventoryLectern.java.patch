@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryLectern.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryLectern.java
+index ed89afb92e..ea82d72adf 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryLectern.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryLectern.java
-@@ -2,7 +2,7 @@
+@@ -2,7 +2,7 @@ package org.bukkit.craftbukkit.inventory;
  
  import net.minecraft.world.Container;
  import net.minecraft.world.MenuProvider;
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftIn
  import org.bukkit.block.Lectern;
  import org.bukkit.inventory.LecternInventory;
  
-@@ -12,13 +12,13 @@
+@@ -12,13 +12,13 @@ public class CraftInventoryLectern extends CraftInventory implements LecternInve
  
      public CraftInventoryLectern(Container inventory) {
          super(inventory);

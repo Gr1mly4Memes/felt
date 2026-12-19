@@ -27,6 +27,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DispenseBehavior;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -668,7 +669,7 @@ final class PaperEventHooksTest {
                 check(world.addFreshEntity(entity), "Could not add the dispenser shearing fixture for " + type);
                 var shearable = (Shearable) entity;
                 var tool = new ItemStack(Items.SHEARS);
-                var behavior = dispenser.getDispenseMethod(world, tool);
+                var behaviors = dispenser.getDispenseMethods(world, tool);
                 var dispenseCalls = new AtomicInteger();
                 var shearCalls = new AtomicInteger();
                 try (var dispense = listen(BlockDispenseEvent.getHandlerList(), BlockDispenseEvent.class, plugin, event -> {
@@ -685,13 +686,13 @@ final class PaperEventHooksTest {
                         event.setDrops(List.of(new org.bukkit.inventory.ItemStack(Material.DIAMOND, 3)));
                     }
                 })) {
-                    behavior.dispense(source, tool);
+                    DispenseBehavior.dispense(behaviors, source, tool);
                     check(shearCalls.get() == 0 && shearable.readyForShearing() && tool.getDamageValue() == 0,
                         "Canceled dispenser activation still sheared " + type);
-                    behavior.dispense(source, tool);
+                    DispenseBehavior.dispense(behaviors, source, tool);
                     check(shearCalls.get() == 1 && shearable.readyForShearing() && tool.getDamageValue() == 0,
                         "Canceled dispenser shearing altered the entity or tool for " + type);
-                    behavior.dispense(source, tool);
+                    DispenseBehavior.dispense(behaviors, source, tool);
                     check(dispenseCalls.get() == 3 && shearCalls.get() == 2
                         && (!entity.isAlive() || !shearable.readyForShearing()) && tool.getDamageValue() == 1,
                         "Dispenser did not complete native shearing with the plugin's drops for " + type);
@@ -731,7 +732,7 @@ final class PaperEventHooksTest {
                 var meta = expected.getItemMeta();
                 meta.customName(net.kyori.adventure.text.Component.text("Dispensed by Paper"));
                 expected.setItemMeta(meta);
-                var behavior = dispenser.getDispenseMethod(world, stack);
+                var behaviors = dispenser.getDispenseMethods(world, stack);
                 var calls = new AtomicInteger();
                 try (var listener = listen(BlockDispenseEvent.getHandlerList(), BlockDispenseEvent.class, plugin, event -> {
                     check(event instanceof PaperBlockDispenseEvent && event.getItem().getType() == expected.getType()
@@ -743,10 +744,10 @@ final class PaperEventHooksTest {
                         event.setItem(expected);
                     }
                 })) {
-                    behavior.dispense(source, stack);
+                    DispenseBehavior.dispense(behaviors, source, stack);
                     check(calls.get() == 1 && stack.getCount() == 2 && !cube.readyForShearing(),
                         "Canceled cube dispense equipped its block or consumed the stack");
-                    behavior.dispense(source, stack);
+                    DispenseBehavior.dispense(behaviors, source, stack);
                     check(calls.get() == 2 && stack.getCount() == 1
                         && CraftItemStack.asBukkitCopy(cube.getItemBySlot(EquipmentSlot.BODY)).equals(expected),
                         "Sulfur cube dispenser ignored the event's replacement components");

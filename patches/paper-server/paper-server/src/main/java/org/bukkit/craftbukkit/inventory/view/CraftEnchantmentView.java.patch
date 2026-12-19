@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/CraftEnchantmentView.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/CraftEnchantmentView.java
+index 1fb3059ee0..6f1190da48 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/CraftEnchantmentView.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/CraftEnchantmentView.java
-@@ -28,7 +28,7 @@
+@@ -28,7 +28,7 @@ public class CraftEnchantmentView extends CraftInventoryView<EnchantmentMenu, En
  
      @Override
      public void setEnchantmentSeed(int seed) {

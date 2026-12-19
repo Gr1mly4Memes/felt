@@ -105,10 +105,7 @@ public abstract class ServerLevelSavedDataMixin implements ServerLevelSavedDataB
         target = "Lnet/minecraft/server/level/ServerLevel;chunkSource:Lnet/minecraft/server/level/ServerChunkCache;",
         opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
     private void felt$importClockBeforeWorldInitialization(MinecraftServer server, java.util.concurrent.Executor executor,
-            LevelStorageSource.LevelStorageAccess access, net.minecraft.world.level.storage.ServerLevelData levelData,
-            net.minecraft.resources.ResourceKey<Level> dimension, net.minecraft.world.level.dimension.LevelStem stem,
-            boolean debug, long seed, java.util.List<net.minecraft.world.level.CustomSpawner> spawners,
-            boolean ticking) {
+            LevelStorageSource.LevelStorageAccess access) {
         if (!io.papermc.paper.configuration.GlobalConfiguration.get().time.affectsAllWorlds) {
             this.felt$prepareClockImport(access);
             this.bridge$getClockManager();
@@ -116,11 +113,7 @@ public abstract class ServerLevelSavedDataMixin implements ServerLevelSavedDataB
     }
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void felt$loadWorldSavedData(MinecraftServer server, java.util.concurrent.Executor executor,
-            LevelStorageSource.LevelStorageAccess access, net.minecraft.world.level.storage.ServerLevelData levelData,
-            net.minecraft.resources.ResourceKey<Level> dimension, net.minecraft.world.level.dimension.LevelStem stem,
-            boolean debug, long seed, java.util.List<net.minecraft.world.level.CustomSpawner> spawners,
-            boolean ticking, CallbackInfo ci) {
+    private void felt$loadWorldSavedData(CallbackInfo ci) {
         this.bridge$getGameRules();
         this.bridge$getRandomSequences();
         this.bridge$getCustomBossEvents();

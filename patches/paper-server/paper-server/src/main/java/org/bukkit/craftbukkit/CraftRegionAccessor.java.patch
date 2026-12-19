@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftRegionAccessor.java b/paper-server/src/main/java/org/bukkit/craftbukkit/CraftRegionAccessor.java
+index ca305aa6ee..a7023421d2 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftRegionAccessor.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/CraftRegionAccessor.java
-@@ -140,7 +140,7 @@
+@@ -140,7 +140,7 @@ public abstract class CraftRegionAccessor implements RegionAccessor {
      @Override
      public boolean generateTree(Location location, Random random, TreeType treeType) {
          BlockPos pos = CraftLocation.toBlockPos(location);
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftRegionAccess
      }
  
      @Override
-@@ -155,7 +155,7 @@
+@@ -155,7 +155,7 @@ public abstract class CraftRegionAccessor implements RegionAccessor {
      public boolean generateTree(Location location, Random random, TreeType treeType, Predicate<? super BlockState> predicate) {
          BlockPos pos = CraftLocation.toBlockPos(location);
          BlockStateListPopulator populator = new BlockStateListPopulator(this.getHandle());

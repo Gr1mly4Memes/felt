@@ -1,5 +1,6 @@
 package gr1mly4memes.felt.mixin.core.server.network;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -7,6 +8,8 @@ import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import gr1mly4memes.felt.bridge.core.network.ConnectionBridge;
 import gr1mly4memes.felt.bridge.core.server.level.ServerPlayerBridge;
 import gr1mly4memes.felt.bridge.core.server.network.ServerCommonPacketListenerImplBridge;
+import gr1mly4memes.felt.bridge.core.server.network.ServerConfigurationPacketListenerImplBridge;
+import gr1mly4memes.felt.bridge.core.server.network.ServerGamePacketListenerImplBridge;
 import gr1mly4memes.felt.bridge.core.server.network.ServerConfigurationPacketListenerImplBridge;
 import gr1mly4memes.felt.bridge.core.server.network.ServerGamePacketListenerImplBridge;
 import gr1mly4memes.felt.bridge.core.server.MinecraftServerBridge;
@@ -21,6 +24,7 @@ import io.papermc.paper.event.player.PaperPlayerCustomClickEvent;
 import io.netty.channel.ChannelFutureListener;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.DisconnectionDetails;
@@ -48,6 +52,7 @@ import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.slf4j.Logger;
+import org.spigotmc.SpigotConfig;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -81,6 +86,16 @@ public abstract class ServerCommonPacketListenerImplMixin implements ServerCommo
 
     public boolean processedDisconnect;
     @Unique private PlayerKickEvent.Cause felt$kickCause = PlayerKickEvent.Cause.UNKNOWN;
+
+    @ModifyExpressionValue(method = "disconnectForShutdown", at = @At(value = "FIELD",
+        target = "Lnet/minecraft/server/network/ServerCommonPacketListenerImpl;SHUTDOWN_DISCONNECTION_DETAILS:Lnet/minecraft/network/DisconnectionDetails;"))
+    private DisconnectionDetails felt$restartDisconnectMessage(DisconnectionDetails original) {
+        if (!((MinecraftServerBridge) this.server).bridge$isRestarting()) {
+            return original;
+        }
+        Component message = PaperAdventure.asVanilla(LegacyComponentSerializer.legacySection().deserialize(SpigotConfig.restartMessage));
+        return new DisconnectionDetails(message, original.report(), original.bugReportLink());
+    }
 
     @Override
     public void bridge$registerResourcePackCallback(java.util.UUID id, net.kyori.adventure.resource.ResourcePackCallback callback) {

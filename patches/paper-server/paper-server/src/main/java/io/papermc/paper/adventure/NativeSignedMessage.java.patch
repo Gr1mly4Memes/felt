@@ -1,5 +1,6 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/NativeSignedMessage.java b/paper-server/src/main/java/io/papermc/paper/adventure/NativeSignedMessage.java
 new file mode 100644
+index 0000000000..b3cce3a36f
 --- /dev/null
 +++ b/paper-server/src/main/java/io/papermc/paper/adventure/NativeSignedMessage.java
 @@ -0,0 +1,47 @@

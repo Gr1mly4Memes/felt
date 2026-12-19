@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/bukkit/BukkitCommandNode.java b/paper-server/src/main/java/io/papermc/paper/command/brigadier/bukkit/BukkitCommandNode.java
+index 5c52b1563d..ce982cf825 100644
 --- a/paper-server/src/main/java/io/papermc/paper/command/brigadier/bukkit/BukkitCommandNode.java
 +++ b/paper-server/src/main/java/io/papermc/paper/command/brigadier/bukkit/BukkitCommandNode.java
-@@ -8,6 +8,7 @@
+@@ -8,6 +8,7 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
  import com.mojang.brigadier.suggestion.Suggestions;
  import com.mojang.brigadier.suggestion.SuggestionsBuilder;
  import com.mojang.brigadier.tree.LiteralCommandNode;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/bukki
  import io.papermc.paper.command.brigadier.CommandSourceStack;
  import java.util.ArrayList;
  import net.kyori.adventure.text.Component;
-@@ -38,7 +39,7 @@
+@@ -38,7 +39,7 @@ public class BukkitCommandNode extends LiteralCommandNode<CommandSourceStack> {
                  if (source instanceof net.minecraft.commands.CommandSourceStack commandSourceStack && commandSourceStack.source == CommandSource.NULL) {
                      return true;
                  } else {
@@ -18,7 +19,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/bukki
                  }
              },
              null, null, false
-@@ -62,6 +63,14 @@
+@@ -62,6 +63,14 @@ public class BukkitCommandNode extends LiteralCommandNode<CommandSourceStack> {
          return this.command;
      }
  
@@ -33,7 +34,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/bukki
      public static class BukkitBrigCommand implements com.mojang.brigadier.Command<CommandSourceStack> {
  
          private final org.bukkit.command.Command command;
-@@ -74,7 +83,7 @@
+@@ -74,7 +83,7 @@ public class BukkitCommandNode extends LiteralCommandNode<CommandSourceStack> {
  
          @Override
          public int run(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
@@ -42,7 +43,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/bukki
  
              String content = context.getRange().get(context.getInput());
              String[] args = org.apache.commons.lang3.StringUtils.split(content, ' '); // fix adjacent spaces (from console/plugins) causing empty array elements
-@@ -100,7 +109,7 @@
+@@ -100,7 +109,7 @@ public class BukkitCommandNode extends LiteralCommandNode<CommandSourceStack> {
          @Override
          public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) throws CommandSyntaxException {
              // Paper start

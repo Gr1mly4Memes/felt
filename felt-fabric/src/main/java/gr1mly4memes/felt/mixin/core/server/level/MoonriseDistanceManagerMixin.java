@@ -58,7 +58,7 @@ public abstract class MoonriseDistanceManagerMixin implements ca.spottedleaf.moo
     @Inject(method = "getChunkLevel", at = @At("HEAD"), cancellable = true)
     private void felt$level(long key, boolean simulation, CallbackInfoReturnable<Integer> cir) { if (this.felt$ready()) { var h = this.moonrise$getChunkHolderManager().getChunkHolder(key); cir.setReturnValue(h == null ? ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkHolderManager.MAX_TICKET_LEVEL + 1 : h.getTicketLevel()); } }
     @Inject(method = "updateSimulationDistance", at = @At("HEAD"), cancellable = true)
-    private void felt$simulation(int distance, CallbackInfo ci) { if (this.felt$ready()) { this.simulationDistance = net.minecraft.util.Mth.clamp(distance, 0, ca.spottedleaf.moonrise.common.util.MoonriseConstants.MAX_VIEW_DISTANCE); ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel)this.moonrise$getChunkMap().level).moonrise$getPlayerChunkLoader().setTickDistance(this.simulationDistance); ci.cancel(); } }
+    private void felt$simulation(int distance, CallbackInfo ci) { if (this.felt$ready()) { this.simulationDistance = Math.clamp(distance, 0, ca.spottedleaf.moonrise.common.util.MoonriseConstants.MAX_VIEW_DISTANCE); ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel)this.moonrise$getChunkMap().level).moonrise$getPlayerChunkLoader().setTickDistance(this.simulationDistance); ci.cancel(); } }
     @Inject(method = "updatePlayerTickets", at = @At("HEAD"), cancellable = true)
     private void felt$view(int distance, CallbackInfo ci) { if (this.felt$ready()) ci.cancel(); }
     @Inject(method = "addPlayer", at = @At("RETURN"))

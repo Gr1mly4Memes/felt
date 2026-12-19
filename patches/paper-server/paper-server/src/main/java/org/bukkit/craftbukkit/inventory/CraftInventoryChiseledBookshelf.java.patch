@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryChiseledBookshelf.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryChiseledBookshelf.java
+index 121270fc5c..2102e44c1c 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryChiseledBookshelf.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryChiseledBookshelf.java
-@@ -12,6 +12,6 @@
+@@ -12,6 +12,6 @@ public class CraftInventoryChiseledBookshelf extends CraftInventory implements C
  
      @Override
      public ChiseledBookshelf getHolder() {

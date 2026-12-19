@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryBrewer.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryBrewer.java
+index fa3a302283..70c6ad45d5 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryBrewer.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryBrewer.java
-@@ -22,7 +22,7 @@
+@@ -22,7 +22,7 @@ public class CraftInventoryBrewer extends CraftInventory implements BrewerInvent
  
      @Override
      public BrewingStand getHolder() {

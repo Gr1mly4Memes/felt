@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/registry/data/dialog/PaperDialogCodecs.java b/paper-server/src/main/java/io/papermc/paper/registry/data/dialog/PaperDialogCodecs.java
+index f11f82ae58..4aea122eda 100644
 --- a/paper-server/src/main/java/io/papermc/paper/registry/data/dialog/PaperDialogCodecs.java
 +++ b/paper-server/src/main/java/io/papermc/paper/registry/data/dialog/PaperDialogCodecs.java
-@@ -54,7 +54,7 @@
+@@ -54,7 +54,7 @@ public final class PaperDialogCodecs {
      );
      private static final Map<AdventureCodecs.ClickEventType, MapCodec<DialogAction.StaticAction>> STATIC_ACTION_CODECS = Arrays.stream(AdventureCodecs.CLICK_EVENT_TYPES.get()).collect(Collectors.toMap(Function.identity(), type -> type.codec().xmap(DialogAction::staticAction, DialogAction.StaticAction::value)));
      private static final Registry<MapCodec<? extends DialogAction>> DIALOG_ACTION_TYPES = Util.make(() -> {
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/registry/data/dialog/Pa
          STATIC_ACTION_CODECS.forEach((clickType, actionCodec) -> {
              Registry.register(registry, clickType.getSerializedName(), actionCodec);
          });
-@@ -94,7 +94,7 @@
+@@ -94,7 +94,7 @@ public final class PaperDialogCodecs {
          ).apply(instance, (itemStack, plainMessageBody, showDecorations, showTooltip, width, height) -> DialogBody.item(itemStack, plainMessageBody.orElse(null), showDecorations, showTooltip, width, height))
      );
      private static final Registry<MapCodec<? extends DialogBody>> DIALOG_BODY_TYPES = Util.make(() -> {
@@ -19,7 +20,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/registry/data/dialog/Pa
          Registry.register(registry, "item", ITEM_BODY_CODEC);
          Registry.register(registry, "plain_message", PLAIN_MESSAGE_BODY_CODEC);
          return registry.freeze();
-@@ -155,7 +155,7 @@
+@@ -155,7 +155,7 @@ public final class PaperDialogCodecs {
          DialogInput.text(key, width, label, labelVisible, initial, maxLength, multilineOptions.orElse(null))
      ));
      private static final Registry<MapCodec<? extends DialogInput>> DIALOG_INPUT_TYPES = Util.make(() -> {

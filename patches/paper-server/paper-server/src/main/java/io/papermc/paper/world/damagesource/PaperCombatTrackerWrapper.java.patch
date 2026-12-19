@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/world/damagesource/PaperCombatTrackerWrapper.java b/paper-server/src/main/java/io/papermc/paper/world/damagesource/PaperCombatTrackerWrapper.java
+index afbcd845b4..a3e5364489 100644
 --- a/paper-server/src/main/java/io/papermc/paper/world/damagesource/PaperCombatTrackerWrapper.java
 +++ b/paper-server/src/main/java/io/papermc/paper/world/damagesource/PaperCombatTrackerWrapper.java
-@@ -38,7 +38,7 @@
+@@ -38,7 +38,7 @@ public record PaperCombatTrackerWrapper(
  
      @Override
      public @Nullable CombatEntry computeMostSignificantFall() {

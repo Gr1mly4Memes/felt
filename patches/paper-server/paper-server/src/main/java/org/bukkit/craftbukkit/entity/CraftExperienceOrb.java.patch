@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftExperienceOrb.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftExperienceOrb.java
+index 8cd7ba2f4b..ec562106d7 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftExperienceOrb.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftExperienceOrb.java
-@@ -37,16 +37,16 @@
+@@ -37,16 +37,16 @@ public class CraftExperienceOrb extends CraftEntity implements ExperienceOrb {
  
      @Override
      public UUID getTriggerEntityId() {

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftStrider.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftStrider.java
+index 5f9002b16c..6ec8b85d99 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftStrider.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftStrider.java
-@@ -48,7 +48,7 @@
+@@ -48,7 +48,7 @@ public class CraftStrider extends CraftAnimals implements Strider {
      public void setBoostTicks(int ticks) {
          Preconditions.checkArgument(ticks >= 0, "ticks must be >= 0");
  

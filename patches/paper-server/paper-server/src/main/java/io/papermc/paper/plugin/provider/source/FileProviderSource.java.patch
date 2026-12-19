@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/provider/source/FileProviderSource.java b/paper-server/src/main/java/io/papermc/paper/plugin/provider/source/FileProviderSource.java
+index 9661f033bb..49c6b5ad0b 100644
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/provider/source/FileProviderSource.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/provider/source/FileProviderSource.java
 @@ -1,10 +1,10 @@
@@ -15,7 +16,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/provider/source/
  import io.papermc.paper.plugin.provider.type.PluginFileType;
  import org.bukkit.plugin.InvalidPluginException;
  import org.jetbrains.annotations.Nullable;
-@@ -19,14 +19,12 @@
+@@ -19,14 +19,12 @@ import java.nio.file.attribute.BasicFileAttributes;
  import java.util.Set;
  import java.util.function.Function;
  import java.util.jar.JarFile;
@@ -30,7 +31,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/provider/source/
      private final Function<Path, String> contextChecker;
  
      public FileProviderSource(Function<Path, String> contextChecker) {
-@@ -59,29 +57,61 @@
+@@ -59,29 +57,61 @@ public class FileProviderSource implements ProviderSource<Path, Path> {
  
      @Override
      public void registerProviders(EntrypointHandler entrypointHandler, Path context) throws Exception {

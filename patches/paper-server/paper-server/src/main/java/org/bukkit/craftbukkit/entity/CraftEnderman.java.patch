@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnderman.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnderman.java
+index a0d16e50d2..2ac8347c69 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnderman.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnderman.java
-@@ -8,6 +8,7 @@
+@@ -8,6 +8,7 @@ import org.bukkit.block.data.BlockData;
  import org.bukkit.craftbukkit.CraftServer;
  import org.bukkit.craftbukkit.block.data.CraftBlockData;
  import org.bukkit.craftbukkit.util.CraftMagicNumbers;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnder
  import org.bukkit.entity.Entity;
  import org.bukkit.material.MaterialData;
  
-@@ -56,7 +57,7 @@
+@@ -56,7 +57,7 @@ public class CraftEnderman extends CraftMonster implements org.bukkit.entity.End
  
      @Override
      public void setScreaming(boolean screaming) {
@@ -18,7 +19,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnder
      }
  
      @Override
-@@ -66,7 +67,7 @@
+@@ -66,7 +67,7 @@ public class CraftEnderman extends CraftMonster implements org.bukkit.entity.End
  
      @Override
      public void setHasBeenStaredAt(boolean hasBeenStaredAt) {

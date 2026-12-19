@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/AbstractProjectile.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/AbstractProjectile.java
+index 72863de5d5..0a968af067 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/AbstractProjectile.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/AbstractProjectile.java
-@@ -48,17 +48,17 @@
+@@ -48,17 +48,17 @@ public abstract class AbstractProjectile extends CraftEntity implements Projecti
  
      @Override
      public boolean canHitEntity(org.bukkit.entity.Entity entity) {

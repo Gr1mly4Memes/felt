@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAbstractHorse.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAbstractHorse.java
+index 0e4cacf29d..4d5b7c08b7 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAbstractHorse.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAbstractHorse.java
-@@ -82,7 +82,7 @@
+@@ -82,7 +82,7 @@ public abstract class CraftAbstractHorse extends CraftAnimals implements Abstrac
      public void setOwner(AnimalTamer owner) {
          if (owner != null) {
              this.setTamed(true);
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAbstr
              this.setOwnerUUID(owner.getUniqueId());
          } else {
              this.setTamed(false);
-@@ -148,11 +148,11 @@
+@@ -148,11 +148,11 @@ public abstract class CraftAbstractHorse extends CraftAnimals implements Abstrac
  
      @Override
      public boolean isEating() {

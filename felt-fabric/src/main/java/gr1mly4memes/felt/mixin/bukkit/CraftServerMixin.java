@@ -379,7 +379,7 @@ public abstract class CraftServerMixin implements CraftServerBridge {
                 ServerLevel internal = null;
                 WorldCreationContext.begin(dataAndSettings.genSettings());
                 try {
-                    internal = new ServerLevel(this.console, this.console.executor, worldSession, levelData, worldKey, stem, levelData.isDebugWorld(), j, (List)(creator.environment() == World.Environment.NORMAL ? list : ImmutableList.of()), true);
+                    internal = new ServerLevel(this.console, this.console.executor, worldSession, levelData, worldKey, stem, (List)(creator.environment() == World.Environment.NORMAL ? list : ImmutableList.of()), true);
                     WorldCreationContext.attach(internal);
                     if (this.worlds.get(name.toLowerCase(Locale.ROOT)) != internal.bridge$getWorld()) {
                         return null; // duplicate UID/name was rejected in constructor; frame cleanup discards it

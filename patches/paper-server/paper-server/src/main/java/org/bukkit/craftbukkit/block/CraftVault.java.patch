@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftVault.java b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftVault.java
+index 55ceba5456..05229fc348 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftVault.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftVault.java
-@@ -126,13 +126,29 @@
+@@ -126,13 +126,29 @@ public class CraftVault extends CraftBlockEntityState<VaultBlockEntity> implemen
      @Override
      public boolean addRewardedPlayer(final UUID playerUUID) {
          Preconditions.checkArgument(playerUUID != null, "playerUUID must not be null");

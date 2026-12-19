@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/advancement/CraftAdvancement.java b/paper-server/src/main/java/org/bukkit/craftbukkit/advancement/CraftAdvancement.java
+index 96469ad75c..945eb09388 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/advancement/CraftAdvancement.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/advancement/CraftAdvancement.java
-@@ -55,7 +55,7 @@
+@@ -55,7 +55,7 @@ public class CraftAdvancement implements org.bukkit.advancement.Advancement {
      public org.bukkit.advancement.Advancement getParent() {
          return this.handle.value().parent()
              .map(net.minecraft.server.MinecraftServer.getServer().getAdvancements()::get)
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/advancement/Craft
              .orElse(null);
      }
  
-@@ -65,7 +65,7 @@
+@@ -65,7 +65,7 @@ public class CraftAdvancement implements org.bukkit.advancement.Advancement {
          final net.minecraft.advancements.AdvancementNode advancementNode = net.minecraft.server.MinecraftServer.getServer().getAdvancements().tree().get(this.handle);
          if (advancementNode != null) {
              for (final net.minecraft.advancements.AdvancementNode child : advancementNode.children()) {
@@ -19,7 +20,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/advancement/Craft
              }
          }
          return children.build();
-@@ -74,6 +74,6 @@
+@@ -74,6 +74,6 @@ public class CraftAdvancement implements org.bukkit.advancement.Advancement {
      @Override
      public org.bukkit.advancement.Advancement getRoot() {
          final net.minecraft.advancements.AdvancementNode advancementNode = net.minecraft.server.MinecraftServer.getServer().getAdvancements().tree().get(this.handle);

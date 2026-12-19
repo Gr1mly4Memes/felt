@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/block/bed/BedEnterActionBridgeImpl.java b/paper-server/src/main/java/io/papermc/paper/block/bed/BedEnterActionBridgeImpl.java
+index 8527db6c2b..3b33d93734 100644
 --- a/paper-server/src/main/java/io/papermc/paper/block/bed/BedEnterActionBridgeImpl.java
 +++ b/paper-server/src/main/java/io/papermc/paper/block/bed/BedEnterActionBridgeImpl.java
-@@ -23,7 +23,7 @@
+@@ -23,7 +23,7 @@ public class BedEnterActionBridgeImpl implements BedEnterActionBridge {
  
      @Override
      public BedEnterProblem createExplosionProblem() {

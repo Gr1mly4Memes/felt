@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaArmorStand.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaArmorStand.java
+index 11434e9039..764de40a5c 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaArmorStand.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaArmorStand.java
-@@ -26,7 +26,7 @@
+@@ -26,7 +26,7 @@ public class CraftMetaArmorStand extends CraftMetaItem implements com.destroysto
  
      CompoundTag entityTag;
  

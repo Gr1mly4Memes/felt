@@ -41,8 +41,8 @@ public abstract class CraftServerMixin_Fabric {
         if (stringreader.canRead() && stringreader.peek() == '/') {
             stringreader.skip();
         }
-        ParseResults<CommandSourceStack> parse = FeltServer.getMinecraftServer().getCommands()
-                .getDispatcher().parse(stringreader, commandSource);
+        var parse = ((gr1mly4memes.felt.bridge.core.commands.CommandsBridge) FeltServer.getMinecraftServer().getCommands())
+                .bridge$getDispatcher().parse(stringreader, commandSource);
         var str = parse.getReader().getString();
         return str.startsWith("/") ? str.substring(1) : str;
     }

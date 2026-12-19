@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperLevelOverrides.java b/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperLevelOverrides.java
+index 343b65a321..5b4338c1d3 100644
 --- a/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperLevelOverrides.java
 +++ b/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperLevelOverrides.java
-@@ -7,7 +7,6 @@
+@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
  import net.minecraft.resources.Identifier;
  import net.minecraft.resources.ResourceKey;
  import net.minecraft.util.Mth;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperLe
  import net.minecraft.world.Difficulty;
  import net.minecraft.world.level.GameType;
  import net.minecraft.world.level.Level;
-@@ -31,10 +30,10 @@
+@@ -31,10 +30,10 @@ public final class PaperLevelOverrides extends SavedData implements ServerLevelD
          LevelSettings.DifficultySettings.CODEC.fieldOf("difficulty_settings").forGetter(levelOverrides -> levelOverrides.difficultySettings)
      ).apply(instance, PaperLevelOverrides::new));
      public static final SavedDataType<PaperLevelOverrides> TYPE = new SavedDataType<>(
@@ -22,7 +23,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperLe
      );
  
      private RespawnData respawnData;
-@@ -214,10 +213,16 @@
+@@ -214,10 +213,16 @@ public final class PaperLevelOverrides extends SavedData implements ServerLevelD
      private void setDifficultySettings(final LevelSettings.DifficultySettings difficultySettings) {
          if (!this.difficultySettings.equals(difficultySettings)) {
              this.difficultySettings = difficultySettings;

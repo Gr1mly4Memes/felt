@@ -2,7 +2,6 @@ package gr1mly4memes.felt.mixin.core.world.entity.decoration;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import gr1mly4memes.felt.bridge.core.entity.EntityBridge;
 import gr1mly4memes.felt.bridge.core.server.level.ServerPlayerBridge;
 import gr1mly4memes.felt.bridge.core.world.entity.decoration.DecorationDeathSourceBridge;
@@ -31,7 +30,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -50,7 +48,7 @@ public abstract class ArmorStandMixin extends LivingEntityMixin implements Decor
         return this.getYRot();
     }
 
-    @Inject(method = "hurtServer", cancellable = true, at = @At(value = "INVOKE", ordinal = 0, target = "Lnet/minecraft/world/entity/decoration/ArmorStand;kill(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)V"))
+    @Inject(method = "hurtServer", cancellable = true, at = @At(value = "INVOKE", ordinal = 0, target = "Lnet/minecraft/world/entity/decoration/ArmorStand;kill(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)V"))
     public void felt$damageDropOut(ServerLevel serverLevel, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         if (CraftEventFactory.handleNonLivingEntityDamageEvent((net.minecraft.world.entity.decoration.ArmorStand) (Object) this, source, amount)) {
             cir.setReturnValue(false);
@@ -80,24 +78,17 @@ public abstract class ArmorStandMixin extends LivingEntityMixin implements Decor
     }
 
     @WrapOperation(method = {"hurtServer", "causeDamage"}, at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/world/entity/decoration/ArmorStand;kill(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)V"),
+        target = "Lnet/minecraft/world/entity/decoration/ArmorStand;kill(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)V"),
         require = 5, allow = 5)
-    private void felt$rememberFatalDamage(net.minecraft.world.entity.decoration.ArmorStand stand, ServerLevel level, Entity attacker,
-                                         Operation<Void> original, @Local(argsOnly = true) DamageSource source) {
+    private void felt$rememberFatalDamage(net.minecraft.world.entity.decoration.ArmorStand stand, ServerLevel level, DamageSource source,
+                                         Operation<Void> original) {
         DamageSource previous = this.felt$pendingDecorationDeathSource;
         this.felt$pendingDecorationDeathSource = source;
         try {
-            original.call(stand, level, attacker);
+            original.call(stand, level, source);
         } finally {
             this.felt$pendingDecorationDeathSource = previous;
         }
-    }
-
-    @ModifyArg(method = "kill(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/decoration/ArmorStand;gameEvent(Lnet/minecraft/core/Holder;Lnet/minecraft/world/entity/Entity;)V"),
-        index = 1)
-    private Entity felt$emitDeathFromStand(Entity original) {
-        return this.felt$decorationDeathSource == null ? original : (Entity) (Object) this;
     }
 
     @Inject(method = "hurtServer", at = @At("HEAD"))
@@ -107,8 +98,8 @@ public abstract class ArmorStandMixin extends LivingEntityMixin implements Decor
         ((gr1mly4memes.felt.bridge.core.world.entity.DeathEventBridge) this).bridge$resetDeathEvent();
     }
 
-    @Inject(method = "kill(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"), cancellable = true)
-    private void felt$pushRemoveCause(ServerLevel level, Entity attributedTo, CallbackInfo ci) {
+    @Inject(method = "kill(Lnet/minecraft/server/level/ServerLevel;)V", at = @At("HEAD"), cancellable = true)
+    private void felt$pushRemoveCause(ServerLevel level, CallbackInfo ci) {
         var death = (gr1mly4memes.felt.bridge.core.world.entity.DeathEventBridge) this;
         if (!this.felt$preparedDeath) {
             death.bridge$resetDeathEvent();
@@ -118,6 +109,7 @@ public abstract class ArmorStandMixin extends LivingEntityMixin implements Decor
         }
         this.felt$preparedDeath = false;
         if (death.bridge$deathCancelled()) {
+            ((net.minecraft.world.entity.LivingEntity) (Object) this).setLastDamageSource(null);
             ci.cancel();
             return;
         }

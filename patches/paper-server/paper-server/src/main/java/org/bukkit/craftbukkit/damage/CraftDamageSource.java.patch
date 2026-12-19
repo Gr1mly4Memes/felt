@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/damage/CraftDamageSource.java b/paper-server/src/main/java/org/bukkit/craftbukkit/damage/CraftDamageSource.java
+index e1f10cb01b..70430ffa7f 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/damage/CraftDamageSource.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/damage/CraftDamageSource.java
-@@ -72,7 +72,7 @@
+@@ -74,7 +74,7 @@ public class CraftDamageSource implements DamageSource, Handleable<net.minecraft
  
      @Override
      public Pointers getDamageContext() {
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/damage/CraftDamag
      }
  
      @Override
-@@ -119,6 +119,8 @@
+@@ -121,6 +121,8 @@ public class CraftDamageSource implements DamageSource, Handleable<net.minecraft
  
          Vec3 sourcePos = (damageLocation == null) ? null : CraftLocation.toVec3(damageLocation);
  

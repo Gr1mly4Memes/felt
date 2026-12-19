@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftStandardInventoryViewBuilder.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftStandardInventoryViewBuilder.java
+index 06bdd91828..beefab0ee9 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftStandardInventoryViewBuilder.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftStandardInventoryViewBuilder.java
-@@ -16,7 +16,7 @@
+@@ -20,7 +20,7 @@ public class CraftStandardInventoryViewBuilder<V extends InventoryView> extends
  
      @Override
      protected AbstractContainerMenu buildContainer(final ServerPlayer player) {

@@ -9,7 +9,8 @@ import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import gr1mly4memes.felt.mod.server.block.DispenserBlockHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.dispenser.EmptyBucketDispenseBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior.DispenseResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.DispensibleContainerItem;
@@ -19,33 +20,32 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.phys.BlockHitResult;
-import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.craftbukkit.util.CraftVector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(targets = "net.minecraft.core.dispenser.DispenseItemBehavior$3")
+@Mixin(EmptyBucketDispenseBehavior.class)
 public abstract class FilledBucketDispenseBehaviorMixin {
     @WrapOperation(method = "execute", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/world/item/DispensibleContainerItem;emptyContents(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/BlockHitResult;)Z"))
     private boolean felt$selectBucket(DispensibleContainerItem bucket, LivingEntity actor, Level level, BlockPos target,
                                       BlockHitResult hit, Operation<Boolean> empty, @Local(argsOnly = true) BlockSource source,
                                       @Local(argsOnly = true) ItemStack stack, @Share("bucketItem") LocalRef<ItemStack> chosen,
-                                      @Cancellable CallbackInfoReturnable<ItemStack> cir) {
+                                      @Cancellable CallbackInfoReturnable<DispenseResult> cir) {
         if (!felt$canEmpty(bucket, level, target)) {
             return empty.call(bucket, actor, level, target, hit);
         }
-        var selection = DispenserBlockHooks.selectDispensedItem(source, (DispenseItemBehavior) (Object) this, stack,
+        var selection = DispenserBlockHooks.selectDispensedItem(source, stack,
             CraftVector.toBukkit(target));
-        if (!selection.proceed()) {
-            cir.setReturnValue(stack);
+        if (selection.result() != null) {
+            cir.setReturnValue(selection.result());
             return false;
         }
-        var selected = CraftItemStack.asNMSCopy(selection.event().getItem());
+        var selected = selection.item();
         if (!(selected.getItem() instanceof DispensibleContainerItem replacement)) {
-            cir.setReturnValue(stack);
+            cir.setReturnValue(DispenseResult.stoppingFailure());
             return false;
         }
         chosen.set(selected);
@@ -72,6 +72,6 @@ public abstract class FilledBucketDispenseBehaviorMixin {
         }
         return bucket instanceof BucketItem fluidBucket && fluidBucket.content instanceof FlowingFluid fluid
             && (state.isAir() || state.canBeReplaced(fluid)
-                || state.getBlock() instanceof LiquidBlockContainer container && container.canPlaceLiquid(null, level, target, state, fluid));
+                || state.getBlock() instanceof LiquidBlockContainer container && container.canPlaceLiquid(null, level, target, state, fluid.defaultFluidState()));
     }
 }

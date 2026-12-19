@@ -25,6 +25,7 @@ import gr1mly4memes.felttools.mixin.DecorationOps;
 import gr1mly4memes.felttools.mixin.Local;
 import io.papermc.paper.adventure.PaperAdventure;
 import io.papermc.paper.threadedregions.EntityScheduler;
+import io.papermc.paper.adventure.providers.ClickCallbackProviderImpl;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import joptsimple.OptionSet;
 import net.minecraft.CrashReport;
@@ -319,7 +320,7 @@ public abstract class MinecraftServerMixin extends ReentrantBlockableEventLoop<T
     }
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    public void felt$loadOptions(Thread p_236723_, LevelStorageSource.LevelStorageAccess p_236724_, PackRepository p_236725_, WorldStem worldStem, Optional<GameRules> gameRules, Proxy p_236727_, DataFixer p_236728_, Services p_236729_, LevelLoadListener p_236730_, boolean propagatesCrashes, NotificationManager notificationManager, CallbackInfo ci) {
+    public void felt$loadOptions(Thread p_236723_, LevelStorageSource.LevelStorageAccess p_236724_, PackRepository p_236725_, WorldStem worldStem, Optional<GameRules> gameRules, Proxy p_236727_, DataFixer p_236728_, Services p_236729_, LevelLoadListener p_236730_, boolean propagatesCrashes, NotificationManager notificationManager, long initializationTime, CallbackInfo ci) {
         this.options = FeltCaptures.getBukkitOptions();
         this.vanillaCommandDispatcher = worldStem.dataPackResources().getCommands();
         this.worldLoaderContext = FeltCaptures.getDataLoadContext();
@@ -358,13 +359,6 @@ public abstract class MinecraftServerMixin extends ReentrantBlockableEventLoop<T
             this.felt$tpsTickSection = curTime;
         }
         currentTick = (int) (System.currentTimeMillis() / 50);
-    }
-
-    @Decorate(method = "runServer", at = @At(value = "INVOKE", remap = false, target = "Lorg/slf4j/Logger;warn(Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V"))
-    private void felt$warnOnLoad(Logger instance, String s, Object o, Object o2) throws Throwable {
-        if (server.getWarnOnOverload()) {
-            DecorationOps.callsite().invoke(instance, s, o, o2);
-        }
     }
 
     @Inject(method = "runServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;onServerExit()V"))
@@ -446,7 +440,7 @@ public abstract class MinecraftServerMixin extends ReentrantBlockableEventLoop<T
         if (this.forceTicks) cir.setReturnValue(true);
     }
 
-    @Inject(method = "createLevels", at = @At(value = "NEW", ordinal = 0, target = "(Lnet/minecraft/server/MinecraftServer;Ljava/util/concurrent/Executor;Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/world/level/storage/ServerLevelData;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/dimension/LevelStem;ZJLjava/util/List;Z)Lnet/minecraft/server/level/ServerLevel;"))
+    @Inject(method = "createLevels", at = @At(value = "NEW", ordinal = 0, target = "(Lnet/minecraft/server/MinecraftServer;Ljava/util/concurrent/Executor;Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/world/level/storage/ServerLevelData;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/dimension/LevelStem;Ljava/util/List;Z)Lnet/minecraft/server/level/ServerLevel;"))
     private void felt$registerEnv(CallbackInfo ci) {
         BukkitRegistry.registerEnvironments(this.registryAccess().lookupOrThrow(Registries.LEVEL_STEM));
     }
@@ -684,6 +678,8 @@ public abstract class MinecraftServerMixin extends ReentrantBlockableEventLoop<T
         FeltConstants.currentTick = (int) (System.currentTimeMillis() / 50);
         this.server.getScheduler().mainThreadHeartbeat();
         this.server.tickPaperSchedulers();
+        ClickCallbackProviderImpl.ADVENTURE_CLICK_MANAGER.handleQueue(this.tickCount);
+        ClickCallbackProviderImpl.DIALOG_CLICK_MANAGER.handleQueue(this.tickCount);
         this.bridge$drainQueuedTasks();
     }
 

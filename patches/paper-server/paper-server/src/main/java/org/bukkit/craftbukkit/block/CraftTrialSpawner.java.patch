@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftTrialSpawner.java b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftTrialSpawner.java
+index 4d8169ae4d..b4372d4b76 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftTrialSpawner.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftTrialSpawner.java
-@@ -29,8 +29,8 @@
+@@ -29,8 +29,8 @@ public class CraftTrialSpawner extends CraftBlockEntityState<TrialSpawnerBlockEn
  
      protected CraftTrialSpawner(CraftTrialSpawner state, Location location) {
          super(state, location);
@@ -12,7 +13,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftTrialS
      }
  
      @Override
-@@ -60,7 +60,9 @@
+@@ -60,7 +60,9 @@ public class CraftTrialSpawner extends CraftBlockEntityState<TrialSpawnerBlockEn
  
      @Override
      public void setCooldownLength(int ticks) {
@@ -23,7 +24,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftTrialS
      }
  
      @Override
-@@ -70,7 +72,9 @@
+@@ -70,7 +72,9 @@ public class CraftTrialSpawner extends CraftBlockEntityState<TrialSpawnerBlockEn
  
      @Override
      public void setRequiredPlayerRange(int requiredPlayerRange) {
@@ -34,7 +35,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftTrialS
      }
  
      @Override
-@@ -176,9 +180,11 @@
+@@ -176,9 +180,11 @@ public class CraftTrialSpawner extends CraftBlockEntityState<TrialSpawnerBlockEn
      protected void applyTo(TrialSpawnerBlockEntity blockEntity) {
          super.applyTo(blockEntity);
  

@@ -1,7 +1,6 @@
 package gr1mly4memes.felt.mixin.core.server.network;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.properties.Property;
 import gr1mly4memes.felt.bridge.core.network.ConnectionBridge;
 import gr1mly4memes.felt.bridge.core.server.level.ServerPlayerBridge;
@@ -12,31 +11,28 @@ import gr1mly4memes.felt.bridge.core.server.players.PlayerListBridge;
 import gr1mly4memes.felt.mod.util.VelocitySupport;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.util.Util;
+import net.minecraft.util.crypto.SessionKeys;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.PacketProcessor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
 import net.minecraft.network.protocol.login.ClientboundCustomQueryPacket;
-import net.minecraft.network.protocol.login.ClientboundHelloPacket;
 import net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
-import net.minecraft.network.protocol.login.ServerboundKeyPacket;
 import net.minecraft.network.protocol.login.ServerboundLoginAcknowledgedPacket;
+import net.minecraft.network.protocol.login.ServerLoginPacketListener;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 import net.minecraft.server.network.ServerLoginPacketListenerImpl;
 import net.minecraft.server.players.PlayerList;
-import net.minecraft.util.Crypt;
-import net.minecraft.util.CryptException;
-import net.minecraft.util.StringUtil;
-import org.apache.commons.lang3.Validate;
 import org.bukkit.Bukkit;
 import org.bukkit.craftbukkit.CraftServer;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
@@ -46,7 +42,6 @@ import org.bukkit.event.player.PlayerPreLoginEvent;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -56,20 +51,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 import javax.annotation.Nullable;
-import javax.crypto.Cipher;
-import javax.crypto.SecretKey;
-import java.math.BigInteger;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
-import java.security.PrivateKey;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Mixin(ServerLoginPacketListenerImpl.class)
-public abstract class ServerLoginPacketListenerImplMixin implements ServerLoginPacketListenerImplBridge, CraftPlayer.TransferCookieConnection {
+public abstract class ServerLoginPacketListenerImplMixin implements ServerLoginPacketListenerImplBridge, CraftPlayer.TransferCookieConnection, PacketProcessor.Handler {
 
     // @formatter:off
     @Shadow private ServerLoginPacketListenerImpl.State state;
@@ -79,11 +71,11 @@ public abstract class ServerLoginPacketListenerImplMixin implements ServerLoginP
     @Shadow @Final private static Logger LOGGER;
     @Shadow public abstract void disconnect(Component reason);
     @Shadow public abstract String getUserName();
-    @Shadow @Final private byte[] challenge;
     @Shadow @Nullable public String requestedUsername;
-    @Shadow abstract void startClientVerification(GameProfile p_301095_);
+    @Shadow private void startOfflineClientVerification(GameProfile profile) {}
+    @Shadow private void applyConnectionOptions(byte options) {}
     @Shadow protected abstract boolean isPlayerAlreadyInWorld(GameProfile p_298499_);
-    @Shadow @Nullable public GameProfile authenticatedProfile;
+    @Shadow @Nullable private GameProfile resolvedUserProfile;
     @Shadow @Final public boolean transferred;
     // @formatter:on
 
@@ -93,6 +85,7 @@ public abstract class ServerLoginPacketListenerImplMixin implements ServerLoginP
     // Shared by the authenticator and server tick; pending logins must not start another task.
     @Unique private volatile boolean felt$preLoginStarted;
     @Unique private volatile boolean felt$preLoginComplete;
+    @Unique private final AtomicBoolean felt$appliedConnectionOptions = new AtomicBoolean();
     @Unique protected int velocityLoginMessageId = -1; // Paper added
 
     @Inject(method = "onDisconnect(Lnet/minecraft/network/DisconnectionDetails;)V", at = @At("RETURN"), require = 1, expect = 1, allow = 1)
@@ -118,7 +111,7 @@ public abstract class ServerLoginPacketListenerImplMixin implements ServerLoginP
 
     @Override
     public @Nullable GameProfile bridge$getAuthenticatedProfile() {
-        return this.authenticatedProfile;
+        return this.resolvedUserProfile;
     }
 
     @Override
@@ -147,44 +140,32 @@ public abstract class ServerLoginPacketListenerImplMixin implements ServerLoginP
         bridge$disconnect(s);
     }
 
-    /**
-     * @author IzzelAliz
-     * @reason
-     */
-    @Overwrite
-    public void handleHello(ServerboundHelloPacket packetIn) {
-        Validate.validState(this.state == ServerLoginPacketListenerImpl.State.HELLO, "Unexpected hello packet");
-        Validate.validState(StringUtil.isValidPlayerName(packetIn.name()), "Invalid characters in username");
-        this.requestedUsername = packetIn.name();
-        this.requestedUuid = packetIn.profileId();
-        GameProfile gameprofile = this.server.getSingleplayerProfile();
-        if (gameprofile != null && this.requestedUsername.equalsIgnoreCase(gameprofile.name())) {
-            this.startClientVerification(gameprofile);
-        } else {
-            if (this.server.usesAuthentication() && !this.connection.isMemoryConnection()) {
-                this.state = ServerLoginPacketListenerImpl.State.KEY;
-                this.connection.send(new ClientboundHelloPacket("", this.server.getKeyPair().getPublic().getEncoded(), this.challenge, true));
-            } else {
-                if (VelocitySupport.isEnabled()) {
-                    this.velocityLoginMessageId = ThreadLocalRandom.current().nextInt();
-                    var packet = new ClientboundCustomQueryPacket(this.velocityLoginMessageId, VelocitySupport.createPacket());
-                    this.connection.send(packet);
-                    return;
-                }
+    @Inject(method = "handleHello", at = @At(value = "FIELD",
+        target = "Lnet/minecraft/server/network/ServerLoginPacketListenerImpl;requestedUsername:Ljava/lang/String;",
+        opcode = org.objectweb.asm.Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+    private void felt$captureRequestedProfile(ServerboundHelloPacket packet, CallbackInfo ci) {
+        this.requestedUuid = packet.profileId();
+    }
 
-                var thread = bridge$newHandleThread("User Authenticator #" + UNIQUE_THREAD_ID.incrementAndGet(), () -> {
-                    try {
-                        var gameProfile = felt$createOfflineProfile(connection, requestedUsername);
-                        bridge$preLogin(gameProfile);
-                    } catch (Exception ex) {
-                        disconnect(Component.translatable("multiplayer.disconnect.unverified_username"));
-                        LOGGER.warn("Exception verifying {} ", requestedUsername, ex);
-                    }
-                });
-                thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
-                thread.start();
-            }
+    @Inject(method = "handleHello", cancellable = true, at = @At(value = "INVOKE", ordinal = 1,
+        target = "Lnet/minecraft/server/network/ServerLoginPacketListenerImpl;startOfflineClientVerification(Lcom/mojang/authlib/GameProfile;)V"))
+    private void felt$handleOfflineLogin(ServerboundHelloPacket packet, CallbackInfo ci) {
+        ci.cancel();
+        if (VelocitySupport.isEnabled()) {
+            this.velocityLoginMessageId = ThreadLocalRandom.current().nextInt();
+            this.connection.send(new ClientboundCustomQueryPacket(this.velocityLoginMessageId, VelocitySupport.createPacket()));
+            return;
         }
+        var thread = bridge$newHandleThread("User Authenticator #" + UNIQUE_THREAD_ID.incrementAndGet(), () -> {
+            try {
+                this.bridge$preLogin(felt$createOfflineProfile(this.connection, packet.name()));
+            } catch (Exception failure) {
+                this.disconnect(Component.translatable("multiplayer.disconnect.unverified_username"));
+                LOGGER.warn("Exception verifying {}", packet.name(), failure);
+            }
+        });
+        thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
+        thread.start();
     }
 
     private static GameProfile felt$createOfflineProfile(Connection connection, String name) {
@@ -260,12 +241,22 @@ public abstract class ServerLoginPacketListenerImplMixin implements ServerLoginP
 
     @Redirect(method = "verifyLoginAndFinishConnectionSetup", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/PlayerList;disconnectAllPlayersWithProfile(Ljava/util/UUID;)Z"))
     private boolean felt$skipKick(PlayerList instance, UUID profileId) {
-        return this.isPlayerAlreadyInWorld(Objects.requireNonNull(this.authenticatedProfile));
+        return this.isPlayerAlreadyInWorld(Objects.requireNonNull(this.resolvedUserProfile));
     }
 
-    @Inject(method = "handleLoginAcknowledgement", at = @At("HEAD"))
+    @Redirect(method = "handleLoginAcknowledgement", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/server/network/ServerLoginPacketListenerImpl;applyConnectionOptions(B)V"))
+    private void felt$applyOptionsOnce(ServerLoginPacketListenerImpl listener, byte options) {
+        if (!this.felt$appliedConnectionOptions.getAndSet(true)) {
+            this.applyConnectionOptions(options);
+        }
+    }
+
+    @Inject(method = "handleLoginAcknowledgement", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/server/network/ServerLoginPacketListenerImpl;applyConnectionOptions(B)V", shift = At.Shift.AFTER))
     private void felt$mainThreadConfiguration(ServerboundLoginAcknowledgedPacket serverboundLoginAcknowledgedPacket, CallbackInfo ci) {
-        PacketUtils.ensureRunningOnSameThread(serverboundLoginAcknowledgedPacket, (ServerLoginPacketListenerImpl) (Object) this, this.server.packetProcessor());
+        PacketUtils.ensureRunningOnSameThread(serverboundLoginAcknowledgedPacket,
+            (ServerLoginPacketListener & PacketProcessor.Handler) (Object) this, this.server.packetProcessor());
     }
 
     @Inject(method = "handleLoginAcknowledgement", locals = LocalCapture.CAPTURE_FAILHARD, at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;setupInboundProtocol(Lnet/minecraft/network/ProtocolInfo;Lnet/minecraft/network/PacketListener;)V"))
@@ -275,88 +266,51 @@ public abstract class ServerLoginPacketListenerImplMixin implements ServerLoginP
 
     @Inject(method = "handleCookieResponse", cancellable = true, at = @At("HEAD"))
     private void felt$cookieResponse(ServerboundCookieResponsePacket packet, CallbackInfo ci) {
-        PacketUtils.ensureRunningOnSameThread(packet, (ServerLoginPacketListenerImpl) (Object) this, this.server.packetProcessor());
+        PacketUtils.ensureRunningOnSameThread(packet,
+            (ServerLoginPacketListener & PacketProcessor.Handler) (Object) this, this.server.packetProcessor());
         if (this.player != null && ((CraftPlayer) this.player.bridge$getBukkitEntity()).handleCookieResponse(packet)) {
             ci.cancel();
         }
     }
 
-    /**
-     * @author IzzelAliz
-     * @reason
-     */
-    @Overwrite
-    public void handleKey(ServerboundKeyPacket packetIn) {
-        Validate.validState(this.state == ServerLoginPacketListenerImpl.State.KEY, "Unexpected key packet");
+    @Override
+    public void onPacketError(Packet<?> packet, Exception exception) {
+        this.disconnect(Connection.PACKET_HANDLER_ERROR_DISCONNECT_REASON);
+    }
 
-        final String s;
+    @Inject(method = "applyConnectionEncryption", at = @At("HEAD"), cancellable = true)
+    private void felt$verifyAuthenticatedLogin(GameProfile profile, SessionKeys keys, CallbackInfo ci) {
         try {
-            PrivateKey privatekey = this.server.getKeyPair().getPrivate();
-            if (!packetIn.isChallengeValid(this.challenge, privatekey)) {
-                throw new IllegalStateException("Protocol error");
+            if (!this.felt$allowPreLogin(profile)) {
+                ci.cancel();
             }
-
-            SecretKey secretKey = packetIn.getSecretKey(privatekey);
-            Cipher cipher = Crypt.getCipher(2, secretKey);
-            Cipher cipher1 = Crypt.getCipher(1, secretKey);
-            s = (new BigInteger(Crypt.digestData("", this.server.getKeyPair().getPublic(), secretKey))).toString(16);
-            this.state = ServerLoginPacketListenerImpl.State.AUTHENTICATING;
-            this.connection.setEncryptionKey(cipher, cipher1);
-        } catch (CryptException cryptexception) {
-            throw new IllegalStateException("Protocol error", cryptexception);
+        } catch (Exception failure) {
+            ci.cancel();
+            this.disconnect(Component.translatable("multiplayer.disconnect.unverified_username"));
+            LOGGER.warn("Exception verifying {}", profile.name(), failure);
         }
-
-        var thread = bridge$newHandleThread("User Authenticator #" + UNIQUE_THREAD_ID.incrementAndGet(), () -> {
-            String name = Objects.requireNonNull(requestedUsername, "Player name not initialized");
-
-            try {
-                SocketAddress socketaddress = connection.getRemoteAddress();
-                var address = server.getPreventProxyConnections() && socketaddress instanceof InetSocketAddress ? ((InetSocketAddress) socketaddress).getAddress() : null;
-
-                var profileResult = server.services().sessionService().hasJoinedServer(name, s, address);
-                if (profileResult != null) {
-                    var gameProfile = profileResult.profile();
-                    if (!connection.isConnected()) {
-                        return;
-                    }
-                    bridge$preLogin(gameProfile);
-                } else if (server.isSingleplayer()) {
-                    LOGGER.warn("Failed to verify username but will let them in anyway!");
-                    startClientVerification(felt$createOfflineProfile(connection, name));
-                } else {
-                    disconnect(Component.translatable("multiplayer.disconnect.unverified_username"));
-                    LOGGER.error("Username '{}' tried to join with an invalid session", name);
-                }
-            } catch (AuthenticationException e) {
-                if (server.isSingleplayer()) {
-                    LOGGER.warn("Authentication servers are down but will let them in anyway!");
-                    startClientVerification(felt$createOfflineProfile(connection, name));
-                } else {
-                    disconnect(Component.translatable("multiplayer.disconnect.authservers_down"));
-                    LOGGER.error("Couldn't verify username because servers are unavailable");
-                }
-            } catch (Exception e) {
-                disconnect(Component.translatable("multiplayer.disconnect.unverified_username"));
-                LOGGER.error("Exception verifying " + name, e);
-            }
-        });
-        thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
-        thread.start();
     }
 
     @Unique
     public void bridge$preLogin(GameProfile gameProfile) throws Exception {
+        if (this.felt$allowPreLogin(gameProfile)) {
+            LOGGER.info("UUID of player {} is {}", gameProfile.name(), gameProfile.id());
+            this.startOfflineClientVerification(gameProfile);
+        }
+    }
+
+    @Unique
+    private boolean felt$allowPreLogin(GameProfile profile) throws Exception {
         this.felt$preLoginStarted = true;
         if (this.velocityLoginMessageId == -1 && VelocitySupport.isEnabled()) {
-            disconnect("This server requires you to connect with Velocity.");
-            return;
+            this.disconnect("This server requires you to connect with Velocity.");
+            return false;
         }
-        if (!callPlayerPreLoginEvents(gameProfile) || !this.connection.isConnected()) {
-            return;
+        if (!this.connection.isConnected() || !this.callPlayerPreLoginEvents(profile) || !this.connection.isConnected()) {
+            return false;
         }
-        LOGGER.info("UUID of player {} is {}", gameProfile.name(), gameProfile.id());
-        this.startClientVerification(gameProfile);
         this.felt$preLoginComplete = true;
+        return true;
     }
 
     private boolean callPlayerPreLoginEvents(GameProfile profile) throws Exception {
@@ -445,15 +399,15 @@ public abstract class ServerLoginPacketListenerImplMixin implements ServerLoginP
                 port = ((java.net.InetSocketAddress) listening).getPort();
             }
             this.connection.address = new java.net.InetSocketAddress(VelocitySupport.readAddress(buf), port);
-            this.authenticatedProfile = VelocitySupport.createProfile(buf);
+            this.resolvedUserProfile = VelocitySupport.createProfile(buf);
 
             // Proceed with login
             Util.backgroundExecutor().execute(() -> {
                 try {
-                    this.bridge$preLogin(this.authenticatedProfile);
+                    this.bridge$preLogin(this.resolvedUserProfile);
                 } catch (Exception ex) {
                     disconnect(Component.translatable("multiplayer.disconnect.unverified_username"));
-                    LOGGER.warn("Exception verifying {} ", this.authenticatedProfile.name(), ex);
+                    LOGGER.warn("Exception verifying {} ", this.resolvedUserProfile.name(), ex);
                 }
             });
             this.felt$platform$onCustomQA(packet);

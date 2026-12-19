@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(DriedGhastBlock.class)
 public abstract class DriedGhastBlockMixin {
     @Inject(method = "tickWaterlogged", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/server/level/ServerLevel;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V"),
+        target = "Lnet/minecraft/server/level/ServerLevel;playSound(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/core/BlockPos;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;)V"),
         cancellable = true)
     private void felt$hydrate(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, CallbackInfo ci) {
         BlockState next = state.cycle(DriedGhastBlock.HYDRATION_LEVEL);

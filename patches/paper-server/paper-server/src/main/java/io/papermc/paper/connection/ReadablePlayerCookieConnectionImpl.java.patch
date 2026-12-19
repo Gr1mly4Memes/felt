@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/connection/ReadablePlayerCookieConnectionImpl.java b/paper-server/src/main/java/io/papermc/paper/connection/ReadablePlayerCookieConnectionImpl.java
+index 00d1b302b7..b08b23a7ea 100644
 --- a/paper-server/src/main/java/io/papermc/paper/connection/ReadablePlayerCookieConnectionImpl.java
 +++ b/paper-server/src/main/java/io/papermc/paper/connection/ReadablePlayerCookieConnectionImpl.java
 @@ -1,11 +1,7 @@
@@ -13,7 +14,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/connection/ReadablePlay
  import net.minecraft.network.Connection;
  import net.minecraft.network.protocol.cookie.ClientboundCookieRequestPacket;
  import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
-@@ -17,9 +13,6 @@
+@@ -17,9 +13,6 @@ import org.jspecify.annotations.NullMarked;
  @NullMarked
  public abstract class ReadablePlayerCookieConnectionImpl implements ReadablePlayerCookieConnection {
  
@@ -23,7 +24,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/connection/ReadablePlay
      private final Connection connection;
  
      public ReadablePlayerCookieConnectionImpl(final Connection connection) {
-@@ -30,39 +23,18 @@
+@@ -30,39 +23,18 @@ public abstract class ReadablePlayerCookieConnectionImpl implements ReadablePlay
      public CompletableFuture<byte[]> retrieveCookie(final NamespacedKey key) {
          Preconditions.checkArgument(key != null, "Cookie key cannot be null");
  

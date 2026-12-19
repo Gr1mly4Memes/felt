@@ -1,19 +1,19 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftBlockEntityInventoryViewBuilder.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftBlockEntityInventoryViewBuilder.java
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftBlockEntityInventoryViewBuilder.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftBlockEntityInventoryViewBuilder.java
-@@ -44,7 +44,7 @@
-             return buildFakeBlockEntity(player);
+@@ -47,7 +47,7 @@
+             return buildFakeBlockEntity(player, level, this.position);
          }
  
 -        final AbstractContainerMenu atBlock = container.createMenu(player.nextContainerCounter(), player.getInventory(), player);
 +        final AbstractContainerMenu atBlock = container.createMenu(((gr1mly4memes.felt.bridge.core.server.level.ServerPlayerBridge) player).bridge$nextContainerCounter(), player.getInventory(), player);
          if (atBlock.getType() != super.handle) {
-             return buildFakeBlockEntity(player);
+             return buildFakeBlockEntity(player, level, this.position);
          }
-@@ -61,12 +61,10 @@
-         final MenuProvider inventory = this.builder.build(this.position, this.block.defaultBlockState());
+@@ -64,12 +64,10 @@
+         final MenuProvider inventory = this.builder.build(pos, this.block.defaultBlockState());
          if (inventory instanceof final BlockEntity blockEntity) {
-             blockEntity.setLevel(this.world);
+             blockEntity.setLevel(level);
 -            // marks this as "not in world" for gating general level broadcasts
 -            blockEntity.real = false;
              super.defaultTitle = inventory.getDisplayName();

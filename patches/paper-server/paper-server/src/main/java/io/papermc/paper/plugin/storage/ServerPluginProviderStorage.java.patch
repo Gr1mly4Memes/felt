@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/storage/ServerPluginProviderStorage.java b/paper-server/src/main/java/io/papermc/paper/plugin/storage/ServerPluginProviderStorage.java
+index cb9b13522a..08433fce87 100644
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/storage/ServerPluginProviderStorage.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/storage/ServerPluginProviderStorage.java
 @@ -1,23 +1,20 @@
@@ -27,7 +28,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/storage/ServerPl
  
      public ServerPluginProviderStorage() {
          super(new ProviderConfiguration<>() {
-@@ -36,13 +33,67 @@
+@@ -36,12 +33,66 @@ public class ServerPluginProviderStorage extends ConfiguredProviderStorage<JavaP
              @Override
              public boolean load(PluginProvider<JavaPlugin> provider, JavaPlugin provided) {
                  // Add it to the map here, we have to run the actual loading logic later.
@@ -79,7 +80,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/storage/ServerPl
 +        }
 +    }
 +
-     @Override
++    @Override
 +    public void enter() {
 +        try {
 +            super.enter();
@@ -92,7 +93,6 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/storage/ServerPl
 +        }
 +    }
 +
-+    @Override
+     @Override
      protected void filterLoadingProviders(List<PluginProvider<JavaPlugin>> pluginProviders) {
           /*
-         Have to do this to prevent loading plugin providers that have failed initializers.

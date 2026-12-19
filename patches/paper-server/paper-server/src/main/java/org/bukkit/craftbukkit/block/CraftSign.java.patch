@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftSign.java b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftSign.java
+index 9076043808..91589c5815 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftSign.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftSign.java
-@@ -152,7 +152,17 @@
+@@ -152,7 +152,17 @@ public class CraftSign<T extends SignBlockEntity> extends CraftBlockEntityState<
      @Override
      public Side getInteractableSideFor(final double x, final double z) {
          this.requirePlaced();

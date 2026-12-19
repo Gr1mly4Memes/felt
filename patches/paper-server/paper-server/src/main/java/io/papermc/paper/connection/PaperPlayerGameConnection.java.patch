@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerGameConnection.java b/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerGameConnection.java
+index 0b17dc4eb6..eae65af2db 100644
 --- a/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerGameConnection.java
 +++ b/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerGameConnection.java
 @@ -1,5 +1,6 @@
@@ -8,7 +9,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerG
  import java.util.Set;
  import net.minecraft.server.level.ClientInformation;
  import net.minecraft.server.network.ServerGamePacketListenerImpl;
-@@ -19,7 +20,11 @@
+@@ -19,7 +20,11 @@ public class PaperPlayerGameConnection extends PaperCommonConnection<ServerGameP
  
      @Override
      public void reenterConfiguration() {

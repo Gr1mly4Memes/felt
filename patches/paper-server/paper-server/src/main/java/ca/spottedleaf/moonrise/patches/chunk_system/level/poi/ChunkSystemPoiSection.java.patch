@@ -1,5 +1,6 @@
 diff --git a/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/level/poi/ChunkSystemPoiSection.java b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/level/poi/ChunkSystemPoiSection.java
 new file mode 100644
+index 0000000000..89b956b8fd
 --- /dev/null
 +++ b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/level/poi/ChunkSystemPoiSection.java
 @@ -0,0 +1,12 @@

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java b/paper-server/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java
+index 43468acd96..1ac70ef428 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/util/DelegatedLevelAccessor.java
-@@ -572,9 +572,11 @@
+@@ -567,9 +567,11 @@ public abstract class DelegatedLevelAccessor implements WorldGenLevel {
          return this.delegate.isBlockInLine(c);
      }
  
@@ -15,7 +16,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/util/DelegatedLev
      }
  
      @Override
-@@ -672,9 +674,11 @@
+@@ -667,9 +669,11 @@ public abstract class DelegatedLevelAccessor implements WorldGenLevel {
          return this.delegate.addFreshEntity(entity);
      }
  

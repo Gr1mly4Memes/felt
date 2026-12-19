@@ -220,13 +220,12 @@ accessible field net/minecraft/world/level/entity/PersistentEntitySectionManager
 # BuildData 1.21.11 access parity: exact runtime members, not gameplay changes
 accessible field net/minecraft/world/entity/LivingEntity skipDropExperience Z # BuildData protected; AW has no protected mode
 accessible class net/minecraft/world/entity/monster/illager/SpellcasterIllager$IllagerSpell
-accessible method net/minecraft/world/level/block/DropperBlock dispenseFrom (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V
 accessible method net/minecraft/world/entity/projectile/hurtingprojectile/windcharge/AbstractWindCharge explode (Lnet/minecraft/world/phys/Vec3;)V
 accessible method net/minecraft/world/entity/projectile/hurtingprojectile/windcharge/BreezeWindCharge explode (Lnet/minecraft/world/phys/Vec3;)V
 accessible method net/minecraft/world/entity/projectile/hurtingprojectile/windcharge/WindCharge explode (Lnet/minecraft/world/phys/Vec3;)V
 accessible method net/minecraft/nbt/ListTag <init> (Ljava/util/List;)V
 accessible method net/minecraft/nbt/ListTag identifyRawElementType ()B
-accessible method net/minecraft/server/Main forceUpgrade (Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lcom/mojang/datafixers/DataFixer;ZLjava/util/function/BooleanSupplier;Lnet/minecraft/core/RegistryAccess;Z)V
+accessible method net/minecraft/server/Main forceUpgrade (Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lcom/mojang/datafixers/DataFixer;ZLjava/util/function/BooleanSupplier;Lnet/minecraft/core/HolderLookup$Provider;Z)V
 accessible field net/minecraft/server/MinecraftServer levelLoadListener Lnet/minecraft/server/level/progress/LevelLoadListener;
 accessible method net/minecraft/server/level/ServerPlayer findRespawnAndUseSpawnBlock (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer$RespawnConfig;Z)Ljava/util/Optional;
 accessible field net/minecraft/server/level/ServerPlayer server Lnet/minecraft/server/MinecraftServer;
@@ -526,8 +525,6 @@ accessible field net/minecraft/network/Connection address Ljava/net/SocketAddres
 accessible field net/minecraft/network/Connection channel Lio/netty/channel/Channel;
 accessible field net/minecraft/server/ReloadableServerResources commands Lnet/minecraft/commands/Commands;
 mutable field net/minecraft/server/ReloadableServerResources commands Lnet/minecraft/commands/Commands;
-accessible field net/minecraft/world/level/block/SoundType breakSound Lnet/minecraft/sounds/SoundEvent;
-accessible field net/minecraft/world/level/block/SoundType hitSound Lnet/minecraft/sounds/SoundEvent;
 # TODO 1.21.11 missing: accessible field net/minecraft/world/entity/vehicle/MinecartFurnace fuel I
 accessible field net/minecraft/world/entity/LivingEntity equipment Lnet/minecraft/world/entity/EntityEquipment;
 accessible field net/minecraft/world/entity/animal/equine/AbstractHorse inventory Lnet/minecraft/world/SimpleContainer;
@@ -584,8 +581,7 @@ accessible field net/minecraft/world/entity/item/FallingBlockEntity cancelDrop Z
 accessible field net/minecraft/world/entity/item/FallingBlockEntity hurtEntities Z
 accessible field net/minecraft/world/entity/item/FallingBlockEntity fallDamagePerDistance F
 accessible field net/minecraft/world/entity/item/FallingBlockEntity fallDamageMax I
-accessible field net/minecraft/world/level/block/DispenserBlock DISPENSER_REGISTRY Ljava/util/Map;
-accessible method net/minecraft/world/level/block/DispenserBlock getDispenseMethod (Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/core/dispenser/DispenseItemBehavior;
+accessible method net/minecraft/world/level/block/DispenserBlock getDispenseMethods (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;
 # TODO accessible method net/minecraft/world/level/block/DispenserBlock m_5824_ (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;)V
 accessible method net/minecraft/world/level/block/DispenserBlock dispenseFrom (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V
 accessible class net/minecraft/server/level/DistanceManager$FixedPlayerDistanceChunkTracker
@@ -673,7 +669,6 @@ accessible field net/minecraft/world/entity/Entity onGround Z
 accessible field net/minecraft/world/entity/Entity boardingCooldown I
 accessible field net/minecraft/world/entity/Entity remainingFireTicks I
 accessible field net/minecraft/world/entity/Entity hasVisualFire Z
-accessible field net/minecraft/world/entity/Entity wasTouchingWater Z
 accessible method net/minecraft/world/entity/Entity unsetRemoved ()V
 accessible method net/minecraft/world/entity/Entity getSharedFlag (I)Z
 accessible method net/minecraft/world/entity/Entity getEncodeId ()Ljava/lang/String;
@@ -890,7 +885,6 @@ accessible method net/minecraft/server/level/ServerLevel sendParticles (Lnet/min
 accessible field net/minecraft/util/datafix/fixes/ItemSpawnEggFix ID_TO_ENTITY [Ljava/lang/String;
 accessible field net/minecraft/world/level/StructureManager level Lnet/minecraft/world/level/LevelAccessor;
 accessible method net/minecraft/world/level/storage/loot/LootContext <init> (Lnet/minecraft/world/level/storage/loot/LootParams;Lnet/minecraft/util/RandomSource;Lnet/minecraft/core/HolderGetter$Provider;)V
-accessible field net/minecraft/world/level/levelgen/material/MaterialRuleContext context Lnet/minecraft/world/level/levelgen/WorldGenerationContext;
 # TODO 1.21.11 missing: accessible method net/minecraft/world/item/crafting/SmithingTrimRecipe <init> (Lnet/minecraft/world/item/crafting/Ingredient;Lnet/minecraft/world/item/crafting/Ingredient;Lnet/minecraft/world/item/crafting/Ingredient;)V
 accessible field net/minecraft/world/entity/raid/Raid numGroups I
 mutable field net/minecraft/world/entity/raid/Raid numGroups I
@@ -1144,8 +1138,6 @@ accessible field net/minecraft/world/damagesource/CombatTracker inCombat Z
 accessible field net/minecraft/world/damagesource/CombatTracker takingDamage Z
 accessible field net/minecraft/world/damagesource/CombatTracker lastDamageTime I
 accessible field net/minecraft/network/chat/contents/TranslatableContents PRIMITIVE_ARG_CODEC Lcom/mojang/serialization/Codec;
-accessible class net/minecraft/resources/RegistryOps$HolderLookupAdapter
-accessible method net/minecraft/resources/RegistryOps <init> (Lcom/mojang/serialization/DynamicOps;Lnet/minecraft/resources/RegistryOps$RegistryInfoLookup;)V
 accessible field net/minecraft/util/filefix/FileFixerUpper FILE_FIXER_INTRODUCTION_VERSION I
 accessible method net/minecraft/world/entity/monster/cubemob/SulfurCube setFuse (I)V
 accessible field net/minecraft/world/entity/monster/cubemob/SulfurCube MAX_FUSE Lnet/minecraft/network/syncher/EntityDataAccessor;
@@ -1155,7 +1147,7 @@ accessible method net/minecraft/world/level/block/entity/CreakingHeartBlockEntit
 accessible method net/minecraft/world/level/block/entity/CreakingHeartBlockEntity spreadResin (Lnet/minecraft/server/level/ServerLevel;)Ljava/util/Optional;
 accessible field net/minecraft/world/entity/animal/fish/AbstractSchoolingFish leader Lnet/minecraft/world/entity/animal/fish/AbstractSchoolingFish;
 accessible field net/minecraft/world/entity/animal/fish/AbstractSchoolingFish schoolSize I
-accessible field net/minecraft/server/network/ServerLoginPacketListenerImpl authenticatedProfile Lcom/mojang/authlib/GameProfile;
+accessible field net/minecraft/server/network/ServerLoginPacketListenerImpl resolvedUserProfile Lcom/mojang/authlib/GameProfile;
 accessible field net/minecraft/server/network/ServerLoginPacketListenerImpl requestedUsername Ljava/lang/String;
 accessible field net/minecraft/server/network/ServerLoginPacketListenerImpl transferred Z
 accessible field net/minecraft/server/level/ServerLevel chunkSource Lnet/minecraft/server/level/ServerChunkCache;
@@ -1166,3 +1158,11 @@ accessible field net/minecraft/resources/DelegatingOps delegate Lcom/mojang/seri
 
 accessible class net/minecraft/server/level/ServerLevel$EntityCallbacks
 accessible method net/minecraft/server/level/ServerLevel$EntityCallbacks <init> (Lnet/minecraft/server/level/ServerLevel;)V
+
+accessible method net/minecraft/resources/RegistryOps <init> (Lcom/mojang/serialization/DynamicOps;Lnet/minecraft/core/HolderGetter$Provider;)V
+accessible method net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate <init> ()V
+accessible method net/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate fillFromWorld (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Vec3i;ZLjava/util/List;)V
+accessible method net/minecraft/world/item/component/Consumable getConsumingSound (Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Ljava/util/Optional;
+accessible field net/minecraft/commands/ParseBox$Result parseResults Lcom/mojang/brigadier/ParseResults;
+accessible field net/minecraft/commands/CommandBox dispatcher Lcom/mojang/brigadier/CommandDispatcher;
+accessible method net/minecraft/server/dedicated/DedicatedServerProperties reload (Lnet/minecraft/core/HolderGetter$Provider;Ljava/util/Properties;)Lnet/minecraft/server/dedicated/DedicatedServerProperties;

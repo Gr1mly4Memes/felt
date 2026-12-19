@@ -36,7 +36,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.stats.Stat;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
@@ -120,6 +119,12 @@ import java.util.function.Consumer;
 
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin extends PlayerMixin implements ServerPlayerBridge {
+
+    @org.spongepowered.asm.mixin.injection.Redirect(method = {"tick", "doTick"}, at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/world/inventory/AbstractContainerMenu;stillValid(Lnet/minecraft/world/entity/player/Player;)Z"), require = 2)
+    private boolean felt$validateOpenInventory(AbstractContainerMenu menu, Player player) {
+        return ((AbstractContainerMenuBridge) menu).bridge$stillValidWithApi(player);
+    }
 
     @Unique private volatile QuitContext felt$quitContext;
 
@@ -941,7 +946,7 @@ public abstract class ServerPlayerMixin extends PlayerMixin implements ServerPla
         } else {
             this.pluginRainPosition -= (float) 0.01;
         }
-        this.pluginRainPosition = Mth.clamp(this.pluginRainPosition, 0.0f, 1.0f);
+        this.pluginRainPosition = Math.clamp(this.pluginRainPosition, 0.0f, 1.0f);
     }
 
     public void resetPlayerWeather() {

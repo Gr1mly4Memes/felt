@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftBanner.java b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftBanner.java
+index 9e1d2d9b97..e82341d516 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftBanner.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftBanner.java
-@@ -4,6 +4,9 @@
+@@ -4,6 +4,9 @@ import com.google.common.base.Preconditions;
  import io.papermc.paper.registry.RegistryKey;
  import java.util.ArrayList;
  import java.util.List;
@@ -11,7 +12,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftBanner
  import net.minecraft.world.level.block.AbstractBannerBlock;
  import net.minecraft.world.level.block.entity.BannerBlockEntity;
  import net.minecraft.world.level.block.entity.BannerPatternLayers;
-@@ -103,7 +106,9 @@
+@@ -103,7 +106,9 @@ public class CraftBanner extends CraftBlockEntityState<BannerBlockEntity> implem
          for (Pattern p : this.patterns) {
              newPatterns.add(new net.minecraft.world.level.block.entity.BannerPatternLayers.Layer(CraftPatternType.bukkitToMinecraftHolder(p.getPattern()), net.minecraft.world.item.DyeColor.byId(p.getColor().getWoolData())));
          }
@@ -22,7 +23,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftBanner
      }
  
      @Override
-@@ -123,7 +128,14 @@
+@@ -123,7 +128,14 @@ public class CraftBanner extends CraftBlockEntityState<BannerBlockEntity> implem
  
      @Override
      public void customName(net.kyori.adventure.text.Component customName) {

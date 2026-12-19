@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
+index c4dc9ba475..d3c54f3bf3 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftLivingEntity.java
-@@ -136,7 +136,9 @@
+@@ -138,7 +138,9 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
  
          // during world generation, we don't want to run logic for dropping items and xp
          if (this.getHandle().generation && health == 0) {
@@ -12,7 +13,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftLivin
              return;
          }
  
-@@ -273,13 +275,54 @@
+@@ -275,13 +277,54 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
          return rayTrace == null ? null : new org.bukkit.util.RayTraceResult(org.bukkit.craftbukkit.util.CraftVector.toBukkit(rayTrace.getLocation()), rayTrace.getEntity().getBukkitEntity());
      }
  
@@ -69,7 +70,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftLivin
              if (rayTraceBlocks != null) {
                  net.minecraft.world.phys.Vec3 eye = getHandle().getEyePosition(1.0F);
                  if (eye.distanceToSqr(rayTraceBlocks.getLocation()) <= eye.distanceToSqr(rayTrace.getLocation())) {
-@@ -688,7 +731,7 @@
+@@ -693,7 +736,7 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
              return false; // Return early if the distance is greater than 128 blocks
          }
  
@@ -78,7 +79,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftLivin
      }
  
      @Override
-@@ -1092,13 +1135,13 @@
+@@ -1096,13 +1139,13 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
      @org.jetbrains.annotations.NotNull
      @Override
      public net.kyori.adventure.util.TriState getFrictionState() {
@@ -94,7 +95,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftLivin
      }
  
      @Override
-@@ -1118,7 +1161,7 @@
+@@ -1122,7 +1165,7 @@ public class CraftLivingEntity extends CraftEntity implements LivingEntity {
  
      @Override
      public CombatTracker getCombatTracker() {

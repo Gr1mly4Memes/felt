@@ -1,10 +1,11 @@
 diff --git a/paper-server/src/main/java/com/destroystokyo/paper/network/PaperLegacyStatusClient.java b/paper-server/src/main/java/com/destroystokyo/paper/network/PaperLegacyStatusClient.java
+index ff0eed3b06..09ac4dd529 100644
 --- a/paper-server/src/main/java/com/destroystokyo/paper/network/PaperLegacyStatusClient.java
 +++ b/paper-server/src/main/java/com/destroystokyo/paper/network/PaperLegacyStatusClient.java
-@@ -56,7 +56,7 @@
+@@ -56,7 +56,7 @@ public final class PaperLegacyStatusClient implements StatusClient {
  
          PaperServerListPingEvent event = new PaperServerListPingEventImpl(server,
-                 new PaperLegacyStatusClient(address, protocolVersion, virtualHost), Byte.MAX_VALUE, null);
+                 new PaperLegacyStatusClient(address, protocolVersion, virtualHost), Byte.MAX_VALUE, null, null);
 -        server.server.getPluginManager().callEvent(event);
 +        ((gr1mly4memes.felt.bridge.core.server.MinecraftServerBridge) server).bridge$getServer().getPluginManager().callEvent(event);
  

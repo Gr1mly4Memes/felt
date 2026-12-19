@@ -95,8 +95,9 @@ public class StructureStartMixin implements StructureStartBridge {
         }
     }
 
-    @Inject(method = "loadStaticStart", at = @At("RETURN"))
-    private static void felt$readBukkitContainer(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag, long l, CallbackInfoReturnable<StructureStart> cir) {
+    @Inject(method = "load", at = @At("RETURN"))
+    private static void felt$readBukkitContainer(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag, long l,
+            net.minecraft.world.level.levelgen.structure.Structure structure, CallbackInfoReturnable<StructureStart> cir) {
         var structureStart = cir.getReturnValue();
         if (structureStart != null) {
             var nbt = compoundTag.get("StructureBukkitValues");

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaEnchantedBook.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaEnchantedBook.java
+index d1050e3b29..438bdaf698 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaEnchantedBook.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaEnchantedBook.java
-@@ -17,7 +17,7 @@
+@@ -17,7 +17,7 @@ public class CraftMetaEnchantedBook extends CraftMetaItem implements Enchantment
  
      private Map<Enchantment, Integer> enchantments;
  

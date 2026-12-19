@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperWorldMetadata.java b/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperWorldMetadata.java
+index a90f216d46..5d02b61804 100644
 --- a/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperWorldMetadata.java
 +++ b/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperWorldMetadata.java
-@@ -6,7 +6,6 @@
+@@ -6,7 +6,6 @@ import java.util.Objects;
  import java.util.UUID;
  import net.minecraft.core.UUIDUtil;
  import net.minecraft.resources.Identifier;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperWo
  import net.minecraft.world.level.saveddata.SavedData;
  import net.minecraft.world.level.saveddata.SavedDataType;
  import org.jspecify.annotations.NullMarked;
-@@ -17,10 +16,10 @@
+@@ -17,10 +16,10 @@ public final class PaperWorldMetadata extends SavedData {
          UUIDUtil.CODEC.fieldOf("uuid").forGetter(PaperWorldMetadata::uuid)
      ).apply(instance, PaperWorldMetadata::new));
      public static final SavedDataType<PaperWorldMetadata> TYPE = new SavedDataType<>(

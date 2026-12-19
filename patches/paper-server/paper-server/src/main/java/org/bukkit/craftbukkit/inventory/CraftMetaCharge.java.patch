@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaCharge.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaCharge.java
+index a2d13212ae..0c5ce76b92 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaCharge.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaCharge.java
-@@ -16,7 +16,7 @@
+@@ -16,7 +16,7 @@ public class CraftMetaCharge extends CraftMetaItem implements FireworkEffectMeta
  
      private FireworkEffect effect;
  

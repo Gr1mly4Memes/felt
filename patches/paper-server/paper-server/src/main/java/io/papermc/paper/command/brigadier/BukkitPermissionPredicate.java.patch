@@ -1,0 +1,14 @@
+diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/BukkitPermissionPredicate.java b/paper-server/src/main/java/io/papermc/paper/command/brigadier/BukkitPermissionPredicate.java
+--- a/paper-server/src/main/java/io/papermc/paper/command/brigadier/BukkitPermissionPredicate.java
++++ b/paper-server/src/main/java/io/papermc/paper/command/brigadier/BukkitPermissionPredicate.java
+@@ -9,7 +9,9 @@
+ 
+     @Override
+     public boolean test(final PermissionSupplier permissionSupplier) {
+-        return permissionSupplier.hasBukkitPermission(permission);
++        var source = gr1mly4memes.felt.mod.command.CommandContexts.source(permissionSupplier);
++        return source != null && ((gr1mly4memes.felt.bridge.core.commands.CommandSourceStackBridge) source)
++            .bridge$getBukkitSender().hasPermission(this.permission);
+     }
+ 
+     public <NewPermissionSupplier extends PermissionSetSupplier> BukkitPermissionPredicate<NewPermissionSupplier> cast() {

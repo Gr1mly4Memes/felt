@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperConfigurationTask.java b/paper-server/src/main/java/io/papermc/paper/connection/PaperConfigurationTask.java
+index e3fefbd971..9dbeea57df 100644
 --- a/paper-server/src/main/java/io/papermc/paper/connection/PaperConfigurationTask.java
 +++ b/paper-server/src/main/java/io/papermc/paper/connection/PaperConfigurationTask.java
 @@ -1,9 +1,15 @@
@@ -18,7 +19,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperConfigu
  import java.util.function.Consumer;
  import net.minecraft.DefaultUncaughtExceptionHandler;
  import net.minecraft.network.protocol.Packet;
-@@ -11,35 +17,120 @@
+@@ -11,32 +17,117 @@ import net.minecraft.server.network.ConfigurationTask;
  import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
  import org.slf4j.Logger;
  
@@ -32,7 +33,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperConfigu
      );
 +    private static final Object CONFIGURATION_POOL_LOCK = new Object();
 +    private static final Set<PaperConfigurationTask> ACTIVE_TASKS = Collections.newSetFromMap(new IdentityHashMap<>());
- 
++
 +    // Server termination only: plugin/resource reload must leave this shared executor available.
 +    public static void shutdownConfigurationPool() {
 +        final List<PaperConfigurationTask> tasks;
@@ -45,7 +46,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperConfigu
 +        // start/close acquire the instance monitor before the pool lock. Never invert that order.
 +        tasks.forEach(PaperConfigurationTask::close);
 +    }
-+
+ 
      public static final ConfigurationTask.Type TYPE = new ConfigurationTask.Type("paper_event_handling");
  
      private final ServerConfigurationPacketListenerImpl packetListener;
@@ -87,9 +88,9 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperConfigu
 +            // A rejected submission must not look like the no-listener fast path to tick().
 +            this.started = true;
 +        }
-     }
- 
-     @Override
++    }
++
++    @Override
 +    public synchronized boolean tick() {
 +        if (!this.started || this.closed) {
 +            return false;
@@ -143,9 +144,6 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperConfigu
 +        synchronized (CONFIGURATION_POOL_LOCK) {
 +            ACTIVE_TASKS.remove(this);
 +        }
-+    }
-+
-+    @Override
-     public Type type() {
-         return TYPE;
      }
+ 
+     @Override

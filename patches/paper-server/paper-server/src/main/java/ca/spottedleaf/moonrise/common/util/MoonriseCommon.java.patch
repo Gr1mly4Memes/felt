@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/ca/spottedleaf/moonrise/common/util/MoonriseCommon.java b/paper-server/src/main/java/ca/spottedleaf/moonrise/common/util/MoonriseCommon.java
+index b9f788693b..5f8902f328 100644
 --- a/paper-server/src/main/java/ca/spottedleaf/moonrise/common/util/MoonriseCommon.java
 +++ b/paper-server/src/main/java/ca/spottedleaf/moonrise/common/util/MoonriseCommon.java
-@@ -12,7 +12,7 @@
+@@ -12,7 +12,7 @@ import java.util.function.Consumer;
  
  public final class MoonriseCommon {
  

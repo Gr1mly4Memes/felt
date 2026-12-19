@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/registry/set/NamedRegistryKeySetImpl.java b/paper-server/src/main/java/io/papermc/paper/registry/set/NamedRegistryKeySetImpl.java
+index b53e4a9a5d..1054bc4062 100644
 --- a/paper-server/src/main/java/io/papermc/paper/registry/set/NamedRegistryKeySetImpl.java
 +++ b/paper-server/src/main/java/io/papermc/paper/registry/set/NamedRegistryKeySetImpl.java
-@@ -45,7 +45,7 @@
+@@ -44,7 +44,7 @@ public record NamedRegistryKeySetImpl<T extends Keyed, M>( // TODO remove Keyed
  
      @Override
      public boolean contains(final TypedKey<T> valueKey) {

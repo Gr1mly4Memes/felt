@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/commands/FeedbackForwardingSender.java b/paper-server/src/main/java/io/papermc/paper/commands/FeedbackForwardingSender.java
+index b6c69b719e..2beeb5f4c5 100644
 --- a/paper-server/src/main/java/io/papermc/paper/commands/FeedbackForwardingSender.java
 +++ b/paper-server/src/main/java/io/papermc/paper/commands/FeedbackForwardingSender.java
-@@ -78,7 +78,7 @@
+@@ -78,7 +78,7 @@ public final class FeedbackForwardingSender extends ServerCommandSender {
          );
      }
  
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/commands/FeedbackForwar
          @Override
          public void sendSystemMessage(final net.minecraft.network.chat.Component message) {
              this.sender.sendMessage(PaperAdventure.asAdventure(message));
-@@ -99,9 +99,13 @@
+@@ -99,9 +99,13 @@ public final class FeedbackForwardingSender extends ServerCommandSender {
              return false;
          }
  

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftChest.java b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftChest.java
+index 7a5dbab2a9..419c97bf24 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftChest.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftChest.java
-@@ -51,7 +51,11 @@
+@@ -51,7 +51,11 @@ public class CraftChest extends CraftLootable<ChestBlockEntity> implements Chest
          CraftWorld world = (CraftWorld) this.getWorld();
  
          ChestBlock block = this.block.getBlock() instanceof ChestBlock chestBlock ? chestBlock : (ChestBlock) Blocks.CHEST;
@@ -14,7 +15,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftChest.
  
          if (provider instanceof CraftInventoryDoubleChest.Provider doubleChestProvider) {
              inventory = new CraftInventoryDoubleChest(doubleChestProvider);
-@@ -62,12 +66,13 @@
+@@ -62,12 +66,13 @@ public class CraftChest extends CraftLootable<ChestBlockEntity> implements Chest
      @Override
      public void open() {
          this.requirePlaced();
@@ -30,7 +31,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftChest.
          }
          this.getBlockEntity().openersCounter.opened = true;
      }
-@@ -75,12 +80,13 @@
+@@ -75,12 +80,13 @@ public class CraftChest extends CraftLootable<ChestBlockEntity> implements Chest
      @Override
      public void close() {
          this.requirePlaced();

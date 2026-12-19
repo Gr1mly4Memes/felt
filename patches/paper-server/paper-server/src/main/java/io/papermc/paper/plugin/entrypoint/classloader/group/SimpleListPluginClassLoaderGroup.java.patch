@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/group/SimpleListPluginClassLoaderGroup.java b/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/group/SimpleListPluginClassLoaderGroup.java
+index 23b6cb297f..883ea8651a 100644
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/group/SimpleListPluginClassLoaderGroup.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/group/SimpleListPluginClassLoaderGroup.java
-@@ -48,12 +48,15 @@
+@@ -48,12 +48,15 @@ public abstract class SimpleListPluginClassLoaderGroup implements PluginClassLoa
  
      @Override
      public void remove(ConfiguredPluginClassLoader configuredPluginClassLoader) {

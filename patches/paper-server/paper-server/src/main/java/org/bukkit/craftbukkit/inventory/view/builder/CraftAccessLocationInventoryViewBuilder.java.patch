@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftAccessLocationInventoryViewBuilder.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftAccessLocationInventoryViewBuilder.java
+index 2e04a48a8a..e8dbf80cab 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftAccessLocationInventoryViewBuilder.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftAccessLocationInventoryViewBuilder.java
-@@ -35,9 +35,9 @@
+@@ -40,9 +40,9 @@ public class CraftAccessLocationInventoryViewBuilder<V extends InventoryView> ex
              effectiveBlockState = block.defaultBlockState();
          }
  

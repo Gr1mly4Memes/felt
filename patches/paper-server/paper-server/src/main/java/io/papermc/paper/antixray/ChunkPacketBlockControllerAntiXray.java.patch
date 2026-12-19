@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/antixray/ChunkPacketBlockControllerAntiXray.java b/paper-server/src/main/java/io/papermc/paper/antixray/ChunkPacketBlockControllerAntiXray.java
+index 2103630f4d..31945601b8 100644
 --- a/paper-server/src/main/java/io/papermc/paper/antixray/ChunkPacketBlockControllerAntiXray.java
 +++ b/paper-server/src/main/java/io/papermc/paper/antixray/ChunkPacketBlockControllerAntiXray.java
-@@ -182,7 +182,7 @@
+@@ -182,7 +182,7 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
      @Override
      public void modifyBlocks(ClientboundLevelChunkWithLightPacket chunkPacket, ChunkPacketInfo<BlockState> chunkPacketInfo) {
          if (!(chunkPacketInfo instanceof ChunkPacketInfoAntiXray)) {
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/antixray/ChunkPacketBlo
              return;
          }
  
-@@ -382,7 +382,7 @@
+@@ -382,7 +382,7 @@ public final class ChunkPacketBlockControllerAntiXray extends ChunkPacketBlockCo
              }
          }
  

@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java b/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java
+index 922d82af52..ec26fad255 100644
 --- a/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java
 +++ b/paper-server/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java
 @@ -1,6 +1,6 @@
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
  import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
  import org.bukkit.plugin.IllegalPluginAccessException;
  import org.bukkit.plugin.Plugin;
-@@ -13,6 +13,7 @@
+@@ -13,6 +13,7 @@ import java.util.logging.Level;
  
  public class FoliaGlobalRegionScheduler implements GlobalRegionScheduler {
  
@@ -17,7 +18,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
      private long tickCount = 0L;
      private final Object stateLock = new Object();
      private final Long2ObjectOpenHashMap<List<GlobalScheduledTask>> tasksByDeadline = new Long2ObjectOpenHashMap<>();
-@@ -66,6 +67,7 @@
+@@ -66,6 +67,7 @@ public class FoliaGlobalRegionScheduler implements GlobalRegionScheduler {
  
          final GlobalScheduledTask ret = new GlobalScheduledTask(plugin, -1, task);
  
@@ -25,7 +26,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
          this.scheduleInternal(ret, delayTicks);
  
          if (!plugin.isEnabled()) {
-@@ -93,6 +95,7 @@
+@@ -93,6 +95,7 @@ public class FoliaGlobalRegionScheduler implements GlobalRegionScheduler {
  
          final GlobalScheduledTask ret = new GlobalScheduledTask(plugin, periodTicks, task);
  
@@ -33,7 +34,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
          this.scheduleInternal(ret, initialDelayTicks);
  
          if (!plugin.isEnabled()) {
-@@ -107,32 +110,33 @@
+@@ -107,32 +110,33 @@ public class FoliaGlobalRegionScheduler implements GlobalRegionScheduler {
      public void cancelTasks(final Plugin plugin) {
          Objects.requireNonNull(plugin, "Plugin may not be null");
  
@@ -47,13 +48,13 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
 -                    }
 -                }
 -            }
-+        for (var task : this.tasks) {
-+            if (task.plugin == plugin) task.cancel();
-         }
+-        }
 -
 -        for (int i = 0, len = toCancel.size(); i < len; ++i) {
 -            toCancel.get(i).cancel();
--        }
++        for (var task : this.tasks) {
++            if (task.plugin == plugin) task.cancel();
+         }
      }
  
      private void scheduleInternal(final GlobalScheduledTask task, final long delay) {
@@ -82,7 +83,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
      private final class GlobalScheduledTask implements ScheduledTask, Runnable {
  
          private static final int STATE_IDLE                = 0;
-@@ -143,11 +147,20 @@
+@@ -143,10 +147,19 @@ public class FoliaGlobalRegionScheduler implements GlobalRegionScheduler {
  
          private final Plugin plugin;
          private final long repeatDelay; // in ticks
@@ -92,7 +93,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
  
 -        private static final VarHandle STATE_HANDLE = ConcurrentUtil.getVarHandle(GlobalScheduledTask.class, "state", int.class);
 +        private static final VarHandle STATE_HANDLE;
- 
++
 +        static {
 +            try {
 +                STATE_HANDLE = MethodHandles.lookup().findVarHandle(GlobalScheduledTask.class, "state", int.class);
@@ -100,11 +101,10 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
 +                throw new ExceptionInInitializerError(exception);
 +            }
 +        }
-+
+ 
          private GlobalScheduledTask(final Plugin plugin, final long repeatDelay, final Consumer<ScheduledTask> run) {
              this.plugin = plugin;
-             this.repeatDelay = repeatDelay;
-@@ -168,6 +181,10 @@
+@@ -168,6 +181,10 @@ public class FoliaGlobalRegionScheduler implements GlobalRegionScheduler {
  
          @Override
          public void run() {
@@ -115,7 +115,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
              final boolean repeating = this.isRepeatingTask();
              if (STATE_IDLE != this.compareAndExchangeStateVolatile(STATE_IDLE, STATE_EXECUTING)) {
                  // cancelled
-@@ -177,22 +194,23 @@
+@@ -177,22 +194,23 @@ public class FoliaGlobalRegionScheduler implements GlobalRegionScheduler {
              try {
                  this.run.accept(this);
              } catch (final Throwable throwable) {
@@ -146,7 +146,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/threadedregions/schedul
                  } else {
                      FoliaGlobalRegionScheduler.this.scheduleInternal(this, this.repeatDelay);
                  }
-@@ -215,8 +233,9 @@
+@@ -215,8 +233,9 @@ public class FoliaGlobalRegionScheduler implements GlobalRegionScheduler {
                  switch (curr) {
                      case STATE_IDLE: {
                          if (STATE_IDLE == (curr = this.compareAndExchangeStateVolatile(STATE_IDLE, STATE_CANCELLED))) {

@@ -1,5 +1,6 @@
 diff --git a/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
 new file mode 100644
+index 0000000000..fd788331c8
 --- /dev/null
 +++ b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/player/RegionizedPlayerChunkLoader.java
 @@ -0,0 +1,1104 @@
@@ -42,7 +43,7 @@ new file mode 100644
 +import net.minecraft.world.level.chunk.LevelChunk;
 +import net.minecraft.world.level.chunk.status.ChunkStatus;
 +import net.minecraft.world.level.gamerules.GameRules;
-+import net.minecraft.world.level.levelgen.BelowZeroRetrogen;
++import net.minecraft.world.level.levelgen.RetroGen;
 +import java.lang.invoke.VarHandle;
 +import java.util.ArrayDeque;
 +import java.util.concurrent.TimeUnit;
@@ -915,11 +916,11 @@ new file mode 100644
 +        }
 +
 +        private boolean isLoadedChunkGeneratable(final ChunkAccess chunkAccess) {
-+            final BelowZeroRetrogen belowZeroRetrogen;
++            final RetroGen retroGen;
 +            // see PortalForcer#findPortalAround
 +            return chunkAccess != null && (
 +                chunkAccess.getPersistedStatus() == ChunkStatus.FULL ||
-+                    ((belowZeroRetrogen = chunkAccess.getBelowZeroRetrogen()) != null && belowZeroRetrogen.targetStatus().isOrAfter(ChunkStatus.SPAWN))
++                    ((retroGen = chunkAccess.getRetroGen()) != null && retroGen.targetStatus().isOrAfter(ChunkStatus.SPAWN))
 +            );
 +        }
 +

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/PaperCommandSourceStack.java b/paper-server/src/main/java/io/papermc/paper/command/brigadier/PaperCommandSourceStack.java
+index 8f311a8081..70523e73f5 100644
 --- a/paper-server/src/main/java/io/papermc/paper/command/brigadier/PaperCommandSourceStack.java
 +++ b/paper-server/src/main/java/io/papermc/paper/command/brigadier/PaperCommandSourceStack.java
-@@ -66,7 +66,11 @@
+@@ -66,7 +66,11 @@ public interface PaperCommandSourceStack extends CommandSourceStack, BukkitBriga
      @Override
      default void sendFailure(final ComponentLike message) {
          Preconditions.checkArgument(message != null, "message cannot be null.");

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaMap.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaMap.java
+index eb2cfb5903..f8f61aefff 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaMap.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaMap.java
-@@ -30,7 +30,7 @@
+@@ -30,7 +30,7 @@ public class CraftMetaMap extends CraftMetaItem implements MapMeta {
      private Integer mapId;
      private byte scaling = CraftMetaMap.SCALING_EMPTY;
  

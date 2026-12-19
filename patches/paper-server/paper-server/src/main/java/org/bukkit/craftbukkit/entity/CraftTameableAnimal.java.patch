@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftTameableAnimal.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftTameableAnimal.java
+index ddcf21a5f9..e084be6fd5 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftTameableAnimal.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftTameableAnimal.java
-@@ -56,7 +56,7 @@
+@@ -56,7 +56,7 @@ public class CraftTameableAnimal extends CraftAnimals implements Tameable, Creat
      public void setOwner(AnimalTamer tamer) {
          if (tamer != null) {
              this.setTamed(true);

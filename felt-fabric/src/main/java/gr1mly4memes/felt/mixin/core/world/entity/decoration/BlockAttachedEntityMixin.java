@@ -2,7 +2,6 @@ package gr1mly4memes.felt.mixin.core.world.entity.decoration;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import gr1mly4memes.felt.bridge.core.world.entity.decoration.DecorationDeathSourceBridge;
 import gr1mly4memes.felt.mixin.core.world.entity.EntityMixin;
 import io.papermc.paper.event.entity.EntityBreakByEntityEvent;
@@ -26,7 +25,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -50,19 +48,12 @@ public abstract class BlockAttachedEntityMixin extends EntityMixin implements De
     }
 
     @WrapOperation(method = "hurtServer", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/world/entity/decoration/BlockAttachedEntity;kill(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)V"),
+        target = "Lnet/minecraft/world/entity/decoration/BlockAttachedEntity;kill(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)V"),
         require = 1)
-    private void felt$rememberDamageSource(BlockAttachedEntity decoration, ServerLevel level, Entity attacker,
-                                           Operation<Void> original, @Local(argsOnly = true) DamageSource source) {
+    private void felt$rememberDamageSource(BlockAttachedEntity decoration, ServerLevel level, DamageSource source,
+                                           Operation<Void> original) {
         this.felt$decorationDeathSource = source;
-        original.call(decoration, level, attacker);
-    }
-
-    @ModifyArg(method = "kill(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)V",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/decoration/BlockAttachedEntity;gameEvent(Lnet/minecraft/core/Holder;Lnet/minecraft/world/entity/Entity;)V"),
-        index = 1)
-    private Entity felt$emitDeathFromDecoration(Entity original) {
-        return this.felt$decorationDeathSource == null ? original : (Entity) (Object) this;
+        original.call(decoration, level, source);
     }
 
     @Inject(method = "addAdditionalSaveData(Lnet/minecraft/world/level/storage/ValueOutput;)V", cancellable = true, at = @At("HEAD"))
@@ -88,7 +79,7 @@ public abstract class BlockAttachedEntityMixin extends EntityMixin implements De
         }
     }
 
-    @Inject(method = "hurtServer", cancellable = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/decoration/BlockAttachedEntity;kill(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)V"))
+    @Inject(method = "hurtServer", cancellable = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/decoration/BlockAttachedEntity;kill(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;)V"))
     private void felt$hangingBreakByAttack(ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         var bukkitEntity = this.getBukkitEntity();
         Entity damager = source.getDirectEntity();

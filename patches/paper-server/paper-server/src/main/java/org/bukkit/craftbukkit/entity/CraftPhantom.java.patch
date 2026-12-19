@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPhantom.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPhantom.java
+index db0e625d8b..d48dfc4198 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPhantom.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPhantom.java
-@@ -30,17 +30,17 @@
+@@ -30,17 +30,17 @@ public class CraftPhantom extends CraftMob implements Phantom, CraftEnemy {
  
      @Override
      public UUID getSpawningEntity() {

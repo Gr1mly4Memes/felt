@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java b/paper-server/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java
+index e4ab478cba..4bc7e92231 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/block/data/CraftBlockData.java
-@@ -53,6 +53,7 @@
+@@ -54,6 +54,7 @@ import org.bukkit.craftbukkit.block.CraftBlockSupport;
  import org.bukkit.craftbukkit.inventory.CraftItemStack;
  import org.bukkit.craftbukkit.inventory.CraftItemType;
  import org.bukkit.craftbukkit.util.CraftLocation;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/data/CraftB
  import org.bukkit.craftbukkit.util.CraftVoxelShape;
  import org.bukkit.inventory.ItemStack;
  import org.jetbrains.annotations.Unmodifiable;
-@@ -454,7 +455,7 @@
+@@ -458,7 +459,7 @@ public class CraftBlockData implements BlockData {
      public static void reloadCache() {
          ENCODER_CACHE.clear();
          Block.BLOCK_STATE_REGISTRY.forEach(state -> {
@@ -18,7 +19,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/data/CraftB
              data.parsedStates = state.getValues().toList();
              ENCODER_CACHE.put(data.getAsString(), data);
          });
-@@ -486,7 +487,7 @@
+@@ -490,7 +491,7 @@ public class CraftBlockData implements BlockData {
              throw new IllegalArgumentException("Could not parse data: " + serializedData, ex);
          }
  
@@ -27,7 +28,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/data/CraftB
          List<Property.Value<?>> parsed = new ArrayList<>(result.properties().size());
          result.properties().forEach((property, value) -> {
              parsed.add(StateHolder.createValue(property, value));
-@@ -496,11 +497,6 @@
+@@ -500,11 +501,6 @@ public class CraftBlockData implements BlockData {
          return data;
      }
  

@@ -5,15 +5,15 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
-import net.minecraft.core.dispenser.BoatDispenseItemBehavior;
-import net.minecraft.core.dispenser.MinecartDispenseItemBehavior;
+import net.minecraft.core.dispenser.PlaceBoatDispenseBehavior;
+import net.minecraft.core.dispenser.PlaceMinecartDispenseBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin({BoatDispenseItemBehavior.class, MinecartDispenseItemBehavior.class})
+@Mixin({PlaceBoatDispenseBehavior.class, PlaceMinecartDispenseBehavior.class})
 public abstract class VehicleDispenseItemBehaviorMixin {
     @WrapOperation(method = "execute", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/server/level/ServerLevel;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))

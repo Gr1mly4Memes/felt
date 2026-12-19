@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java b/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java
+index ba24fda239..a3ead43779 100644
 --- a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java
 +++ b/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyCraftBukkitWorldMigration.java
 @@ -1,6 +1,5 @@
@@ -8,7 +9,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/LegacyC
  import com.mojang.serialization.Dynamic;
  import io.papermc.paper.world.saveddata.PaperLevelOverrides;
  import io.papermc.paper.world.saveddata.PaperWorldMetadata;
-@@ -32,12 +31,13 @@
+@@ -32,12 +31,13 @@ import net.minecraft.world.level.timers.TimerQueue;
  import org.jspecify.annotations.NullMarked;
  import org.jspecify.annotations.Nullable;
  import org.slf4j.Logger;

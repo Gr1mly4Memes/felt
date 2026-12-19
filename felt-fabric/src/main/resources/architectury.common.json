@@ -44,13 +44,6 @@
       "mixin": "gr1mly4memes/felt/mixin/core/world/level/storage/TagValueInputMixin"
     }
   ],
-  "net/minecraft/world/level/block/DispenserBlock": [
-    {
-      "name": "getDispenseBehavior",
-      "descriptor": "(Lnet/minecraft/core/dispenser/BlockSource;Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/core/dispenser/DispenseItemBehavior;",
-      "mixin": "gr1mly4memes/felt/mixin/core/world/level/block/DispenserBlockMixin"
-    }
-  ],
   "net/minecraft/world/level/NaturalSpawner": [
     {
       "name": "globalLimitForCategory",

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftMinecart.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftMinecart.java
+index adf72e8c98..0faa618acb 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftMinecart.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftMinecart.java
-@@ -118,12 +118,12 @@
+@@ -118,12 +118,12 @@ public abstract class CraftMinecart extends CraftVehicle implements Minecart {
      @org.jetbrains.annotations.NotNull
      @Override
      public net.kyori.adventure.util.TriState getFrictionState() {

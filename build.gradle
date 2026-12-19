@@ -1,3 +1,4 @@
+import gr1mly4memes.felt.gradle.tasks.GenerateInstallerInfo
 import gr1mly4memes.felt.gradle.tasks.UploadFilesTask
 
 plugins {
@@ -147,13 +148,30 @@ rootProject.ext.platformProjects.each { Project p ->
     configure(p) {
         apply plugin: 'net.fabricmc.fabric-loom'
         apply plugin: 'com.gradleup.shadow'
-        tasks.named('shadowJar') { dependsOn verifyFieldInjections, verifyStaticMethodInjections }
+        // Keep the chat APIs and Paper's providers in the same game module.
+        def chatClasspath = configurations.create('chatLibraries') {
+            canBeConsumed = false
+            attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+        }
+        dependencies {
+            chatLibraries project(':felt-paper-api')
+            chatLibraries platform("net.kyori:adventure-bom:${adventure_version}")
+            chatLibraries 'net.kyori:adventure-text-serializer-ansi'
+            shadowBundle files(chatClasspath.incoming.artifactView {
+                componentFilter { GenerateInstallerInfo.isBundledChatLibrary(it) }
+            }.files)
+        }
+        tasks.named('shadowJar') {
+            dependsOn verifyFieldInjections, verifyStaticMethodInjections
+            exclude 'module-info.class', 'META-INF/versions/**/module-info.class'
+            mergeServiceFiles { setIncludes(['META-INF/services/net.kyori.adventure.*']) }
+        }
 
         jar {
             manifest.attributes 'MixinConnector': 'gr1mly4memes.felt.mod.FeltConnector'
             manifest.attributes 'Implementation-Title': 'Felt'
             manifest.attributes 'Implementation-Version': "${p.name}-${minecraft_version}-${project.version}+$gitHash"
-            manifest.attributes 'Implementation-Vendor': 'Felt Team'
+            manifest.attributes 'Implementation-Vendor': 'Gr1mly4Memes'
             manifest.attributes 'Implementation-Timestamp': new Date().format("yyyy-MM-dd HH:mm:ss")
             manifest.attributes 'Brand-Id': 'felt:felt'
             manifest.attributes 'Brand-Name': 'Felt'

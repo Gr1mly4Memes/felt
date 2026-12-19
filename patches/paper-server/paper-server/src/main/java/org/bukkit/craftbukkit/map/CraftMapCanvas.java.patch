@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/map/CraftMapCanvas.java b/paper-server/src/main/java/org/bukkit/craftbukkit/map/CraftMapCanvas.java
+index c58ea6bf04..6b86f1c8ab 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/map/CraftMapCanvas.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/map/CraftMapCanvas.java
-@@ -64,7 +64,7 @@
+@@ -64,7 +64,7 @@ public class CraftMapCanvas implements MapCanvas {
              return;
          if (this.buffer[y * 128 + x] != color) {
              this.buffer[y * 128 + x] = color;
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/map/CraftMapCanva
          }
      }
  
-@@ -141,8 +141,8 @@
+@@ -141,8 +141,8 @@ public class CraftMapCanvas implements MapCanvas {
          }
  
          // Mark all colors within the image as dirty

@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/command/subcommands/VersionCommand.java b/paper-server/src/main/java/io/papermc/paper/command/subcommands/VersionCommand.java
+index 58ca24715e..9c92f4aa40 100644
 --- a/paper-server/src/main/java/io/papermc/paper/command/subcommands/VersionCommand.java
 +++ b/paper-server/src/main/java/io/papermc/paper/command/subcommands/VersionCommand.java
 @@ -1,21 +1,20 @@

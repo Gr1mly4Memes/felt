@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaItem.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaItem.java
+index a42237be61..1369d22b6b 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaItem.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaItem.java
-@@ -360,7 +360,7 @@
+@@ -360,7 +360,7 @@ public class CraftMetaItem implements ItemMeta, Damageable, Repairable, BlockDat
  
      private int version = CraftMagicNumbers.INSTANCE.getDataVersion(); // Internal use only
  
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
          if (meta == null) {
              return;
          }
-@@ -2104,6 +2104,8 @@
+@@ -2104,6 +2104,8 @@ public class CraftMetaItem implements ItemMeta, Damageable, Repairable, BlockDat
              if (this.customTag != null) {
                  clone.customTag = this.customTag.copy();
              }
@@ -19,7 +20,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
              clone.removedTags = Sets.newHashSet(this.removedTags);
              clone.persistentDataContainer = new CraftPersistentDataContainer(this.persistentDataContainer.getTagsCloned(), CraftMetaItem.DATA_TYPE_REGISTRY); // Paper - deep clone NBT tags
              if (this.tooltipDisplay != null) {
-@@ -2286,17 +2288,19 @@
+@@ -2286,17 +2288,19 @@ public class CraftMetaItem implements ItemMeta, Damageable, Repairable, BlockDat
              }
          }
  
@@ -43,7 +44,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
              try {
                  ByteArrayOutputStream buf = new ByteArrayOutputStream();
                  NbtIo.writeCompressed((CompoundTag) unhandled, buf);
-@@ -2306,13 +2310,6 @@
+@@ -2306,13 +2310,6 @@ public class CraftMetaItem implements ItemMeta, Damageable, Repairable, BlockDat
              }
          }
  

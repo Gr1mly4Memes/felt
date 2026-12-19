@@ -118,7 +118,7 @@ public abstract class MoonrisePoiManagerMixin implements ca.spottedleaf.moonrise
         for (int sectionY = minY; sectionY <= maxY; ++sectionY) {
             final PoiSection section = poiChunk.getSection(sectionY);
             if (section != null && !((ca.spottedleaf.moonrise.patches.chunk_system.level.poi.ChunkSystemPoiSection)section).moonrise$isEmpty()) {
-                this.onSectionLoad(SectionPos.asLong(chunkX, sectionY, chunkZ));
+                this.onSectionLoad(section, SectionPos.asLong(chunkX, sectionY, chunkZ));
             }
         }
     }
@@ -137,8 +137,8 @@ public abstract class MoonrisePoiManagerMixin implements ca.spottedleaf.moonrise
     }
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void felt$world(net.minecraft.world.level.chunk.storage.RegionStorageInfo info, java.nio.file.Path path, com.mojang.datafixers.DataFixer fixer, boolean sync, net.minecraft.core.RegistryAccess registries, net.minecraft.world.level.chunk.storage.ChunkIOErrorReporter reporter, net.minecraft.world.level.LevelHeightAccessor height, CallbackInfo ci) {
-        this.world = (net.minecraft.server.level.ServerLevel) height;
+    private void felt$world(net.minecraft.world.level.chunk.storage.RegionStorageInfo info, java.nio.file.Path path, com.mojang.datafixers.DataFixer fixer, boolean sync, net.minecraft.core.HolderGetter.Provider registries, net.minecraft.server.level.ServerLevel level, CallbackInfo ci) {
+        this.world = level;
     }
     @Overwrite public int sectionsToVillage(final SectionPos sectionPos) {
         // Paper start - rewrite chunk system
@@ -167,7 +167,7 @@ public abstract class MoonrisePoiManagerMixin implements ca.spottedleaf.moonrise
     }
 
     @Overwrite
-    protected void onSectionLoad(final long sectionPos) {
+    protected void onSectionLoad(final PoiSection section, final long sectionPos) {
         this.updateDistanceTracking(sectionPos); // Paper - rewrite chunk system
     }
 

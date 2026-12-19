@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaCrossbow.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaCrossbow.java
+index fab47f0675..c70a8e4b7e 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaCrossbow.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaCrossbow.java
-@@ -22,7 +22,7 @@
+@@ -22,7 +22,7 @@ public class CraftMetaCrossbow extends CraftMetaItem implements CrossbowMeta {
  
      private List<ItemStack> chargedProjectiles;
  

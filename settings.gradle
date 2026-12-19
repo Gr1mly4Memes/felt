@@ -12,3 +12,12 @@ rootProject.name = 'felt'
 include 'felt-paper-api'
 include 'felt-fabric'
 include 'bootstrap'
+
+def felttoolsCheckout = providers.gradleProperty('felttoolsCheckout').orNull
+if (felttoolsCheckout) {
+    includeBuild(file(felttoolsCheckout)) {
+        dependencySubstitution {
+            substitute module('com.github.gr1mly4memes:felttools') using project(':')
+        }
+    }
+}

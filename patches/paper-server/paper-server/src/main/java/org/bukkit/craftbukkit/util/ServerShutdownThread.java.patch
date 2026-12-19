@@ -1,12 +1,14 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/util/ServerShutdownThread.java b/paper-server/src/main/java/org/bukkit/craftbukkit/util/ServerShutdownThread.java
 deleted file mode 100644
+index b7e60551d4..0000000000
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/util/ServerShutdownThread.java
 +++ /dev/null
-@@ -1,46 +0,0 @@
+@@ -1,48 +0,0 @@
 -package org.bukkit.craftbukkit.util;
 -
 -import ca.spottedleaf.moonrise.common.util.TickThread;
--import io.papermc.paper.log.LoggerShutdown;
+-import io.papermc.paper.log.CustomLogManager;
+-import io.papermc.pearl.console.log4j.ConsoleShutdown;
 -import net.minecraft.server.MinecraftServer;
 -
 -public class ServerShutdownThread extends TickThread {
@@ -45,7 +47,8 @@ deleted file mode 100644
 -            e.printStackTrace();
 -            // Paper end
 -        } finally {
--            LoggerShutdown.shutdownLogging();
+-            CustomLogManager.forceReset();
+-            ConsoleShutdown.shutdown();
 -        }
 -    }
 -}

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftWitch.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftWitch.java
+index 820444c2fd..ab6a497557 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftWitch.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftWitch.java
-@@ -38,6 +38,6 @@
+@@ -38,6 +38,6 @@ public class CraftWitch extends CraftRaider implements Witch, com.destroystokyo.
  
      public void setDrinkingPotion(ItemStack potion) {
          Preconditions.checkArgument(potion == null || potion.getType().isEmpty() || potion.getType() == Material.POTION, "must be potion, air, or null");

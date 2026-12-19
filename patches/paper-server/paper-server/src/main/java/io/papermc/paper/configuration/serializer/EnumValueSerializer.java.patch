@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/serializer/EnumValueSerializer.java b/paper-server/src/main/java/io/papermc/paper/configuration/serializer/EnumValueSerializer.java
+index d56a50ee72..2550ddc735 100644
 --- a/paper-server/src/main/java/io/papermc/paper/configuration/serializer/EnumValueSerializer.java
 +++ b/paper-server/src/main/java/io/papermc/paper/configuration/serializer/EnumValueSerializer.java
 @@ -1,6 +1,5 @@
@@ -8,7 +9,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/serialize
  import io.leangen.geantyref.TypeToken;
  import java.lang.reflect.AnnotatedType;
  import java.util.Arrays;
-@@ -19,7 +18,7 @@
+@@ -19,7 +18,7 @@ import static io.leangen.geantyref.GenericTypeReflector.erase;
   */
  public class EnumValueSerializer extends ScalarSerializer.Annotated<Enum<?>> {
  

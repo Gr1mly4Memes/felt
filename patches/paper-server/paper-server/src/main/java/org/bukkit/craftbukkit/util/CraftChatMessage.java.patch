@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/util/CraftChatMessage.java b/paper-server/src/main/java/org/bukkit/craftbukkit/util/CraftChatMessage.java
+index 29315e99f8..13b254b3f6 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/util/CraftChatMessage.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/util/CraftChatMessage.java
-@@ -300,13 +300,20 @@
+@@ -300,13 +300,20 @@ public final class CraftChatMessage {
          }
      }
  

@@ -32,7 +32,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
  import net.minecraft.sounds.SoundEvent;
  import net.minecraft.sounds.SoundEvents;
  import net.minecraft.sounds.SoundSource;
-@@ -179,14 +180,16 @@
+@@ -180,13 +181,16 @@
      private final List<BlockPopulator> populators = new ArrayList<>();
      private final BlockMetadataStore blockMetadata = new BlockMetadataStore(this);
      private final Object2IntOpenHashMap<SpawnCategory> spawnCategoryLimit = new Object2IntOpenHashMap<>();
@@ -42,18 +42,18 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
      private final NamespacedKey key;
      private final Environment environment;
      private WorldBorder worldBorder;
-     // Paper start - void damage configuration
 -    private boolean voidDamageEnabled;
 -    private float voidDamageAmount;
 -    private double voidDamageMinBuildHeightOffset;
++    // Paper start - void damage configuration
 +    private boolean voidDamageEnabled = true;
 +    private float voidDamageAmount = 4.0F;
 +    private double voidDamageMinBuildHeightOffset = -64.0;
  
      @Override
      public boolean isVoidDamageEnabled() {
-@@ -222,14 +225,21 @@
-     // Paper start - Provide fast information methods
+@@ -220,14 +224,21 @@
+ 
      @Override
      public int getEntityCount() {
 -        return this.world.getEntityCount();
@@ -76,7 +76,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
              net.minecraft.world.level.chunk.LevelChunk chunk = playerchunk.getTickingChunk();
              if (chunk == null) {
                  continue;
-@@ -246,7 +256,14 @@
+@@ -244,7 +255,14 @@
  
      @Override
      public int getChunkCount() {
@@ -92,27 +92,23 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
      }
  
      @Override
-@@ -308,19 +325,6 @@
+@@ -302,15 +320,6 @@
          this.biomeProvider = biomeProvider;
  
          this.environment = environment;
--        // Paper start - per world spawn limits
 -        for (SpawnCategory spawnCategory : SpawnCategory.values()) {
 -            if (CraftSpawnCategory.isValidForLimits(spawnCategory)) {
 -                setSpawnLimit(spawnCategory, this.world.paperConfig().entities.spawning.spawnLimits.getInt(CraftSpawnCategory.toNMS(spawnCategory)));
 -            }
 -        }
--        // Paper end - per world spawn limits
 -
--        // Paper start - per world void damage height
 -        this.voidDamageEnabled = this.world.paperConfig().environment.voidDamageAmount.enabled();
 -        this.voidDamageMinBuildHeightOffset = this.world.paperConfig().environment.voidDamageMinBuildHeightOffset;
 -        this.voidDamageAmount = (float) this.world.paperConfig().environment.voidDamageAmount.or(0);
--        // Paper end - per world void damage height
      }
  
      @Override
-@@ -368,7 +372,7 @@
+@@ -357,7 +366,7 @@
              if (plugin != null) {
                  plugin.getLogger().warning("Plugin is %s at (%s, %s), this might cause issues.".formatted(reason, x, z));
              }
@@ -121,15 +117,12 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
                  io.papermc.paper.util.TraceUtil.dumpTraceForThread("Dangerous chunk retrieval");
              }
          }
-@@ -406,59 +410,44 @@
+@@ -394,55 +403,44 @@
  
      @Override
      public boolean isChunkGenerated(int x, int z) {
--        // Paper start - Fix this method
 -        if (!Bukkit.isPrimaryThread()) {
--            return java.util.concurrent.CompletableFuture.supplyAsync(() -> {
--                return CraftWorld.this.isChunkGenerated(x, z);
--            }, world.getChunkSource().mainThreadProcessor).join();
+-            return java.util.concurrent.CompletableFuture.supplyAsync(() -> CraftWorld.this.isChunkGenerated(x, z), world.getChunkSource().mainThreadProcessor).join();
 +        if (!this.world.getServer().isSameThread()) {
 +            return java.util.concurrent.CompletableFuture.supplyAsync(
 +                () -> this.isChunkGenerated(x, z), this.world.getServer()).join();
@@ -153,7 +146,6 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
 -            }
 -            return false;
 -        }).join();
--        // Paper end - Fix this method
 +        return chunkMap.bridge$readChunk(new ChunkPos(x, z)).join()
 +            .map(tag -> net.minecraft.world.level.chunk.storage.SerializableChunkData.getChunkStatusFromTag(tag) == ChunkStatus.FULL)
 +            .orElse(false);
@@ -201,7 +193,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
      }
  
      @Override
-@@ -470,7 +459,7 @@
+@@ -454,7 +452,7 @@
      public boolean unloadChunkRequest(int x, int z) {
          org.spigotmc.AsyncCatcher.catchOp("chunk unload"); // Spigot
          if (this.isChunkLoaded(x, z)) {
@@ -210,29 +202,16 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
          }
  
          return true;
-@@ -497,17 +486,14 @@
-         ChunkHolder playerChunk = this.world.getChunkSource().chunkMap.getVisibleChunkIfPresent(ChunkPos.pack(x, z));
-         if (playerChunk == null) return false;
- 
--        // Paper start - chunk system
--        net.minecraft.world.level.chunk.LevelChunk chunk = playerChunk.getChunkToSend();
-+        LevelChunk chunk = playerChunk.getChunkToSend();
-         if (chunk == null) {
-             return false;
+@@ -491,7 +489,7 @@
+             return true;
          }
--        // Paper end - chunk system
--                List<ServerPlayer> playersInRange = playerChunk.playerProvider.getPlayers(playerChunk.getPos(), false);
--                if (playersInRange.isEmpty()) return true; // Paper - chunk system
-+        List<ServerPlayer> playersInRange = playerChunk.playerProvider.getPlayers(playerChunk.getPos(), false);
-+        if (playersInRange.isEmpty()) return true;
  
--                FeatureHooks.sendChunkRefreshPackets(playersInRange, chunk);
--        // Paper - chunk system
+-        FeatureHooks.sendChunkRefreshPackets(playersInRange, chunk);
 +        io.papermc.paper.FeatureHooks.sendChunkRefreshPackets(playersInRange, chunk);
- 
          return true;
      }
-@@ -555,7 +541,7 @@
+ 
+@@ -538,7 +536,7 @@
          }
  
          if (chunk instanceof LevelChunk) {
@@ -241,7 +220,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
              return true;
          }
  
-@@ -582,8 +568,8 @@
+@@ -565,8 +563,8 @@
          Preconditions.checkArgument(plugin != null, "null plugin");
          Preconditions.checkArgument(plugin.isEnabled(), "plugin is not enabled");
  
@@ -252,7 +231,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
              this.getChunkAt(x, z); // ensure it's loaded
              return true;
          }
-@@ -595,26 +581,47 @@
+@@ -578,26 +576,47 @@
      public boolean removePluginChunkTicket(int x, int z, Plugin plugin) {
          Preconditions.checkNotNull(plugin, "null plugin");
  
@@ -306,7 +285,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
      }
  
      @NotNull
-@@ -673,7 +680,8 @@
+@@ -656,7 +675,8 @@
          if (function != null) {
              function.accept(itemEntity);
          }
@@ -316,7 +295,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
          return itemEntity;
      }
  
-@@ -728,8 +736,9 @@
+@@ -711,8 +731,9 @@
  
          LightningBolt lightning = EntityTypes.LIGHTNING_BOLT.create(this.world, EntitySpawnReason.COMMAND);
          lightning.snapTo(loc.getX(), loc.getY(), loc.getZ());
@@ -328,7 +307,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
          return (LightningStrike) lightning.getBukkitEntity();
      }
  
-@@ -745,8 +754,16 @@
+@@ -728,8 +749,16 @@
  
      @Override
      public Location findLightningTarget(Location location) {
@@ -347,7 +326,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
      }
      // Paper end - Add methods to find targets for lightning strikes
  
-@@ -757,35 +774,26 @@
+@@ -740,35 +769,26 @@
  
      @Override
      public boolean generateTree(Location loc, TreeType type, BlockChangeDelegate delegate) {
@@ -397,7 +376,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
      }
  
      @Override
-@@ -895,32 +903,26 @@
+@@ -878,32 +898,26 @@
  
      @Override
      public boolean createExplosion(double x, double y, double z, float power, boolean setFire, boolean breakBlocks, Entity source) {
@@ -444,7 +423,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
  
      @Override
      public boolean createExplosion(Location loc, float power, boolean setFire, boolean breakBlocks, Entity source) {
-@@ -1010,8 +1012,8 @@
+@@ -993,8 +1007,8 @@
          // Be more lenient than ServerLevel#tryAddFreshEntityWithPassengers and ignore already added entities instead of failing completely.
          // This otherwise causes problems when an entity already added to the world is added as a passenger inside of the pre-spawn consumer.
          entity.getSelfAndPassengers()
@@ -455,7 +434,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
      }
  
      @Override
-@@ -1108,7 +1110,24 @@
+@@ -1091,7 +1105,24 @@
          Vector dir = direction.clone().normalize().multiply(maxDistance);
          Vec3 startPos = io.papermc.paper.util.MCUtil.toVec3(start); // Paper - Add predicate for blocks when raytracing
          Vec3 endPos = startPos.add(dir.getX(), dir.getY(), dir.getZ());
@@ -481,7 +460,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
  
          return CraftRayTraceResult.convertFromInternal(this.getHandle(), hitResult);
      }
-@@ -1215,7 +1234,8 @@
+@@ -1198,7 +1229,8 @@
  
      @Override
      public void setDifficulty(Difficulty difficulty) {
@@ -491,7 +470,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
      }
  
      @Override
-@@ -1225,12 +1245,12 @@
+@@ -1208,12 +1240,12 @@
  
      @Override
      public int getViewDistance() {
@@ -506,7 +485,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
      }
  
      public BlockMetadataStore getBlockMetadata() {
-@@ -1244,7 +1264,7 @@
+@@ -1227,7 +1259,7 @@
  
      @Override
      public void setStorm(boolean hasStorm) {
@@ -515,7 +494,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
          this.setWeatherDuration(0); // Reset weather duration (legacy behaviour)
          this.setClearWeatherDuration(0); // Reset clear weather duration (reset "/weather clear" commands)
      }
-@@ -1266,7 +1286,7 @@
+@@ -1249,7 +1281,7 @@
  
      @Override
      public void setThundering(boolean thundering) {
@@ -524,7 +503,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
          this.setThunderDuration(0); // Reset weather duration (legacy behaviour)
          this.setClearWeatherDuration(0); // Reset clear weather duration (reset "/weather clear" commands)
      }
-@@ -1362,7 +1382,8 @@
+@@ -1345,7 +1377,8 @@
          FallingBlockEntity entity = new FallingBlockEntity(this.world, location.getX(), location.getY(), location.getZ(), CraftBlockType.bukkitToMinecraft(material).defaultBlockState()); // Paper
          entity.time = 1;
  
@@ -534,7 +513,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
          // Paper end - restore API behavior for spawning falling blocks
          return (FallingBlock) entity.getBukkitEntity();
      }
-@@ -1376,7 +1397,8 @@
+@@ -1359,7 +1392,8 @@
          FallingBlockEntity entity = new FallingBlockEntity(this.world, location.getX(), location.getY(), location.getZ(), ((CraftBlockData) data).getState());
          entity.time = 1;
  
@@ -544,7 +523,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
          // Paper end - restore API behavior for spawning falling blocks
          return (FallingBlock) entity.getBukkitEntity();
      }
-@@ -1393,7 +1415,8 @@
+@@ -1376,7 +1410,8 @@
  
      @Override
      public void setSpawnFlags(boolean allowMonsters, boolean allowAnimals) {
@@ -554,7 +533,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
      }
  
      @Override
-@@ -1525,12 +1548,14 @@
+@@ -1508,12 +1543,14 @@
  
      @Override
      public boolean canGenerateStructures() {
@@ -571,7 +550,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
      }
  
      @Override
-@@ -1540,7 +1565,13 @@
+@@ -1523,7 +1560,13 @@
  
      @Override
      public void setHardcore(boolean hardcore) {
@@ -586,7 +565,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
      }
  
      @Override
-@@ -1807,18 +1838,18 @@
+@@ -1793,18 +1836,18 @@
          if (data != null) {
              Preconditions.checkArgument(particle.getDataType().isInstance(data), "data (%s) should be %s", data.getClass(), particle.getDataType());
          }
@@ -617,7 +596,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
  
      }
  
-@@ -2031,9 +2062,21 @@
+@@ -2017,9 +2060,21 @@
  
      @Override
      public PersistentDataContainer getPersistentDataContainer() {
@@ -640,7 +619,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b
      // Spigot start
      private final org.bukkit.World.Spigot spigot = new org.bukkit.World.Spigot() {
  
-@@ -2055,48 +2098,41 @@
+@@ -2041,48 +2096,41 @@
      // Paper start
      @Override
      public void getChunkAtAsync(int x, int z, boolean gen, boolean urgent, @NotNull Consumer<? super Chunk> cb) {

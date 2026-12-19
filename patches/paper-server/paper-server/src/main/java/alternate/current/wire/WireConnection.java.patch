@@ -1,5 +1,6 @@
 diff --git a/paper-server/src/main/java/alternate/current/wire/WireConnection.java b/paper-server/src/main/java/alternate/current/wire/WireConnection.java
 new file mode 100644
+index 0000000000..4fd8cb2902
 --- /dev/null
 +++ b/paper-server/src/main/java/alternate/current/wire/WireConnection.java
 @@ -0,0 +1,30 @@

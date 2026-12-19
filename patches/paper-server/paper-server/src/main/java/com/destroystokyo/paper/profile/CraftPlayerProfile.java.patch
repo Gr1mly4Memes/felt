@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/com/destroystokyo/paper/profile/CraftPlayerProfile.java b/paper-server/src/main/java/com/destroystokyo/paper/profile/CraftPlayerProfile.java
+index 310c0917fb..b77dab8d90 100644
 --- a/paper-server/src/main/java/com/destroystokyo/paper/profile/CraftPlayerProfile.java
 +++ b/paper-server/src/main/java/com/destroystokyo/paper/profile/CraftPlayerProfile.java
-@@ -7,6 +7,8 @@
+@@ -7,6 +7,8 @@ import com.google.common.collect.Iterables;
  import com.mojang.authlib.GameProfile;
  import com.mojang.authlib.properties.Property;
  import com.mojang.authlib.properties.PropertyMap;
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/profile/CraftPla
  import io.papermc.paper.profile.MutablePropertyMap;
  import java.util.AbstractSet;
  import java.util.ArrayList;
-@@ -235,16 +237,23 @@
+@@ -235,16 +237,23 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
      }
  
      public boolean completeFromCache(boolean lookupUUID, boolean onlineMode) {
@@ -37,7 +38,7 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/profile/CraftPla
                      }
                  }
              } else {
-@@ -262,11 +271,11 @@
+@@ -262,11 +271,11 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
          }
  
          if ((profile.name().isEmpty() || !hasTextures()) && this.getId() != null) {
@@ -51,7 +52,7 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/profile/CraftPla
                  }
              }
              if (profile != null) {
-@@ -295,15 +304,15 @@
+@@ -295,15 +304,15 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
          }
  
          MinecraftServer server = MinecraftServer.getServer();
@@ -70,7 +71,7 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/profile/CraftPla
              }
          }
          return this.isComplete() && (!onlineMode || !textures || hasTextures());
-@@ -324,9 +333,9 @@
+@@ -324,9 +333,9 @@ public class CraftPlayerProfile implements PlayerProfile, SharedPlayerProfile {
              return;
          }
  

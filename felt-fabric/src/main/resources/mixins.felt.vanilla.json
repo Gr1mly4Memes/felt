@@ -50,7 +50,7 @@
     "world.level.block.FireBlockMixin_Vanilla",
     "world.level.block.RedStoneOreBlockMixin_Vanilla",
     "world.level.block.SpawnerBlockMixin_Vanilla",
-    "world.level.block.SculkCatalystBlockMixin_Vanilla",
+    "world.level.block.DropExperienceEntityBlockMixin_Vanilla",
     "world.level.block.SculkSensorBlockMixin_Vanilla",
     "world.level.block.SculkShriekerBlockMixin_Vanilla",
     "world.level.block.TntBlockMixin_Vanilla",

@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/command/subcommands/EntityCommand.java b/paper-server/src/main/java/io/papermc/paper/command/subcommands/EntityCommand.java
+index a4212e9b0d..44a951d70c 100644
 --- a/paper-server/src/main/java/io/papermc/paper/command/subcommands/EntityCommand.java
 +++ b/paper-server/src/main/java/io/papermc/paper/command/subcommands/EntityCommand.java
 @@ -1,7 +1,6 @@
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/subcommands/Ent
  import io.papermc.paper.command.CommandUtil;
  import io.papermc.paper.command.PaperSubcommand;
  import io.papermc.paper.util.MCUtil;
-@@ -106,14 +105,17 @@
+@@ -106,14 +105,17 @@ public final class EntityCommand implements PaperSubcommand {
              ServerLevel level = ((CraftWorld) world).getHandle();
              Map<Identifier, Integer> nonEntityTicking = new HashMap<>();
              ServerChunkCache chunkProviderServer = level.getChunkSource();

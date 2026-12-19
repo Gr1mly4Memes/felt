@@ -8,6 +8,9 @@ import java.util.Map;
 import java.util.function.Function;
 
 public interface CommandsBridge {
+    default com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack> bridge$getDispatcher() {
+        throw new UnsupportedOperationException("Implemented by CommandsMixin");
+    }
     interface RestrictedMarker {
         boolean restricted();
     }

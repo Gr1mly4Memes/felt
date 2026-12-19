@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperPluginClassLoader.java b/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperPluginClassLoader.java
+index 18401ede9c..9d520fe296 100644
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperPluginClassLoader.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/entrypoint/classloader/PaperPluginClassLoader.java
-@@ -197,8 +197,23 @@
+@@ -197,8 +197,23 @@ public class PaperPluginClassLoader extends PaperSimplePluginClassLoader impleme
  
      @Override
      public void close() throws IOException {

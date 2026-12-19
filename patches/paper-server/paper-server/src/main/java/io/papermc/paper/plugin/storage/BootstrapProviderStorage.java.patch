@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/storage/BootstrapProviderStorage.java b/paper-server/src/main/java/io/papermc/paper/plugin/storage/BootstrapProviderStorage.java
+index 65a66e484c..b7fd317f3e 100644
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/storage/BootstrapProviderStorage.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/storage/BootstrapProviderStorage.java
 @@ -1,6 +1,5 @@
@@ -8,7 +9,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/storage/Bootstra
  import io.papermc.paper.plugin.PluginInitializerManager;
  import io.papermc.paper.plugin.bootstrap.BootstrapContext;
  import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
-@@ -18,7 +17,7 @@
+@@ -18,7 +17,7 @@ import org.slf4j.Logger;
  
  public class BootstrapProviderStorage extends SimpleProviderStorage<PluginBootstrap> {
  

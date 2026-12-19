@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/attribute/CraftAttributeMap.java b/paper-server/src/main/java/org/bukkit/craftbukkit/attribute/CraftAttributeMap.java
+index 95bc2a68e5..2756f6bd20 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/attribute/CraftAttributeMap.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/attribute/CraftAttributeMap.java
-@@ -55,6 +55,7 @@
+@@ -55,6 +55,7 @@ public class CraftAttributeMap implements Attributable {
      @Override
      public void registerAttribute(Attribute attribute) {
          Preconditions.checkArgument(attribute != null, "attribute");

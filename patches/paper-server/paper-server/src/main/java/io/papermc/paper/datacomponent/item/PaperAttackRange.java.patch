@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/datacomponent/item/PaperAttackRange.java b/paper-server/src/main/java/io/papermc/paper/datacomponent/item/PaperAttackRange.java
+index 0b3d6f8b1f..2c9828ac68 100644
 --- a/paper-server/src/main/java/io/papermc/paper/datacomponent/item/PaperAttackRange.java
 +++ b/paper-server/src/main/java/io/papermc/paper/datacomponent/item/PaperAttackRange.java
-@@ -45,12 +45,12 @@
+@@ -45,12 +45,12 @@ public record PaperAttackRange(
  
      static final class BuilderImpl implements AttackRange.Builder {
  

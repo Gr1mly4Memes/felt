@@ -9,19 +9,19 @@ import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
 import gr1mly4memes.felt.mod.server.block.DispenserBlockHooks;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.dispenser.PlaceArmorStandDispenseBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior.DispenseResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PostSpawnProcessor;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.util.Vector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(targets = "net.minecraft.core.dispenser.DispenseItemBehavior$1")
+@Mixin(PlaceArmorStandDispenseBehavior.class)
 public abstract class ArmorStandDispenseBehaviorMixin {
     @WrapOperation(method = "execute", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/world/entity/EntityType;appendDefaultStackConfig(Lnet/minecraft/world/entity/PostSpawnProcessor;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/entity/PostSpawnProcessor;"))
@@ -29,14 +29,14 @@ public abstract class ArmorStandDispenseBehaviorMixin {
                                                             LivingEntity actor, Operation<PostSpawnProcessor<ArmorStand>> configure,
                                                             @Local(argsOnly = true) BlockSource source,
                                                             @Share("consumeStand") LocalBooleanRef consume,
-                                                            @Cancellable CallbackInfoReturnable<ItemStack> cir) {
-        var selection = DispenserBlockHooks.selectDispensedItem(source, (DispenseItemBehavior) (Object) this, stack, new Vector());
-        if (!selection.proceed()) {
-            cir.setReturnValue(stack);
+                                                            @Cancellable CallbackInfoReturnable<DispenseResult> cir) {
+        var selection = DispenserBlockHooks.selectDispensedItem(source, stack, new Vector());
+        if (selection.result() != null) {
+            cir.setReturnValue(selection.result());
             return null;
         }
         consume.set(selection.consumeOriginal());
-        return configure.call(processor, level, CraftItemStack.asNMSCopy(selection.event().getItem()), actor);
+        return configure.call(processor, level, selection.item(), actor);
     }
 
     @WrapWithCondition(method = "execute", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"))

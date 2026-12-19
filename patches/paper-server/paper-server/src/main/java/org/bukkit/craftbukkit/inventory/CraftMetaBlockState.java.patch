@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBlockState.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBlockState.java
+index 32a55c327e..b2b1ac28e8 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBlockState.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBlockState.java
-@@ -78,7 +78,7 @@
+@@ -78,7 +78,7 @@ public class CraftMetaBlockState extends CraftMetaItem implements BlockStateMeta
      // Paper end
      private CompoundTag internalTag;
  

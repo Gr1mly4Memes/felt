@@ -241,7 +241,7 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
     @Shadow public abstract void ackBlockChangesUpTo(int p_215202_);
     @Shadow private static boolean isChatMessageIllegal(String p_215215_) { return false; }
     @Shadow protected abstract CompletableFuture<FilteredText> filterTextPacket(String p_243213_);
-    @Shadow protected abstract ParseResults<CommandSourceStack> parseCommand(String p_242938_);
+    @Shadow protected abstract net.minecraft.commands.ParseBox.Result parseCommand(String p_242938_);
     @Shadow protected abstract void detectChatRateSpam();
     @Shadow protected abstract PlayerChatMessage getSignedMessage(ServerboundChatPacket p_251061_, LastSeenMessages p_250566_) throws SignedMessageChain.DecodeException;
     @Shadow protected abstract void handleMessageDecodeFailure(SignedMessageChain.DecodeException p_252068_);
@@ -533,7 +533,7 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
                 this.player.setKnownMovement(vec3d);
                 entity.setOnGroundWithMovement(packetplayinvehiclemove.onGround(), vec3d);
                 // Unbound also wraps the native fall check on accepted vehicle movement.
-                entity.doCheckFallDamage(vec3d.x, vec3d.y, vec3d.z, packetplayinvehiclemove.onGround());
+                entity.updateFallDistanceAndCheckFallDamageForClientControlledEntity(vec3d, packetplayinvehiclemove.onGround());
                 this.player.checkMovementStatistics(vec3d.x, vec3d.y, vec3d.z);
                 this.clientVehicleIsFloating = d11 >= -0.03125D && !flag1 && !this.server.allowFlight()
                     && !entity.isFlyingVehicle() && !entity.isNoGravity() && this.noBlocksAround(entity);
@@ -770,7 +770,7 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
                             if (movementRejected) {
                                 this.bridge$pushNoTeleportEvent();
                                 this.teleport(new PositionMoveRotation(new Vec3(d3, d4, d5), Vec3.ZERO, f, f1), Collections.emptySet()); // CraftBukkit - SPIGOT-1807: Don't call teleport event, when the client thinks the player is falling, because the chunks are not loaded on the client yet.
-                                this.player.doCheckFallDamage(this.player.getX() - d3, this.player.getY() - d4, this.player.getZ() - d5, packetplayinflying.isOnGround());
+                                this.player.updateFallDistanceAndCheckFallDamageForClientControlledEntity(new Vec3(this.player.getX() - d3, this.player.getY() - d4, this.player.getZ() - d5), packetplayinflying.isOnGround());
                             } else {
                                 // Reset to old location first
                                 this.player.snapTo(prevX, prevY, prevZ, prevYaw, prevPitch);
@@ -833,7 +833,7 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
                                 this.player.level().getChunkSource().move(this.player);
                                 var vec3 = new Vec3(this.player.getX() - d3, this.player.getY() - d4, this.player.getZ() - d5);
                                 this.player.setOnGroundWithMovement(packetplayinflying.isOnGround(), vec3);
-                                this.player.doCheckFallDamage(this.player.getX() - d3, this.player.getY() - d4, this.player.getZ() - d5, packetplayinflying.isOnGround());
+                                this.player.updateFallDistanceAndCheckFallDamageForClientControlledEntity(new Vec3(this.player.getX() - d3, this.player.getY() - d4, this.player.getZ() - d5), packetplayinflying.isOnGround());
                                 this.player.setKnownMovement(vec3);
                                 if (flag) {
                                     this.player.resetFallDistance();
@@ -1155,13 +1155,13 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
         }
         command = event.getMessage().substring(1);
 
-        ParseResults<CommandSourceStack> parseresults = this.parseCommand(command);
+        net.minecraft.commands.ParseBox.Result parseresults = this.parseCommand(command);
         // CraftBukkit end
 
         Map map;
 
         try {
-            map = (serverboundchatcommandsignedpacket.command().equals(command)) ? this.collectSignedArguments(serverboundchatcommandsignedpacket, SignableCommand.of(parseresults), lastseenmessages) : Collections.emptyMap(); // CraftBukkit
+            map = (serverboundchatcommandsignedpacket.command().equals(command)) ? this.collectSignedArguments(serverboundchatcommandsignedpacket, parseresults.signables(), lastseenmessages) : Collections.emptyMap(); // CraftBukkit
         } catch (SignedMessageChain.DecodeException signedmessagechain_a) {
             this.handleMessageDecodeFailure(signedmessagechain_a);
             return;
@@ -1169,10 +1169,8 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
 
         CommandSigningContext.SignedArguments commandsigningcontext_a = new CommandSigningContext.SignedArguments(map);
 
-        parseresults = Commands.<CommandSourceStack>mapSource(parseresults, (commandlistenerwrapper) -> { // CraftBukkit - decompile error
-            return commandlistenerwrapper.withSigningContext(commandsigningcontext_a, this.chatMessageChain);
-        });
-        this.server.getCommands().performCommand(parseresults, command); // CraftBukkit
+        var source = this.player.createCommandSourceStack().withSigningContext(commandsigningcontext_a, this.chatMessageChain);
+        Commands.performCommand(source, parseresults, command);
     }
 
     @Inject(method = "tryHandleChat", cancellable = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getChatVisibility()Lnet/minecraft/world/entity/player/ChatVisiblity;"))
@@ -1355,11 +1353,11 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
             return;
         }
         this.player.resetLastActionTime();
-        if (this.player.containerMenu.containerId == packet.containerId() && this.player.containerMenu.stillValid(this.player)) { // CraftBukkit
+        if (this.player.containerMenu.containerId == packet.containerId() && ((AbstractContainerMenuBridge) this.player.containerMenu).bridge$stillValidWithApi(this.player)) {
             boolean cancelled = this.player.isSpectator(); // CraftBukkit - see below if
             if (false/*this.player.isSpectator()*/) { // CraftBukkit
                 this.player.containerMenu.sendAllDataToRemote();
-            } else if (!this.player.containerMenu.stillValid(this.player)) {
+            } else if (!((AbstractContainerMenuBridge) this.player.containerMenu).bridge$stillValidWithApi(this.player)) {
                 LOGGER.debug("Player {} interacted with invalid menu {}", this.player, this.player.containerMenu);
             } else {
                 if (!this.player.containerMenu.isValidSlotIndex(packet.slotNum())) {

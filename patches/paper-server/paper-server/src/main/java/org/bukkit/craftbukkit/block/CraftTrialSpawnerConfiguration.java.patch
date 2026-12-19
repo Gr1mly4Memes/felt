@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftTrialSpawnerConfiguration.java b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftTrialSpawnerConfiguration.java
+index 8ea9136558..f05cf023b6 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftTrialSpawnerConfiguration.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftTrialSpawnerConfiguration.java
-@@ -309,7 +309,9 @@
+@@ -309,7 +309,9 @@ public class CraftTrialSpawnerConfiguration implements TrialSpawnerConfiguration
  
      @Override
      public void setRequiredPlayerRange(int requiredPlayerRange) {

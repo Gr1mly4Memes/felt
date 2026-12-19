@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftLightningStrike.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftLightningStrike.java
+index 32e426513f..e280808e11 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftLightningStrike.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftLightningStrike.java
-@@ -19,7 +19,7 @@
+@@ -19,7 +19,7 @@ public class CraftLightningStrike extends CraftEntity implements LightningStrike
  
      @Override
      public boolean isEffect() {

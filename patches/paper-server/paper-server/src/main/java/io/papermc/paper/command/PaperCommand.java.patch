@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/command/PaperCommand.java b/paper-server/src/main/java/io/papermc/paper/command/PaperCommand.java
+index b629a9a37c..afebe223c4 100644
 --- a/paper-server/src/main/java/io/papermc/paper/command/PaperCommand.java
 +++ b/paper-server/src/main/java/io/papermc/paper/command/PaperCommand.java
 @@ -1,6 +1,5 @@
@@ -8,7 +9,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/PaperCommand.ja
  import io.papermc.paper.command.subcommands.DumpItemCommand;
  import io.papermc.paper.command.subcommands.DumpListenersCommand;
  import io.papermc.paper.command.subcommands.DumpPluginsCommand;
-@@ -51,7 +50,6 @@
+@@ -51,7 +50,6 @@ public final class PaperCommand extends Command {
          commands.put(Set.of("dumpitem"), new DumpItemCommand());
          commands.put(Set.of("mobcaps", "playermobcaps"), new MobcapsCommand());
          commands.put(Set.of("dumplisteners"), new DumpListenersCommand());

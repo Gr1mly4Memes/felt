@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftVillager.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftVillager.java
+index 6a8b50c09a..ab7f5f3d63 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftVillager.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftVillager.java
-@@ -3,7 +3,9 @@
+@@ -3,7 +3,9 @@ package org.bukkit.craftbukkit.entity;
  import com.destroystokyo.paper.entity.villager.Reputation;
  import com.destroystokyo.paper.entity.villager.ReputationType;
  import com.google.common.base.Preconditions;
@@ -11,7 +12,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftVilla
  import java.util.EnumMap;
  import java.util.Map;
  import java.util.UUID;
-@@ -12,8 +14,7 @@
+@@ -12,8 +14,7 @@ import net.minecraft.core.BlockPos;
  import net.minecraft.core.Holder;
  import net.minecraft.core.registries.Registries;
  import net.minecraft.server.level.ServerLevel;
@@ -21,7 +22,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftVilla
  import net.minecraft.world.entity.npc.villager.VillagerData;
  import net.minecraft.world.entity.npc.villager.VillagerProfession;
  import net.minecraft.world.entity.npc.villager.VillagerType;
-@@ -26,7 +27,6 @@
+@@ -26,7 +27,6 @@ import org.bukkit.craftbukkit.util.CraftLocation;
  import org.bukkit.entity.Villager;
  import org.bukkit.entity.ZombieVillager;
  import org.bukkit.event.entity.CreatureSpawnEvent;
@@ -29,7 +30,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftVilla
  
  public class CraftVillager extends CraftAbstractVillager implements Villager {
  
-@@ -116,7 +116,7 @@
+@@ -116,7 +116,7 @@ public class CraftVillager extends CraftAbstractVillager implements Villager {
      @Override
      public boolean addTrades(int amount) {
          Preconditions.checkArgument(amount > 0, "Number of trades unlocked must be positive");
@@ -38,7 +39,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftVilla
      }
  
      @Override
-@@ -161,7 +161,7 @@
+@@ -161,7 +161,7 @@ public class CraftVillager extends CraftAbstractVillager implements Villager {
  
      @Override
      public ZombieVillager zombify() {
@@ -47,7 +48,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftVilla
          return (zombie != null) ? (ZombieVillager) zombie.getBukkitEntity() : null;
      }
  
-@@ -197,29 +197,52 @@
+@@ -197,29 +197,52 @@ public class CraftVillager extends CraftAbstractVillager implements Villager {
          }
      }
  

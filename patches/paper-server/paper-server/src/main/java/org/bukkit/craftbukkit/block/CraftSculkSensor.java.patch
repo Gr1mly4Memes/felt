@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftSculkSensor.java b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftSculkSensor.java
+index fa6432d7d0..db432c0dd1 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftSculkSensor.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftSculkSensor.java
-@@ -46,7 +46,7 @@
+@@ -46,7 +46,7 @@ public class CraftSculkSensor<T extends SculkSensorBlockEntity> extends CraftBlo
      @Override
      public void setListenerRange(int range) {
          Preconditions.checkArgument(range > 0, "Vibration listener range must be greater than 0");

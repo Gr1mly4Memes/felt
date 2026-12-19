@@ -1,8 +1,9 @@
 diff --git a/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkTaskScheduler.java b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkTaskScheduler.java
 new file mode 100644
+index 0000000000..9a4ca30492
 --- /dev/null
 +++ b/paper-server/src/main/java/ca/spottedleaf/moonrise/patches/chunk_system/scheduling/ChunkTaskScheduler.java
-@@ -0,0 +1,1046 @@
+@@ -0,0 +1,1051 @@
 +package ca.spottedleaf.moonrise.patches.chunk_system.scheduling;
 +
 +import ca.spottedleaf.concurrentutil.executor.PrioritisedExecutor;
@@ -127,6 +128,7 @@ new file mode 100644
 +        ((ChunkSystemChunkStatus)ChunkStatus.EMPTY).moonrise$setWriteRadius(0);
 +        ((ChunkSystemChunkStatus)ChunkStatus.STRUCTURE_STARTS).moonrise$setWriteRadius(0);
 +        ((ChunkSystemChunkStatus)ChunkStatus.STRUCTURE_REFERENCES).moonrise$setWriteRadius(0);
++        ((ChunkSystemChunkStatus)ChunkStatus.NOISE_BIOMES).moonrise$setWriteRadius(0);
 +        ((ChunkSystemChunkStatus)ChunkStatus.BIOMES).moonrise$setWriteRadius(0);
 +        ((ChunkSystemChunkStatus)ChunkStatus.TERRAIN).moonrise$setWriteRadius(0);
 +        ((ChunkSystemChunkStatus)ChunkStatus.FEATURES).moonrise$setWriteRadius(1);
@@ -137,6 +139,7 @@ new file mode 100644
 +
 +        ((ChunkSystemChunkStatus)ChunkStatus.EMPTY).moonrise$setEmptyLoadStatus(true);
 +        ((ChunkSystemChunkStatus)ChunkStatus.STRUCTURE_REFERENCES).moonrise$setEmptyLoadStatus(true);
++        ((ChunkSystemChunkStatus)ChunkStatus.NOISE_BIOMES).moonrise$setEmptyLoadStatus(true);
 +        ((ChunkSystemChunkStatus)ChunkStatus.BIOMES).moonrise$setEmptyLoadStatus(true);
 +        ((ChunkSystemChunkStatus)ChunkStatus.TERRAIN).moonrise$setEmptyLoadStatus(true);
 +        ((ChunkSystemChunkStatus)ChunkStatus.FEATURES).moonrise$setEmptyLoadStatus(true);
@@ -159,6 +162,9 @@ new file mode 100644
 +                // into the structure references for the chunk. So while it reads from it neighbours, its neighbours
 +                // will not change, even if executed in parallel.
 +                ChunkStatus.STRUCTURE_REFERENCES,
++
++                // Safe. Mojang runs it in parallel as well. Only writes noise biome data to the target chunk.
++                ChunkStatus.NOISE_BIOMES,
 +
 +                // Safe. Mojang runs it in parallel as well.
 +                ChunkStatus.BIOMES,

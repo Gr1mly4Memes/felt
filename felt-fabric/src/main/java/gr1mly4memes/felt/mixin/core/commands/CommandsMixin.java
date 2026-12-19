@@ -1,20 +1,10 @@
 package gr1mly4memes.felt.mixin.core.commands;
 
-import com.google.common.collect.Maps;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.context.ContextChain;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
-import com.mojang.brigadier.tree.CommandNode;
-import com.mojang.brigadier.tree.RootCommandNode;
 import gr1mly4memes.felt.bridge.core.commands.CommandSourceStackBridge;
 import gr1mly4memes.felt.bridge.core.commands.CommandsBridge;
-import gr1mly4memes.felt.bridge.core.server.level.ServerPlayerBridge;
-import gr1mly4memes.felt.mod.compat.CommandNodeHooks;
-import gr1mly4memes.felt.mod.mixins.annotation.CreateConstructor;
-import gr1mly4memes.felt.mod.util.BukkitDispatcher;
 import gr1mly4memes.felttools.mixin.Decorate;
 import gr1mly4memes.felttools.mixin.DecorationOps;
 import gr1mly4memes.felttools.mixin.Local;
@@ -23,68 +13,82 @@ import io.papermc.paper.command.brigadier.MessageComponentSerializer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.ExecutionCommandSource;
-import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
-import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.level.ServerPlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.event.command.UnknownCommandEvent;
-import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.spigotmc.SpigotConfig;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
-import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.LinkedHashSet;
-import java.util.Map;
-import java.util.function.Function;
 
 @Mixin(Commands.class)
 public abstract class CommandsMixin implements CommandsBridge {
 
-    // @formatter:off
-    @Shadow public abstract void performCommand(ParseResults<CommandSourceStack> p_242844_, String p_242841_);
-    @Shadow public abstract void performPrefixedCommand(CommandSourceStack p_230958_, String p_230959_);
-    @Mutable @Shadow @Final private CommandDispatcher<CommandSourceStack> dispatcher;
-    @Shadow private static <S> void fillUsableCommands(CommandNode<S> rootCommandSource, CommandNode<S> rootSuggestion, S source, Map<CommandNode<S>, CommandNode<S>> commandNodeToSuggestionNode) {
-        throw new AssertionError();
-    }
-    // @formatter:on
+    @Shadow @Final @Mutable private net.minecraft.commands.ParseBox parseBox;
+    @Shadow @Final @Mutable private net.minecraft.commands.SuggestionBox suggestionBox;
+    @Unique private CommandDispatcher<CommandSourceStack> felt$dispatcher;
+    @Unique private boolean felt$commandTreeDirty;
 
-    @CreateConstructor
-    public void felt$constructor() {
-        this.dispatcher = new BukkitDispatcher((Commands) (Object) this);
-        this.dispatcher.setConsumer(ExecutionCommandSource.resultConsumer());
-    }
-
-    public void performPrefixedCommand(CommandSourceStack commandSourceStack, String s, String label) {
-        this.performPrefixedCommand(commandSourceStack, s);
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "<init>",
+        at = @At(value = "NEW", target = "()Lcom/mojang/brigadier/CommandDispatcher;", remap = false))
+    private CommandDispatcher<CommandSourceStack> felt$captureDispatcher(
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<CommandDispatcher<CommandSourceStack>> original) {
+        var root = new io.papermc.paper.command.brigadier.UpstreamRootNode(() -> this.felt$commandTreeDirty = true);
+        this.felt$dispatcher = new CommandDispatcher<>(root);
+        return this.felt$dispatcher;
     }
 
-    public void performCommand(ParseResults<CommandSourceStack> parseResults, String s, String label) {
-        this.performCommand(parseResults, s);
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void felt$finishConstruction(java.util.function.Consumer<CommandDispatcher<CommandSourceStack>> registrar, CallbackInfo ci) {
+        this.felt$commandTreeDirty = false;
     }
 
-    @Decorate(method = "finishParsing(Lcom/mojang/brigadier/ParseResults;Ljava/lang/String;Lnet/minecraft/commands/CommandSourceStack;)Lcom/mojang/brigadier/context/ContextChain;",
-        inject = true, at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/exceptions/CommandSyntaxException;getRawMessage()Lcom/mojang/brigadier/Message;", remap = false),
-        require = 1, allow = 1)
-    private static void felt$unknownCommand(ParseResults<CommandSourceStack> command, String commandString, CommandSourceStack sender,
-                                                  @Local(ordinal = 0) CommandSyntaxException exception) throws Throwable {
-        // This call exists only in finishParsing's syntax-error catch, before either
-        // native failure message. Successful parsing and execution failures stay native.
-        felt$sendUnknownCommand(sender, commandString, exception);
+    @Override
+    public CommandDispatcher<CommandSourceStack> bridge$getDispatcher() {
+        return this.felt$dispatcher;
+    }
+
+    @Unique
+    private void felt$refreshTrees() {
+        if (this.felt$commandTreeDirty) {
+            this.parseBox = net.minecraft.commands.ParseBox.fromFullTree(this.felt$dispatcher);
+            this.suggestionBox = net.minecraft.commands.SuggestionBox.fromFullTree(this.felt$dispatcher);
+            this.felt$commandTreeDirty = false;
+        }
+    }
+
+    @Inject(method = "parseBox", at = @At("HEAD"))
+    private void felt$refreshParseBox(CallbackInfoReturnable<net.minecraft.commands.ParseBox> cir) {
+        this.felt$refreshTrees();
+    }
+
+    @Inject(method = "suggestionBox", at = @At("HEAD"))
+    private void felt$refreshSuggestionBox(CallbackInfoReturnable<net.minecraft.commands.SuggestionBox> cir) {
+        this.felt$refreshTrees();
+    }
+
+    @Inject(method = "performPrefixedCommand", at = @At("HEAD"))
+    private void felt$refreshBeforeExecuting(CommandSourceStack source, String input, CallbackInfo ci) {
+        this.felt$refreshTrees();
+    }
+
+    @Decorate(method = "finishParsing", inject = true,
+        at = @At(value = "INVOKE", target = "Lcom/mojang/brigadier/exceptions/CommandSyntaxException;getRawMessage()Lcom/mojang/brigadier/Message;", remap = false))
+    private static void felt$unknownCommand(net.minecraft.commands.ParseBox.Result command, CommandSourceStack sender,
+            @Local(ordinal = 0) CommandSyntaxException exception) throws Throwable {
+        felt$sendUnknownCommand(sender, command.commandString(), exception);
         DecorationOps.cancel().invoke((ContextChain<CommandSourceStack>) null);
-        return;
     }
 
     @Unique
@@ -118,75 +122,38 @@ public abstract class CommandsMixin implements CommandsBridge {
     }
 
     /**
-     * @author IzzelAliz
-     * @reason Keep the loader merge and synchronous Bukkit filtering around Paper's async tree events.
+     * @author Felt
+     * @reason Dispatch Paper and Bukkit tree events around the vanilla 26.4 suggestion tree.
      */
-    @Overwrite
+    @org.spongepowered.asm.mixin.Overwrite
+    @SuppressWarnings({"rawtypes", "unchecked"})
     public void sendCommands(ServerPlayer player) {
+        this.felt$refreshTrees();
+        var connection = player.connection;
         if (SpigotConfig.tabComplete < 0) {
-            player.connection.send(new ClientboundCommandsPacket(new RootCommandNode<>(), felt$nodeInspector()));
+            connection.send(new net.minecraft.network.protocol.game.ClientboundCommandsPacket(
+                new com.mojang.brigadier.tree.RootCommandNode<>(), SuggestionBoxAccessor.felt$inspector()));
             return;
         }
-        // Snapshot only the root's children before crossing threads. Retain the live
-        // root identity as a redirect target, as required by the adopted dispatcher.
-        CommandNode<CommandSourceStack> sourceRoot = this.dispatcher.getRoot();
-        RootCommandNode<CommandSourceStack> snapshot = new RootCommandNode<>();
-        for (CommandNode<CommandSourceStack> child : new java.util.ArrayList<>(sourceRoot.getChildren())) {
-            snapshot.addChild(child);
-        }
-        CommandSourceStack source = player.createCommandSourceStack();
-        ((gr1mly4memes.felt.bridge.core.commands.CommandsSendTreeBridge) (Object) this).bridge$sendCommandTree(player, node -> {
-            Map<CommandNode<CommandSourceStack>, CommandNode<CommandSourceStack>> map = Maps.newIdentityHashMap();
-            map.put(sourceRoot, node);
-            map.put(snapshot, node);
-            bridge$mod$mergeNode(snapshot, node, map, source, ctx -> 0,
-                suggest -> (com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack>) suggest);
-        }, (node, labels) -> {
-            PlayerCommandSendEvent event = new PlayerCommandSendEvent(((ServerPlayerBridge) player).bridge$getBukkitEntity(), new LinkedHashSet<>(labels));
-            Bukkit.getPluginManager().callEvent(event);
-            for (String label : labels) {
-                if (!event.getCommands().contains(label)) {
-                    CommandNodeHooks.removeCommand(node, label);
+        var context = new net.minecraft.commands.ServerPlayerSuggestionContext(player);
+        var source = this.suggestionBox.dispatcher.getRoot();
+        ((gr1mly4memes.felt.bridge.core.commands.CommandsSendTreeBridge) this).bridge$sendCommandTree(player, output -> {
+            java.util.Map nodes = new java.util.IdentityHashMap();
+            nodes.put(source, output);
+            SuggestionBoxAccessor.felt$fillRoot(source, (com.mojang.brigadier.tree.CommandNode) output, context, nodes);
+        }, (output, names) -> {
+            var bukkitPlayer = ((gr1mly4memes.felt.bridge.core.server.level.ServerPlayerBridge) player).bridge$getBukkitEntity();
+            var event = new org.bukkit.event.player.PlayerCommandSendEvent(bukkitPlayer, new java.util.LinkedHashSet<>(names));
+            event.callEvent();
+            for (String name : names) {
+                if (!event.getCommands().contains(name)) {
+                    gr1mly4memes.felt.mod.compat.CommandNodeHooks.removeCommand(output, name);
                 }
             }
-            player.connection.send(new ClientboundCommandsPacket(bridge$mod$filterCommandTree(player, node), felt$nodeInspector()));
+            if (player.connection == connection) {
+                connection.send(new net.minecraft.network.protocol.game.ClientboundCommandsPacket(
+                    (com.mojang.brigadier.tree.RootCommandNode) output, SuggestionBoxAccessor.felt$inspector()));
+            }
         });
-    }
-
-    private static ClientboundCommandsPacket.NodeInspector<CommandSourceStack> felt$nodeInspector() {
-        CommandSourceStack noPermissionSource = Commands.createCompilationContext(PermissionSet.NO_PERMISSIONS);
-        return new ClientboundCommandsPacket.NodeInspector<>() {
-            @Override
-            public net.minecraft.resources.Identifier suggestionId(com.mojang.brigadier.tree.ArgumentCommandNode<CommandSourceStack, ?> node) {
-                SuggestionProvider<CommandSourceStack> provider = node.getCustomSuggestions();
-                return provider != null ? SuggestionProviders.getName(provider) : null;
-            }
-
-            @Override
-            public boolean isExecutable(CommandNode<CommandSourceStack> node) {
-                return node.getCommand() != null;
-            }
-
-            @Override
-            public boolean isRestricted(CommandNode<CommandSourceStack> node) {
-                if (node.getRequirement() instanceof gr1mly4memes.felt.bridge.core.commands.CommandsBridge.RestrictedMarker marker) {
-                    return marker.restricted();
-                }
-                return node.getRequirement() != null && !node.getRequirement().test(noPermissionSource);
-            }
-        };
-    }
-
-    @Redirect(method = "fillUsableCommands", at = @At(value = "INVOKE", remap = false, target = "Lcom/mojang/brigadier/tree/CommandNode;canUse(Ljava/lang/Object;)Z"))
-    private static <S> boolean felt$canUse(CommandNode<S> commandNode, S source) {
-        return CommandNodeHooks.canUse(commandNode, source);
-    }
-
-    @Override
-    public <S, T> void bridge$mod$mergeNode(CommandNode<S> sourceNode, CommandNode<T> resultNode,
-                                              Map<CommandNode<S>, CommandNode<T>> sourceToResult,
-                                              S canUse, Command<T> execute,
-                                              Function<SuggestionProvider<S>, SuggestionProvider<T>> sourceToResultSuggestion) {
-        fillUsableCommands((CommandNode) sourceNode, (CommandNode) resultNode, canUse, (Map) sourceToResult);
     }
 }

@@ -10,7 +10,7 @@ import gr1mly4memes.felttools.mixin.DecorationOps;
 import gr1mly4memes.felttools.mixin.Local;
 import net.minecraft.core.Holder;
 import net.minecraft.core.IdMap;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
@@ -37,7 +37,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -124,9 +123,8 @@ public abstract class EnchantmentContainerMixin extends AbstractContainerMenuMix
     }
 
     @SuppressWarnings("unchecked")
-    @Decorate(method = "*", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/EnchantmentMenu;getEnchantmentList(Lnet/minecraft/core/RegistryAccess;Lnet/minecraft/world/item/ItemStack;II)Ljava/util/List;"),
-        slice = @Slice(to = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;onEnchantmentPerformed(Lnet/minecraft/world/item/ItemStack;I)V")))
-    private List<EnchantmentInstance> felt$itemEnchantEvent(EnchantmentMenu instance, RegistryAccess registryAccess, ItemStack itemStack, int i, int j,
+    @Decorate(method = "lambda$clickMenuButton$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/EnchantmentMenu;getEnchantmentList(Lnet/minecraft/core/HolderGetter$Provider;Lnet/minecraft/world/item/ItemStack;II)Ljava/util/List;"))
+    private List<EnchantmentInstance> felt$itemEnchantEvent(EnchantmentMenu instance, HolderGetter.Provider registryAccess, ItemStack itemStack, int i, int j,
                                                               @Local(ordinal = -1) Level level,
                                                               @Local(ordinal = -1) net.minecraft.world.entity.player.Player playerIn) throws Throwable {
         var list = (List<EnchantmentInstance>) DecorationOps.callsite().invoke(instance, registryAccess, itemStack, i, j);

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAbstractArrow.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAbstractArrow.java
+index 07d69dca2c..8703f23d11 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAbstractArrow.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAbstractArrow.java
-@@ -182,12 +182,17 @@
+@@ -182,12 +182,17 @@ public abstract class CraftAbstractArrow extends AbstractProjectile implements A
      // Paper start - Fix PickupStatus getting reset - Copy of CraftProjectile#setShooter, calling setOwner(Entity,boolean)
      @Override
      public void setShooter(org.bukkit.projectiles.ProjectileSource shooter, boolean resetPickupStatus) {

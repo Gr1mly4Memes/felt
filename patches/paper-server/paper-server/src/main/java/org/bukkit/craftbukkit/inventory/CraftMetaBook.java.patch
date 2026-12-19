@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBook.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBook.java
+index 1277596f1d..92b7a69af4 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBook.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBook.java
-@@ -3,7 +3,6 @@
+@@ -3,7 +3,6 @@ package org.bukkit.craftbukkit.inventory;
  import com.google.common.base.Preconditions;
  import com.google.common.collect.ImmutableList;
  import com.google.common.collect.ImmutableMap;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
  import java.util.AbstractList;
  import java.util.ArrayList;
  import java.util.Arrays;
-@@ -40,9 +39,10 @@
+@@ -40,9 +39,10 @@ public class CraftMetaBook extends CraftMetaItem implements BookMeta, WritableBo
      // For writable books (CraftMetaBook) the pages are stored as plain Strings.
      protected List<String> pages; // null and empty are two different states internally
  
@@ -21,7 +22,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
          if (meta instanceof CraftMetaBook) {
              CraftMetaBook bookMeta = (CraftMetaBook) meta;
  
-@@ -55,10 +55,12 @@
+@@ -55,10 +55,12 @@ public class CraftMetaBook extends CraftMetaItem implements BookMeta, WritableBo
              CraftMetaBookSigned bookMeta = (CraftMetaBookSigned) meta;
  
              if (bookMeta.pages != null) {
@@ -37,7 +38,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
              }
          }
      }
-@@ -66,24 +68,30 @@
+@@ -66,24 +68,30 @@ public class CraftMetaBook extends CraftMetaItem implements BookMeta, WritableBo
      CraftMetaBook(DataComponentPatch patch, java.util.Set<net.minecraft.core.component.DataComponentType<?>> extraHandledComponents) {
          super(patch, extraHandledComponents);
  
@@ -78,7 +79,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
          Iterable<?> pages = SerializableMeta.getObject(Iterable.class, map, CraftMetaBook.BOOK_PAGES.BUKKIT, true);
          if (pages != null) {
              this.pages = new ArrayList<>();
-@@ -202,7 +210,7 @@
+@@ -202,7 +210,7 @@ public class CraftMetaBook extends CraftMetaItem implements BookMeta, WritableBo
          if (data == null) {
              data = net.kyori.adventure.text.Component.empty();
          }
@@ -87,7 +88,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
      }
  
      @Override
-@@ -239,7 +247,7 @@
+@@ -239,7 +247,7 @@ public class CraftMetaBook extends CraftMetaItem implements BookMeta, WritableBo
                  page = net.kyori.adventure.text.Component.empty();
              }
  

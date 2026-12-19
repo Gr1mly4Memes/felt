@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryPlayer.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryPlayer.java
+index e0fd81b297..f3494600e3 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryPlayer.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryPlayer.java
-@@ -45,12 +45,12 @@
+@@ -45,12 +45,12 @@ public class CraftInventoryPlayer extends CraftInventory implements org.bukkit.i
  
      @Override
      public ItemStack getItemInOffHand() {
@@ -16,7 +17,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftIn
      }
  
      @Override
-@@ -135,7 +135,7 @@
+@@ -135,7 +135,7 @@ public class CraftInventoryPlayer extends CraftInventory implements org.bukkit.i
          switch (slot) {
              case HAND -> this.setItemInMainHand(item);
              case OFF_HAND, FEET, LEGS, CHEST, HEAD, BODY, SADDLE ->
@@ -25,7 +26,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftIn
          }
      }
  
-@@ -150,7 +150,7 @@
+@@ -150,7 +150,7 @@ public class CraftInventoryPlayer extends CraftInventory implements org.bukkit.i
  
          return switch (slot) {
              case HAND -> this.getItemInMainHand();
@@ -34,14 +35,14 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftIn
          };
      }
  
-@@ -228,9 +228,23 @@
+@@ -228,7 +228,21 @@ public class CraftInventoryPlayer extends CraftInventory implements org.bukkit.i
  
      @Override
      public ItemStack[] getArmorContents() {
 -        return this.asCraftMirror(this.getInventory().getArmorContents());
 +        return this.getSlots(36, 4);
-     }
- 
++    }
++
 +    @Override
 +    public ItemStack[] getContents() {
 +        return this.getSlots(0, this.getSize());
@@ -54,12 +55,10 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftIn
 +            contents[i] = stack.isEmpty() ? null : CraftItemStack.asCraftMirror(stack);
 +        }
 +        return contents;
-+    }
-+
+     }
+ 
      private void setSlots(ItemStack[] items, int baseSlot, int length) {
-         if (items == null) {
-             items = new ItemStack[length];
-@@ -253,17 +267,17 @@
+@@ -253,17 +267,17 @@ public class CraftInventoryPlayer extends CraftInventory implements org.bukkit.i
  
      @Override
      public void setArmorContents(ItemStack[] items) {

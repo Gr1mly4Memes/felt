@@ -96,6 +96,16 @@ public class BukkitOptionParser extends OptionParser {
             .defaultsTo(new File("bukkit.yml"))
             .describedAs("Yml file");
 
+        acceptsAll(asList("paper", "paper-settings"), "Legacy Paper settings file")
+            .withRequiredArg()
+            .ofType(File.class)
+            .defaultsTo(new File("paper.yml"));
+
+        accepts("paper-settings-directory", "Paper settings directory")
+            .withRequiredArg()
+            .ofType(File.class)
+            .defaultsTo(new File("config"));
+
         acceptsAll(asList("C", "commands-settings"), "File for command settings")
             .withRequiredArg()
             .ofType(File.class)

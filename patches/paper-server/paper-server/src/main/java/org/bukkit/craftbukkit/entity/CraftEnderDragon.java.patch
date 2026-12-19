@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnderDragon.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnderDragon.java
+index f5caff5c26..de3c10aba7 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnderDragon.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEnderDragon.java
-@@ -73,17 +73,15 @@
+@@ -73,17 +73,15 @@ public class CraftEnderDragon extends CraftMob implements EnderDragon, CraftEnem
      // Paper start - Allow changing the EnderDragon podium
      @Override
      public org.bukkit.Location getPodium() {

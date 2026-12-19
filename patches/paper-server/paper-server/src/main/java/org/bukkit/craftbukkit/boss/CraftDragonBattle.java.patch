@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/boss/CraftDragonBattle.java b/paper-server/src/main/java/org/bukkit/craftbukkit/boss/CraftDragonBattle.java
+index 31c54a8592..ab1854472b 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/boss/CraftDragonBattle.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/boss/CraftDragonBattle.java
-@@ -67,42 +67,36 @@
+@@ -67,42 +67,36 @@ public class CraftDragonBattle implements DragonBattle {
  
      @Override
      public void setPreviouslyKilled(boolean previouslyKilled) {
@@ -59,7 +60,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/boss/CraftDragonB
          }
          return false;
      }
-@@ -154,7 +148,9 @@
+@@ -154,7 +148,9 @@ public class CraftDragonBattle implements DragonBattle {
  
      @Override
      public boolean spawnNewGateway() {
@@ -70,7 +71,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/boss/CraftDragonB
      }
  
      @Override
-@@ -164,7 +160,7 @@
+@@ -164,7 +160,7 @@ public class CraftDragonBattle implements DragonBattle {
  
      @Override
      public List<EnderCrystal> getRespawnCrystals() {
@@ -79,7 +80,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/boss/CraftDragonB
              return Collections.emptyList();
          }
  
-@@ -181,9 +177,11 @@
+@@ -181,9 +177,11 @@ public class CraftDragonBattle implements DragonBattle {
      @Override
      public List<EnderCrystal> getHealingCrystals() {
          final List<EnderCrystal> enderCrystals = new ArrayList<>();

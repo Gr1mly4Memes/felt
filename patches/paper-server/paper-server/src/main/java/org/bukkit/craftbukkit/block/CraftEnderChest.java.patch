@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftEnderChest.java b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftEnderChest.java
+index 5fd8d26781..5902530ed8 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftEnderChest.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftEnderChest.java
-@@ -20,12 +20,13 @@
+@@ -20,12 +20,13 @@ public class CraftEnderChest extends CraftBlockEntityState<EnderChestBlockEntity
      @Override
      public void open() {
          this.requirePlaced();
@@ -17,7 +18,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftEnderC
          }
          this.getBlockEntity().openersCounter.opened = true;
      }
-@@ -33,12 +34,13 @@
+@@ -33,12 +34,13 @@ public class CraftEnderChest extends CraftBlockEntityState<EnderChestBlockEntity
      @Override
      public void close() {
          this.requirePlaced();

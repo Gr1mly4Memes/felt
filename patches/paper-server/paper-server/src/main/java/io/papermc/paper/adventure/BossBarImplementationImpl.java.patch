@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/BossBarImplementationImpl.java b/paper-server/src/main/java/io/papermc/paper/adventure/BossBarImplementationImpl.java
+index 4d5f001b2e..a6cd01f7f9 100644
 --- a/paper-server/src/main/java/io/papermc/paper/adventure/BossBarImplementationImpl.java
 +++ b/paper-server/src/main/java/io/papermc/paper/adventure/BossBarImplementationImpl.java
-@@ -2,15 +2,12 @@
+@@ -2,15 +2,12 @@ package io.papermc.paper.adventure;
  
  import com.google.common.collect.Collections2;
  import java.util.Set;
@@ -17,7 +18,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/BossBarImplem
  import org.bukkit.craftbukkit.entity.CraftPlayer;
  import org.checkerframework.checker.nullness.qual.NonNull;
  import org.jetbrains.annotations.NotNull;
-@@ -32,7 +29,8 @@
+@@ -32,7 +29,8 @@ public final class BossBarImplementationImpl implements BossBar.Listener, BossBa
                  PaperAdventure.asVanilla(this.bar.color()),
                  PaperAdventure.asVanilla(this.bar.overlay())
              );
@@ -27,7 +28,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/BossBarImplem
              this.bar.addListener(this);
          }
          this.vanilla.addPlayer(player.getHandle());
-@@ -50,27 +48,35 @@
+@@ -50,27 +48,35 @@ public final class BossBarImplementationImpl implements BossBar.Listener, BossBa
  
      @Override
      public void bossBarNameChanged(final @NonNull BossBar bar, final @NonNull Component oldName, final @NonNull Component newName) {
@@ -68,7 +69,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/BossBarImplem
      }
  
      @Override
-@@ -78,9 +84,11 @@
+@@ -78,9 +84,11 @@ public final class BossBarImplementationImpl implements BossBar.Listener, BossBa
          return this.vanilla == null ? Set.of() : Collections2.transform(this.vanilla.getPlayers(), ServerPlayer::getBukkitEntity);
      }
  

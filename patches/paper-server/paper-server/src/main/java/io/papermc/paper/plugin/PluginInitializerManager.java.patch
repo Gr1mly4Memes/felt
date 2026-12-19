@@ -1,14 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/PluginInitializerManager.java b/paper-server/src/main/java/io/papermc/paper/plugin/PluginInitializerManager.java
+index 473c1e4188..815b2e3e10 100644
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/PluginInitializerManager.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/PluginInitializerManager.java
-@@ -1,6 +1,5 @@
- package io.papermc.paper.plugin;
- 
--import com.mojang.logging.LogUtils;
- import io.papermc.paper.configuration.PaperConfigurations;
- import io.papermc.paper.plugin.entrypoint.Entrypoint;
- import io.papermc.paper.plugin.entrypoint.LaunchEntryPointHandler;
-@@ -23,7 +22,7 @@
+@@ -22,7 +22,7 @@ import java.nio.file.Path;
  
  public class PluginInitializerManager {
  

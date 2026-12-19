@@ -50,7 +50,7 @@ public abstract class MoonriseChunkMapMixin {
     private void felt$noVanillaGeneration(CallbackInfo ci) { if (this.felt$manager() != null) ci.cancel(); }
     @Inject(method = "setServerViewDistance", at = @At("HEAD"), cancellable = true)
     private void felt$distance(int distance, CallbackInfo ci) { if (this.felt$manager() != null) {
-        this.serverViewDistance = net.minecraft.util.Mth.clamp(distance, 2, ca.spottedleaf.moonrise.common.util.MoonriseConstants.MAX_VIEW_DISTANCE);
+        this.serverViewDistance = Math.clamp(distance, 2, ca.spottedleaf.moonrise.common.util.MoonriseConstants.MAX_VIEW_DISTANCE);
         ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel)this.level).moonrise$getPlayerChunkLoader().setLoadDistance(this.serverViewDistance + 1);
         ci.cancel();
     } }

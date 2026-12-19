@@ -21,7 +21,7 @@ public abstract class ServerTickRateManagerMixin implements ServerTickRateManage
     // @formatter:off
     @Shadow public abstract boolean isSprinting();
     @Shadow public abstract boolean requestGameToSprint(int time);
-    @Shadow public abstract boolean stopSprinting();
+    @Shadow public abstract boolean stopSprinting(CommandSourceStack source);
     // @formatter:on
 
     private boolean felt$sendLog = true;
@@ -48,7 +48,7 @@ public abstract class ServerTickRateManagerMixin implements ServerTickRateManage
         return interrupted;
     }
 
-    @Inject(method = "finishTickSprint()V", at = @At("RETURN"))
+    @Inject(method = "finishTickSprint(Lnet/minecraft/commands/CommandSourceStack;)V", at = @At("RETURN"))
     private void felt$finishSprint(CallbackInfo ci) {
         this.silent = false;
     }
@@ -56,7 +56,7 @@ public abstract class ServerTickRateManagerMixin implements ServerTickRateManage
     public boolean stopSprinting(boolean sendLog) {
         try {
             felt$sendLog = sendLog;
-            return this.stopSprinting();
+            return this.stopSprinting(null);
         } finally {
             felt$sendLog = true;
         }
@@ -66,6 +66,13 @@ public abstract class ServerTickRateManagerMixin implements ServerTickRateManage
     private void felt$send(CommandSourceStack source, Supplier<Component> supplier, boolean flag) {
         if (this.felt$sendLog && !this.silent) {
             source.sendSuccess(supplier, flag);
+        }
+    }
+
+    @Redirect(method = "finishTickSprint", at = @At(value = "INVOKE", target = "Lnet/minecraft/commands/CommandSourceStack;sendSuccessAsServer(Lnet/minecraft/server/MinecraftServer;Ljava/util/function/Supplier;Z)V"))
+    private void felt$sendAsServer(net.minecraft.server.MinecraftServer server, Supplier<Component> supplier, boolean broadcast) {
+        if (this.felt$sendLog && !this.silent) {
+            CommandSourceStack.sendSuccessAsServer(server, supplier, broadcast);
         }
     }
 

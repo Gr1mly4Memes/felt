@@ -10,15 +10,13 @@ import gr1mly4memes.felt.mod.server.event.FeltShearing;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.core.dispenser.OptionalDispenseItemBehavior;
-import net.minecraft.core.dispenser.ShearsDispenseItemBehavior;
+import net.minecraft.core.dispenser.ShearDispenseBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior.DispenseResult;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.DispenserBlock;
 import org.bukkit.craftbukkit.block.CraftBlock;
 import org.bukkit.craftbukkit.event.CraftEventFactory;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
@@ -29,30 +27,27 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(ShearsDispenseItemBehavior.class)
-public abstract class ShearsDispenseItemBehaviorMixin extends OptionalDispenseItemBehavior {
+@Mixin(ShearDispenseBehavior.class)
+public abstract class ShearsDispenseItemBehaviorMixin {
     @Inject(method = "execute", at = @At("HEAD"), cancellable = true)
-    private void felt$dispenseShears(BlockSource source, ItemStack tool, CallbackInfoReturnable<ItemStack> cir) {
-        var original = CraftItemStack.asBukkitMirror(tool);
+    private void felt$dispenseShears(BlockSource source, ItemStack tool, CallbackInfoReturnable<DispenseResult> cir) {
+        var original = CraftItemStack.asBukkitCopy(tool);
         var event = new BlockDispenseEvent(CraftBlock.at(source.level(), source.pos()), original.clone(), new Vector());
         if (!event.callEvent()) {
-            this.setSuccess(false);
-            cir.setReturnValue(tool);
+            cir.setReturnValue(DispenseResult.stoppingFailure());
         } else if (!original.equals(event.getItem())) {
-            ItemStack replacement = CraftItemStack.asNMSCopy(event.getItem());
-            var behavior = ((DispenserBlock) source.state().getBlock()).getDispenseMethod(source.level(), replacement);
-            if (behavior != DispenseItemBehavior.NOOP && behavior != this) {
-                behavior.dispense(source, replacement);
-                cir.setReturnValue(tool);
+            var redirect = gr1mly4memes.felt.mod.server.block.DispenseReplacement.redirect(source, tool, CraftItemStack.asNMSCopy(event.getItem()));
+            if (redirect != null) {
+                cir.setReturnValue(redirect);
             }
         }
     }
 
     @WrapOperation(method = "execute", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/core/dispenser/ShearsDispenseItemBehavior;tryShearEntity(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)Z"))
+        target = "Lnet/minecraft/core/dispenser/ShearDispenseBehavior;tryShearEntity(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)Z"))
     private boolean felt$withShearsSource(ServerLevel level, BlockPos target, ItemStack tool, Operation<Boolean> original,
                                          @Local(argsOnly = true) BlockSource source) {
-        return DispenserBlockHooks.withSource(source, this, () -> original.call(level, target, tool));
+        return DispenserBlockHooks.withSource(source, () -> original.call(level, target, tool));
     }
 
     @WrapOperation(method = "tryShearEntity", at = @At(value = "INVOKE",
@@ -63,11 +58,10 @@ public abstract class ShearsDispenseItemBehaviorMixin extends OptionalDispenseIt
         if (!original.call(shearable)) {
             return false;
         }
-        var call = DispenserBlockHooks.currentDispense();
-        if (call == null) {
+        var source = DispenserBlockHooks.currentSource();
+        if (source == null) {
             return true;
         }
-        BlockSource source = call.source();
         Entity entity = (Entity) shearable;
         var event = CraftEventFactory.callBlockShearEntityEvent(entity, CraftBlock.at(source.level(), source.pos()),
             CraftItemStack.asBukkitMirror(tool), FeltShearing.defaultDrops(entity, source.level(), tool));

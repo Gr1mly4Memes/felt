@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/WorldFolderMigration.java b/paper-server/src/main/java/io/papermc/paper/world/migration/WorldFolderMigration.java
+index 3e72dd125e..aaaf5bf9fc 100644
 --- a/paper-server/src/main/java/io/papermc/paper/world/migration/WorldFolderMigration.java
 +++ b/paper-server/src/main/java/io/papermc/paper/world/migration/WorldFolderMigration.java
 @@ -1,6 +1,5 @@
@@ -8,7 +9,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/WorldFo
  import io.papermc.paper.world.saveddata.PaperLevelOverrides;
  import io.papermc.paper.world.saveddata.PaperWorldMetadata;
  import java.io.IOException;
-@@ -20,10 +19,11 @@
+@@ -20,10 +19,11 @@ import net.minecraft.world.level.storage.LevelResource;
  import net.minecraft.world.level.storage.LevelStorageSource;
  import org.jspecify.annotations.NullMarked;
  import org.slf4j.Logger;

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java
+index 746143a3cf..2ba398ecaf 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftContainer.java
-@@ -104,7 +104,6 @@
+@@ -102,7 +102,6 @@ public class CraftContainer extends AbstractContainerMenu {
          }, player, id);
      }
  
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftCo
      public InventoryView getBukkitView() {
          return this.view;
      }
-@@ -184,9 +183,18 @@
+@@ -182,9 +181,18 @@ public class CraftContainer extends AbstractContainerMenu {
              case BLAST_FURNACE:
                  this.delegate = new BlastFurnaceMenu(windowId, bottom, top, new SimpleContainerData(AbstractFurnaceMenu.DATA_COUNT));
                  break;

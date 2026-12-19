@@ -24,7 +24,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/command/CraftRemo
 +    @Override
 +    public void sendMessage(final net.kyori.adventure.text.Component message, final net.kyori.adventure.chat.ChatType.Bound boundChatType) {
 +        this.sendMessage(CraftConsoleCommandSender.decorateMessage(message, boundChatType,
-+            this.listener.createCommandSourceStack().registryAccess()));
++            this.listener.createCommandSourceStack().getServer().registryAccess()));
 +    }
 +
 +    @Override

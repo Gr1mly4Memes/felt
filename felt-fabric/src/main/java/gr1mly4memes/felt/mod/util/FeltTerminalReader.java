@@ -1,10 +1,9 @@
 package gr1mly4memes.felt.mod.util;
 
 import com.google.common.base.Preconditions;
-import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.suggestion.Suggestion;
-import net.minecraft.commands.CommandSourceStack;
+import io.papermc.paper.command.brigadier.CommandSourceStackSuggestionContext;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecrell.terminalconsole.TerminalConsoleAppender;
 import org.apache.logging.log4j.LogManager;
@@ -55,7 +54,7 @@ public class FeltTerminalReader {
 
                 line = line.trim();
                 if (!line.isEmpty()) {
-                    server.handleConsoleInput(line, server.createCommandSourceStack());
+                    server.handleConsoleInput(line);
                 }
             }
         } catch (IllegalStateException e) {
@@ -109,8 +108,9 @@ public class FeltTerminalReader {
                     // permission checks and synchronous plugin providers on main.
                     StringReader command = new StringReader(input);
                     if (command.canRead() && command.peek() == '/') command.skip();
-                    ParseResults<CommandSourceStack> parsed = this.server.getCommands().getDispatcher().parse(command, this.server.createCommandSourceStack());
-                    this.server.getCommands().getDispatcher().getCompletionSuggestions(parsed).thenApply(suggestions -> {
+                    var context = CommandSourceStackSuggestionContext.from(craftServer.getConsoleSender(), this.server.createCommandSourceStack());
+                    var parsed = this.server.getCommands().suggestionBox().parse(command, context);
+                    parsed.computeSuggestions().thenApply(suggestions -> {
                         var completions = new java.util.ArrayList<com.destroystokyo.paper.event.server.AsyncTabCompleteEvent.Completion>();
                         for (Suggestion suggestion : suggestions.getList()) {
                             var tooltip = suggestion.getTooltip() == null ? null : io.papermc.paper.adventure.PaperAdventure.asAdventure(

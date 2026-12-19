@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/com/destroystokyo/paper/profile/PaperMinecraftSessionService.java b/paper-server/src/main/java/com/destroystokyo/paper/profile/PaperMinecraftSessionService.java
+index 3556bfa894..70c69c9509 100644
 --- a/paper-server/src/main/java/com/destroystokyo/paper/profile/PaperMinecraftSessionService.java
 +++ b/paper-server/src/main/java/com/destroystokyo/paper/profile/PaperMinecraftSessionService.java
-@@ -3,20 +3,36 @@
+@@ -3,18 +3,34 @@ package com.destroystokyo.paper.profile;
  import com.destroystokyo.paper.event.profile.FillProfileEvent;
  import com.destroystokyo.paper.event.profile.PreFillProfileEvent;
  import com.mojang.authlib.GameProfile;
@@ -31,8 +32,8 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/profile/PaperMin
 +
 +    public PaperMinecraftSessionService(SessionService delegate) {
 +        this.delegate = Objects.requireNonNull(delegate, "session service");
-     }
- 
++    }
++
 +    // Callers that already own the real profile must retain it for PreFill.
 +    // A UUID-only request has no genuine name/properties to expose before I/O.
 +    public static @Nullable ProfileResult fetchProfile(SessionService service, GameProfile profile, boolean requireSecure) {
@@ -40,12 +41,10 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/profile/PaperMin
 +            return paper.fetchProfile(profile, requireSecure);
 +        }
 +        return service.fetchProfile(profile.id(), requireSecure);
-+    }
-+
+     }
+ 
      public @Nullable ProfileResult fetchProfile(GameProfile profile, final boolean requireSecure) {
-         CraftPlayerProfile playerProfile = (CraftPlayerProfile) CraftPlayerProfile.asBukkitCopy(profile);
-         new PreFillProfileEvent(playerProfile).callEvent();
-@@ -24,7 +40,10 @@
+@@ -24,7 +40,10 @@ public class PaperMinecraftSessionService extends MinecraftServicesSessionServic
          if (profile.properties().containsKey("textures")) {
              return new ProfileResult(profile, Collections.emptySet());
          }
@@ -57,7 +56,7 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/profile/PaperMin
          if (result != null) {
              final FillProfileEvent event = new FillProfileEvent(CraftPlayerProfile.asBukkitCopy(result.profile()));
              event.callEvent();
-@@ -35,6 +54,38 @@
+@@ -35,6 +54,38 @@ public class PaperMinecraftSessionService extends MinecraftServicesSessionServic
  
      @Override @Deprecated
      public @Nullable ProfileResult fetchProfile(final UUID profileId, final boolean requireSecure) {
@@ -65,7 +64,7 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/profile/PaperMin
 +        // No genuine name/properties exist before this UUID-only request. Do not
 +        // manufacture PreFill input; post Fill can use the authentic response.
 +        return fireFillProfileEvent(this.delegate.fetchProfile(profileId, requireSecure));
-     }
++    }
 +
 +    @Override
 +    public void joinServer(UUID profileId, String authenticationToken, String serverId) throws AuthenticationException {
@@ -95,5 +94,5 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/profile/PaperMin
 +    @Override
 +    public String getSecurePropertyValue(Property property) throws InsecurePublicKeyException {
 +        return this.delegate.getSecurePropertyValue(property);
-+    }
+     }
  }

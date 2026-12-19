@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftBlockStates.java b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftBlockStates.java
+index 460c8cf175..fd65e2716f 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftBlockStates.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/block/CraftBlockStates.java
-@@ -79,6 +79,9 @@
+@@ -80,6 +80,9 @@ public final class CraftBlockStates {
      private static final BlockStateFactory<?> DEFAULT_FACTORY = new BlockStateFactory<>(CraftBlockState.class) {
          @Override
          public CraftBlockState createBlockState(World world, BlockPos pos, net.minecraft.world.level.block.state.BlockState state, BlockEntity blockEntity, boolean useSnapshot) {

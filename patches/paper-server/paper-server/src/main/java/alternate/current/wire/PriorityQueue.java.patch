@@ -1,5 +1,6 @@
 diff --git a/paper-server/src/main/java/alternate/current/wire/PriorityQueue.java b/paper-server/src/main/java/alternate/current/wire/PriorityQueue.java
 new file mode 100644
+index 0000000000..d71b4d0e4c
 --- /dev/null
 +++ b/paper-server/src/main/java/alternate/current/wire/PriorityQueue.java
 @@ -0,0 +1,211 @@

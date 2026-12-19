@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/command/PaperCommands.java b/paper-server/src/main/java/io/papermc/paper/command/PaperCommands.java
+index 8514801025..23a5d5e127 100644
 --- a/paper-server/src/main/java/io/papermc/paper/command/PaperCommands.java
 +++ b/paper-server/src/main/java/io/papermc/paper/command/PaperCommands.java
 @@ -1,10 +1,12 @@
@@ -14,12 +15,14 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/PaperCommands.j
  
  import java.util.HashMap;
  import java.util.List;
-@@ -22,10 +24,11 @@
+@@ -24,12 +26,13 @@ public final class PaperCommands {
      private static final Map<String, Command> COMMANDS = new HashMap<>();
  
      public static void registerCommands(final MinecraftServer server) {
 +        final CraftServer craftServer = ((MinecraftServerBridge) server).bridge$getServer();
          COMMANDS.put("paper", new PaperCommand("paper"));
+         COMMANDS.put("tps", new TicksPerSecondCommand("tps")); // from spigot
+         COMMANDS.put("restart", new RestartCommand("restart")); // from spigot
  
          COMMANDS.forEach((s, command) -> {
 -            server.server.getCommandMap().register(s, "Paper", command);

@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftBlockInventoryHolder.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftBlockInventoryHolder.java
+index 1407ff1034..f57661917a 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftBlockInventoryHolder.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftBlockInventoryHolder.java
 @@ -1,5 +1,6 @@
@@ -8,7 +9,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftBl
  import net.minecraft.core.BlockPos;
  import net.minecraft.world.Container;
  import net.minecraft.world.level.LevelAccessor;
-@@ -19,8 +20,9 @@
+@@ -19,8 +20,9 @@ public class CraftBlockInventoryHolder implements BlockInventoryHolder {
      }
      // Paper start - Add missing InventoryHolders
      public CraftBlockInventoryHolder(net.minecraft.world.inventory.ContainerLevelAccess levelAccess, Inventory inventory) {

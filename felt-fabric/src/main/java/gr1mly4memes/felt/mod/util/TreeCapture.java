@@ -238,12 +238,12 @@ public final class TreeCapture {
         return com.mojang.datafixers.util.Pair.of(capture.value(), cancelled);
     }
 
-    public static ItemStack dispenseBoneMeal(ServerLevel level, BlockPos target, Supplier<ItemStack> action) {
+    public static <T> T dispenseBoneMeal(ServerLevel level, BlockPos target, Supplier<T> action) {
         var previousGrowth = growth;
         var captureBridge = (TreeCaptureBridge) level;
         var selectedGrowth = captureBridge.bridge$treeCaptureIdentity() != null && previousGrowth != null ? previousGrowth : new Growth();
         growth = selectedGrowth;
-        JoinResult<ItemStack> capture;
+        JoinResult<T> capture;
         try {
             capture = captureBridge.bridge$captureTreeOrJoin(action);
         } finally {

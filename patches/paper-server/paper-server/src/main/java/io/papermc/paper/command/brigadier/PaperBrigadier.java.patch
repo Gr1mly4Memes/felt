@@ -20,13 +20,22 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/Paper
              return new VanillaCommandWrapper(node);
          }
          CommandNode<CommandSourceStack> argumentCommandNode = node;
-@@ -66,12 +68,26 @@
+@@ -62,16 +64,39 @@
+      */
+     @SuppressWarnings({"unchecked", "rawtypes"})
+     public static void moveBukkitCommands(Commands before, Commands after) {
+-        CommandDispatcher erasedDispatcher = before.upstreamDispatcher;
++        var previous = ((gr1mly4memes.felt.bridge.core.commands.CommandsBridge) before).bridge$getDispatcher();
++        var next = ((gr1mly4memes.felt.bridge.core.commands.CommandsBridge) after).bridge$getDispatcher();
  
-         for (Object node : erasedDispatcher.getRoot().getChildren()) {
-             if (node instanceof CommandNode<?> commandNode && commandNode.getCommand() instanceof BukkitCommandNode.BukkitBrigCommand) {
--                after.getDispatcher().getRoot().removeCommand(((CommandNode<?>) node).getName()); // Remove already existing commands
-+                removeCommand(after.getDispatcher().getRoot(), ((CommandNode<?>) node).getName()); // Remove already existing commands
-                 after.getDispatcher().getRoot().addChild((CommandNode<net.minecraft.commands.CommandSourceStack>) node);
+-        for (Object node : erasedDispatcher.getRoot().getChildren()) {
+-            if (node instanceof CommandNode<?> commandNode && commandNode.getCommand() instanceof BukkitCommandNode.BukkitBrigCommand) {
+-                after.upstreamDispatcher.getRoot().removeCommand(((CommandNode<?>) node).getName()); // Remove already existing commands
+-                after.upstreamDispatcher.getRoot().addChild((CommandNode<net.minecraft.commands.CommandSourceStack>) node);
++        for (CommandNode<net.minecraft.commands.CommandSourceStack> node : previous.getRoot().getChildren()) {
++            if ((Object) node.getCommand() instanceof BukkitCommandNode.BukkitBrigCommand) {
++                removeCommand(next.getRoot(), node.getName()); // Remove already existing commands
++                next.getRoot().addChild(node);
              }
          }
      }
@@ -34,11 +43,19 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/Paper
 +    public static void removeCommand(final CommandNode<?> node, final String name) {
 +        // The mirror has no local children: mutate the actual native node's three indexes.
 +        final CommandNode<?> target = node instanceof ApiMirrorRootNode mirror ? mirror.getDispatcher().getRoot() : node;
-+        CommandNodeHooks.removeCommand(target, name);
++        if (target instanceof UpstreamRootNode upstream) {
++            upstream.removeCommand(name);
++        } else {
++            CommandNodeHooks.removeCommand(target, name);
++        }
 +    }
 +
 +    public static void clearCommands(final CommandNode<?> node) {
 +        final CommandNode<?> target = node instanceof ApiMirrorRootNode mirror ? mirror.getDispatcher().getRoot() : node;
++        if (target instanceof UpstreamRootNode upstream) {
++            upstream.clearAll();
++            return;
++        }
 +        // Removal changes the live children view, so take a snapshot first.
 +        for (final CommandNode<?> child : new ArrayList<>(target.getChildren())) {
 +            CommandNodeHooks.removeCommand(target, child.getName());

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/manager/RuntimePluginEntrypointHandler.java b/paper-server/src/main/java/io/papermc/paper/plugin/manager/RuntimePluginEntrypointHandler.java
+index 5d50d1d312..4b8c2e5253 100644
 --- a/paper-server/src/main/java/io/papermc/paper/plugin/manager/RuntimePluginEntrypointHandler.java
 +++ b/paper-server/src/main/java/io/papermc/paper/plugin/manager/RuntimePluginEntrypointHandler.java
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,7 @@ import com.destroystokyo.paper.util.SneakyThrow;
  import io.papermc.paper.plugin.entrypoint.Entrypoint;
  import io.papermc.paper.plugin.entrypoint.EntrypointHandler;
  import io.papermc.paper.plugin.provider.PluginProvider;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/plugin/manager/RuntimeP
  import io.papermc.paper.plugin.storage.ProviderStorage;
  import org.bukkit.plugin.InvalidPluginException;
  import org.bukkit.plugin.java.JavaPlugin;
-@@ -22,13 +23,31 @@
+@@ -22,13 +23,31 @@ class RuntimePluginEntrypointHandler<T extends ProviderStorage<JavaPlugin>> impl
          this.providerStorage = providerStorage;
      }
  

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemType.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemType.java
+index d42ef0bb4f..48d33a1275 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemType.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemType.java
-@@ -190,9 +190,8 @@
+@@ -190,9 +190,8 @@ public class CraftItemType<M extends ItemMeta> extends HolderableBase<Item, Item
              }
  
              Holder.Reference<ContextIntProvider> provider = MinecraftServer.getServer().reloadableRegistries().lookup().getOrThrow(burnTime.key());

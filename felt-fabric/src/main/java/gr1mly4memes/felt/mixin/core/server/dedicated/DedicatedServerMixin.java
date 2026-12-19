@@ -7,7 +7,6 @@ import gr1mly4memes.felt.mod.server.FeltServer;
 import gr1mly4memes.felt.mod.server.world.WorldCreationContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.server.ConsoleInput;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.WorldLoader;
 import net.minecraft.server.dedicated.DedicatedServer;
@@ -37,6 +36,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Queue;
 import java.util.logging.Level;
 
 @Mixin(DedicatedServer.class)
@@ -87,7 +87,7 @@ public abstract class DedicatedServerMixin extends MinecraftServerMixin implemen
         return source.getCommandResponse();
     }
 
-    @Shadow @Final private List<ConsoleInput> consoleInput;
+    @Shadow @Final private Queue<String> consoleInput;
     @Shadow @Final @org.spongepowered.asm.mixin.Mutable private net.minecraft.server.dedicated.DedicatedServerSettings settings;
 
     @Override
@@ -104,9 +104,9 @@ public abstract class DedicatedServerMixin extends MinecraftServerMixin implemen
      */
     @Overwrite
     public void handleConsoleInputs() {
-        while (!this.consoleInput.isEmpty()) {
-            ConsoleInput input = this.consoleInput.remove(0);
-            ServerCommandEvent event = new ServerCommandEvent(this.console, input.msg);
+        String input;
+        while ((input = this.consoleInput.poll()) != null) {
+            ServerCommandEvent event = new ServerCommandEvent(this.console, input);
             this.server.getPluginManager().callEvent(event);
             if (event.isCancelled()) {
                 continue;

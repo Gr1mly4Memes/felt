@@ -278,7 +278,6 @@ public abstract class EntityMixin implements InternalEntityBridge, EntityBridge,
     @Shadow public abstract int getPortalCooldown();
     @Shadow public abstract void checkBelowWorld();
     @Shadow protected abstract void setLevel(Level p_285201_);
-    @Shadow protected abstract void lerpPositionAndRotationStep(int p_298722_, double p_297490_, double p_300716_, double p_298684_, double p_300659_, double p_298926_);
     @Shadow protected abstract void reapplyPosition();
     @Shadow protected abstract void addAdditionalSaveData(ValueOutput p_20139_);
     @Shadow public abstract void saveWithoutId(ValueOutput p_20241_);
@@ -659,13 +658,11 @@ public abstract class EntityMixin implements InternalEntityBridge, EntityBridge,
         this.lastLavaContact = pos;
     }
 
-    @Decorate(method = "baseTick", at = @At(value = "INVOKE", ordinal = 1, target = "Lnet/minecraft/world/entity/Entity;isInLava()Z"))
-    private boolean felt$resetLava(Entity instance) throws Throwable {
-        var ret = (boolean) DecorationOps.callsite().invoke(instance);
-        if (!ret) {
+    @Inject(method = "baseTick", at = @At("HEAD"))
+    private void felt$resetLava(CallbackInfo ci) {
+        if (!((Entity) (Object) this).isInLava()) {
             this.lastLavaContact = null;
         }
-        return ret;
     }
 
     @Decorate(method = "lavaIgnite", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;igniteForSeconds(F)V"))
@@ -708,24 +705,24 @@ public abstract class EntityMixin implements InternalEntityBridge, EntityBridge,
         setSecondsOnFire(tick, callEvent);
     }
 
-    @WrapMethod(method = "applyEffectsFromBlocks(Ljava/util/List;)V")
-    private void felt$withFeltCaptures(List<?> movements, Operation<Void> original) {
+    @WrapMethod(method = "applyEffectsFromBlocks(Ljava/util/List;Z)V")
+    private void felt$withFeltCaptures(List<?> movements, boolean applyFallDamage, Operation<Void> original) {
         FeltCaptures.pushFireDurations();
         try {
-            original.call(movements);
+            original.call(movements, applyFallDamage);
         } finally {
             FeltCaptures.popFireDurations();
         }
     }
 
-    @ModifyArg(method = "applyEffectsFromBlocks(Ljava/util/List;)V", index = 1, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;stepOn(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/Entity;)V"))
+    @ModifyArg(method = "applyEffectsFromBlocks(Ljava/util/List;Z)V", index = 1, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;stepOn(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/Entity;)V"))
     private BlockPos felt$captureBlockWalk(BlockPos pos) {
         FeltCaptures.captureDamageEventBlock(pos);
         return pos;
     }
 
-    @Inject(method = "applyEffectsFromBlocks(Ljava/util/List;)V", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lnet/minecraft/world/level/block/Block;stepOn(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/Entity;)V"))
-    private void felt$resetBlockWalk(List<?> movements, CallbackInfo ci) {
+    @Inject(method = "applyEffectsFromBlocks(Ljava/util/List;Z)V", at = @At(value = "INVOKE", shift = At.Shift.AFTER, target = "Lnet/minecraft/world/level/block/Block;stepOn(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/entity/Entity;)V"))
+    private void felt$resetBlockWalk(List<?> movements, boolean applyFallDamage, CallbackInfo ci) {
         FeltCaptures.captureDamageEventBlock(null);
     }
 

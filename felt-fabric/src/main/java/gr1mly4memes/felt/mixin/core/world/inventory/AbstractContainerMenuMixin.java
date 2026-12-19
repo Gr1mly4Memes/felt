@@ -1,6 +1,7 @@
 package gr1mly4memes.felt.mixin.core.world.inventory;
 
 import gr1mly4memes.felt.bridge.core.world.IInventoryBridge;
+import gr1mly4memes.felt.bridge.core.entity.EntityBridge;
 import gr1mly4memes.felt.bridge.core.world.inventory.AbstractContainerMenuBridge;
 import gr1mly4memes.felt.bridge.core.world.inventory.ContainerListenerInventorySlotBridge;
 import gr1mly4memes.felt.mod.server.world.inventory.FeltInventoryView;
@@ -24,6 +25,7 @@ import net.minecraft.world.inventory.RemoteSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.craftbukkit.entity.CraftHumanEntity;
 import org.bukkit.craftbukkit.inventory.CraftInventory;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
@@ -34,6 +36,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Slice;
@@ -42,9 +45,35 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.function.Predicate;
 
 @Mixin(AbstractContainerMenu.class)
 public abstract class AbstractContainerMenuMixin implements AbstractContainerMenuBridge {
+
+    @Unique private Predicate<? super HumanEntity> felt$validator;
+
+    @Shadow public abstract boolean stillValid(Player player);
+
+    @Override
+    public void bridge$setValidator(Predicate<? super HumanEntity> validator) {
+        this.felt$validator = validator;
+    }
+
+    @Override
+    public boolean bridge$stillValidWithApi(Player player) {
+        if (!this.stillValid(player)) {
+            return false;
+        }
+        if (this.felt$validator == null) {
+            return true;
+        }
+        try {
+            return this.felt$validator.test((HumanEntity) ((EntityBridge) player).bridge$getBukkitEntity());
+        } catch (Exception failure) {
+            Bukkit.getLogger().log(java.util.logging.Level.SEVERE, "Exception testing inventory view validator for " + player.getScoreboardName(), failure);
+            return false;
+        }
+    }
 
     // @formatter:off
     @Shadow private int quickcraftType;

@@ -1,42 +1,43 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/command/PaperMSPTCommand.java b/paper-server/src/main/java/io/papermc/paper/command/PaperMSPTCommand.java
+index ed04b7eab4..f6b8344caa 100644
 --- a/paper-server/src/main/java/io/papermc/paper/command/PaperMSPTCommand.java
 +++ b/paper-server/src/main/java/io/papermc/paper/command/PaperMSPTCommand.java
-@@ -1,17 +1,16 @@
+@@ -1,6 +1,5 @@
  package io.papermc.paper.command;
  
 -import ca.spottedleaf.common.time.TickData;
  import com.mojang.brigadier.Command;
  import com.mojang.brigadier.context.CommandContext;
  import com.mojang.brigadier.tree.LiteralCommandNode;
- import io.papermc.paper.command.brigadier.CommandSourceStack;
- import io.papermc.paper.command.brigadier.Commands;
+@@ -9,11 +8,12 @@ import io.papermc.paper.command.brigadier.Commands;
  import java.text.DecimalFormat;
--import java.util.ArrayList;
+ import java.text.DecimalFormatSymbols;
+ import java.util.ArrayList;
 +import java.util.Collections;
  import java.util.Arrays;
  import java.util.List;
+ import java.util.Locale;
  import net.kyori.adventure.text.Component;
 -import net.minecraft.server.MinecraftServer;
 +import org.bukkit.Bukkit;
  import org.bukkit.command.CommandSender;
  import org.jspecify.annotations.NullMarked;
  
-@@ -40,13 +39,8 @@
+@@ -42,12 +42,7 @@ public class PaperMSPTCommand {
  
      private int execute(CommandContext<CommandSourceStack> context) {
          CommandSender sender = context.getSource().getSender();
 -        MinecraftServer server = MinecraftServer.getServer();
-+        List<Component> times = eval(Bukkit.getTickTimes());
- 
+-
 -        List<Component> times = new ArrayList<>();
 -        times.addAll(eval(server.tickTimes5s));
 -        times.addAll(eval(server.tickTimes10s));
 -        times.addAll(eval(server.tickTimes1m));
--
++        List<Component> times = eval(Bukkit.getTickTimes());
+ 
          sender.sendMessage(text().content("Server tick times ").color(GOLD)
              .append(text().color(YELLOW)
-                 .append(
-@@ -59,32 +53,27 @@
+@@ -61,32 +56,27 @@ public class PaperMSPTCommand {
                      text(")")
                  )
              ).append(

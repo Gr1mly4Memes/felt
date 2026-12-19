@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryCustom.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryCustom.java
+index 8ab4af14d0..13fda85b15 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryCustom.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftInventoryCustom.java
-@@ -64,14 +64,14 @@
+@@ -64,14 +64,14 @@ public class CraftInventoryCustom extends CraftInventory {
          }
      }
  
@@ -18,15 +19,15 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftIn
  
          public MinecraftInventory(InventoryHolder owner, InventoryType type, net.kyori.adventure.text.Component title) {
              this(owner, type.getDefaultSize(), title);
-@@ -209,6 +209,11 @@
+@@ -208,6 +208,11 @@ public class CraftInventoryCustom extends CraftInventory {
+             return this.owner;
          }
  
-         @Override
++        @Override
 +        public void setOwner(InventoryHolder owner) {
 +            this.owner = owner;
 +        }
 +
-+        @Override
+         @Override
          public void clearContent() {
              this.items.clear();
-         }

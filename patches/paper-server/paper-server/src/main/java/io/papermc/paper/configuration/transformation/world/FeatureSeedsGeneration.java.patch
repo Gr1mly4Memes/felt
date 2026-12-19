@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/transformation/world/FeatureSeedsGeneration.java b/paper-server/src/main/java/io/papermc/paper/configuration/transformation/world/FeatureSeedsGeneration.java
+index 74582eb06f..df5213e8e1 100644
 --- a/paper-server/src/main/java/io/papermc/paper/configuration/transformation/world/FeatureSeedsGeneration.java
 +++ b/paper-server/src/main/java/io/papermc/paper/configuration/transformation/world/FeatureSeedsGeneration.java
 @@ -1,6 +1,5 @@
@@ -8,7 +9,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/transform
  import io.leangen.geantyref.TypeToken;
  import io.papermc.paper.configuration.Configurations;
  import it.unimi.dsi.fastutil.objects.Reference2LongMap;
-@@ -8,7 +7,7 @@
+@@ -8,7 +7,7 @@ import it.unimi.dsi.fastutil.objects.Reference2LongOpenHashMap;
  import net.minecraft.core.Holder;
  import net.minecraft.core.registries.Registries;
  import net.minecraft.resources.Identifier;
@@ -17,7 +18,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/transform
  import net.minecraft.world.level.levelgen.feature.Feature;
  import org.jspecify.annotations.Nullable;
  import org.slf4j.Logger;
-@@ -31,12 +30,14 @@
+@@ -31,12 +30,14 @@ public final class FeatureSeedsGeneration implements TransformAction {
      public static final String GENERATE_KEY = "generate-random-seeds-for-all";
      public static final String FEATURES_KEY = "features";
  
@@ -34,7 +35,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/transform
      }
  
      @Override
-@@ -45,7 +46,7 @@
+@@ -45,7 +46,7 @@ public final class FeatureSeedsGeneration implements TransformAction {
          final Reference2LongMap<Holder<Feature>> features = Objects.requireNonNullElseGet(featureNode.get(new TypeToken<Reference2LongMap<Holder<Feature>>>() {}), Reference2LongOpenHashMap::new);
          final Random random = new SecureRandom();
          AtomicInteger counter = new AtomicInteger(0);
@@ -43,7 +44,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/transform
              if (features.containsKey(holder)) {
                  return;
              }
-@@ -65,7 +66,7 @@
+@@ -65,7 +66,7 @@ public final class FeatureSeedsGeneration implements TransformAction {
  
      public static void apply(final ConfigurationTransformation.Builder builder, final Configurations.ContextMap contextMap, final ConfigurationNode defaultsNode) {
          if (defaultsNode.node(FEATURE_SEEDS_KEY, GENERATE_KEY).getBoolean(false)) {

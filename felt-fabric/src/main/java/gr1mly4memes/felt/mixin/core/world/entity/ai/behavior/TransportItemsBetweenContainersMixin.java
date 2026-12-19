@@ -39,7 +39,7 @@ public abstract class TransportItemsBetweenContainersMixin {
     @Inject(method = "targetHasNotChanged", at = @At("RETURN"), cancellable = true)
     private void felt$rejectRemovedDestination(Level level, TransportItemsBetweenContainers.TransportItemTarget target,
                                                CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValueZ() && felt$isContainerRemoved(target.container())) {
+        if (cir.getReturnValueZ() && felt$isContainerRemoved(target.getBlockEntityContainer(level))) {
             cir.setReturnValue(false);
         }
     }

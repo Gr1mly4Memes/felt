@@ -318,7 +318,7 @@ public abstract class MoonriseServerLevelMixin implements ChunkSystemServerLevel
         net.minecraft.world.level.storage.LevelStorageSource.LevelStorageAccess storage,
         net.minecraft.world.level.storage.ServerLevelData data,
         net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,
-        net.minecraft.world.level.dimension.LevelStem stem, boolean debug, long seed,
+        net.minecraft.world.level.dimension.LevelStem stem,
         List<net.minecraft.world.level.CustomSpawner> spawners, boolean tickTime, CallbackInfo ci) {
         ServerLevel world = (ServerLevel)(Object)this;
         this.moonrise$setEntityLookup(new ca.spottedleaf.moonrise.patches.chunk_system.level.entity.server.ServerEntityLookup(world, world.new EntityCallbacks()));

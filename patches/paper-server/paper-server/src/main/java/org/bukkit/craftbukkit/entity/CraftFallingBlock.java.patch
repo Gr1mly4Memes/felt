@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftFallingBlock.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftFallingBlock.java
+index 05e6007b52..e9fa9eb9b5 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftFallingBlock.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftFallingBlock.java
-@@ -123,11 +123,11 @@
+@@ -123,11 +123,11 @@ public class CraftFallingBlock extends CraftEntity implements FallingBlock {
  
      @Override
      public boolean doesAutoExpire() {

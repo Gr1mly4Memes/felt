@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/com/destroystokyo/paper/entity/PaperPathfinder.java b/paper-server/src/main/java/com/destroystokyo/paper/entity/PaperPathfinder.java
+index efb22c6535..1d3dc325b4 100644
 --- a/paper-server/src/main/java/com/destroystokyo/paper/entity/PaperPathfinder.java
 +++ b/paper-server/src/main/java/com/destroystokyo/paper/entity/PaperPathfinder.java
-@@ -74,32 +74,32 @@
+@@ -74,32 +74,32 @@ public class PaperPathfinder implements com.destroystokyo.paper.entity.Pathfinde
  
      @Override
      public boolean canOpenDoors() {
@@ -40,7 +41,7 @@ diff --git a/paper-server/src/main/java/com/destroystokyo/paper/entity/PaperPath
      }
  
      public class PaperPathResult implements com.destroystokyo.paper.entity.PaperPathfinder.PathResult {
-@@ -125,7 +125,8 @@
+@@ -125,7 +125,8 @@ public class PaperPathfinder implements com.destroystokyo.paper.entity.Pathfinde
          @Override
          public List<Location> getPoints() {
              List<Location> points = new ArrayList<>();

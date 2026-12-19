@@ -1,27 +1,30 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftAbstractInventoryViewBuilder.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftAbstractInventoryViewBuilder.java
+index a776baed96..901a9514a5 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftAbstractInventoryViewBuilder.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/view/builder/CraftAbstractInventoryViewBuilder.java
-@@ -2,6 +2,7 @@
+@@ -2,6 +2,7 @@ package org.bukkit.craftbukkit.inventory.view.builder;
  
  import com.google.common.base.Preconditions;
  import io.papermc.paper.adventure.PaperAdventure;
 +import gr1mly4memes.felt.mod.util.FeltCaptures;
+ import java.util.Objects;
+ import java.util.function.Predicate;
  import net.kyori.adventure.text.Component;
- import net.minecraft.server.level.ServerPlayer;
- import net.minecraft.world.inventory.AbstractContainerMenu;
-@@ -39,10 +40,15 @@
+@@ -61,11 +62,16 @@ public abstract class CraftAbstractInventoryViewBuilder<V extends InventoryView,
          Preconditions.checkArgument(craftHuman.getHandle() instanceof ServerPlayer, "The given player must be an ServerPlayer");
          final ServerPlayer serverPlayer = (ServerPlayer) craftHuman.getHandle();
  
--        final AbstractContainerMenu container = buildContainer(serverPlayer);
+-        final AbstractContainerMenu container = this.buildContainer(serverPlayer);
 -        container.checkReachable = this.checkReachable;
--        container.setTitle(this.title != null ? PaperAdventure.asVanilla(this.title) : this.defaultTitle);
+-        container.validator = this.validator;
+-        container.setTitle(this.title != null ? PaperAdventure.asVanilla(this.title) : Objects.requireNonNullElse(this.defaultTitle, net.minecraft.network.chat.Component.empty()));
 -        return (V) container.getBukkitView();
 +        FeltCaptures.captureContainerOwner(serverPlayer);
 +        try {
-+            final AbstractContainerMenu container = buildContainer(serverPlayer);
++            final AbstractContainerMenu container = this.buildContainer(serverPlayer);
 +            container.checkReachable = this.checkReachable;
-+            container.setTitle(this.title != null ? PaperAdventure.asVanilla(this.title) : this.defaultTitle);
++            ((gr1mly4memes.felt.bridge.core.world.inventory.AbstractContainerMenuBridge) container).bridge$setValidator(this.validator);
++            container.setTitle(this.title != null ? PaperAdventure.asVanilla(this.title) : Objects.requireNonNullElse(this.defaultTitle, net.minecraft.network.chat.Component.empty()));
 +            return (V) container.getBukkitView();
 +        } finally {
 +            FeltCaptures.popContainerOwner(serverPlayer);

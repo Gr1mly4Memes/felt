@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/datapack/PaperDatapack.java b/paper-server/src/main/java/io/papermc/paper/datapack/PaperDatapack.java
+index bbd709529c..703ee40107 100644
 --- a/paper-server/src/main/java/io/papermc/paper/datapack/PaperDatapack.java
 +++ b/paper-server/src/main/java/io/papermc/paper/datapack/PaperDatapack.java
-@@ -42,7 +42,13 @@
+@@ -42,7 +42,13 @@ public class PaperDatapack extends PaperDiscoveredDatapack implements Datapack {
          } else {
              enabledPacks.remove(packToChange);
          }

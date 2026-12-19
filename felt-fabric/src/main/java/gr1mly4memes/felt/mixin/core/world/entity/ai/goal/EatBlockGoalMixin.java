@@ -1,5 +1,6 @@
 package gr1mly4memes.felt.mixin.core.world.entity.ai.goal;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.EatBlockGoal;
@@ -11,30 +12,22 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 @Mixin(EatBlockGoal.class)
 public class EatBlockGoalMixin {
 
     @Shadow @Final private Mob mob;
 
-    private transient BlockPos felt$pos;
-
-    @Inject(method = "tick", locals = LocalCapture.CAPTURE_FAILHARD, at = @At(value = "INVOKE", remap = false, target = "Ljava/util/function/Predicate;test(Ljava/lang/Object;)Z"))
-    public void felt$capturePos1(CallbackInfo ci, BlockPos pos) {
-        felt$pos = pos;
+    @Inject(method = "tick", cancellable = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;destroyBlock(Lnet/minecraft/core/BlockPos;Z)Z"))
+    private void felt$eatPlant(CallbackInfo ci, @Local(ordinal = 0) BlockPos pos) {
+        if (!CraftEventFactory.callEntityChangeBlockEvent(this.mob, pos, Blocks.AIR.defaultBlockState(), false)) {
+            ci.cancel();
+        }
     }
 
-    @Inject(method = "tick", locals = LocalCapture.CAPTURE_FAILHARD, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"))
-    public void felt$capturePos2(CallbackInfo ci, BlockPos pos) {
-        felt$pos = pos.below();
-    }
-
-    @Inject(method = "tick", cancellable = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;levelEvent(ILnet/minecraft/core/BlockPos;I)V"))
-    public void felt$entityChangeBlock(CallbackInfo ci) {
-        var result = CraftEventFactory.callEntityChangeBlockEvent(this.mob, felt$pos, Blocks.AIR.defaultBlockState(), false);
-        felt$pos = null;
-        if (!result) {
+    @Inject(method = "tick", cancellable = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/LevelEvent;playParticlesAndSoundDestroyBlock(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V"))
+    private void felt$eatGrassBlock(CallbackInfo ci, @Local(ordinal = 1) BlockPos pos) {
+        if (!CraftEventFactory.callEntityChangeBlockEvent(this.mob, pos, Blocks.DIRT.defaultBlockState(), false)) {
             ci.cancel();
         }
     }

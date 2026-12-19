@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPig.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPig.java
+index 4d855fe607..48e9b176cd 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPig.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftPig.java
-@@ -46,7 +46,7 @@
+@@ -46,7 +46,7 @@ public class CraftPig extends CraftAnimals implements Pig {
      public void setBoostTicks(int ticks) {
          Preconditions.checkArgument(ticks >= 0, "ticks must be >= 0");
  

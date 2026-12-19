@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/RecipeIterator.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/RecipeIterator.java
+index b7b342f77e..ee66657579 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/RecipeIterator.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/RecipeIterator.java
 @@ -1,18 +1,22 @@
@@ -26,7 +27,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/RecipeI
      }
  
      @Override
-@@ -28,9 +32,12 @@
+@@ -28,9 +32,12 @@ public class RecipeIterator implements Iterator<Recipe> {
  
      @Override
      public void remove() {

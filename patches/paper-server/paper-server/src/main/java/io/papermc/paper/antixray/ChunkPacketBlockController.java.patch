@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/antixray/ChunkPacketBlockController.java b/paper-server/src/main/java/io/papermc/paper/antixray/ChunkPacketBlockController.java
+index 819d4d0307..466a840458 100644
 --- a/paper-server/src/main/java/io/papermc/paper/antixray/ChunkPacketBlockController.java
 +++ b/paper-server/src/main/java/io/papermc/paper/antixray/ChunkPacketBlockController.java
-@@ -33,7 +33,7 @@
+@@ -33,7 +33,7 @@ public class ChunkPacketBlockController {
      }
  
      public void modifyBlocks(ClientboundLevelChunkWithLightPacket chunkPacket, ChunkPacketInfo<BlockState> chunkPacketInfo) {

@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAbstractSkeleton.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAbstractSkeleton.java
+index 879f57922c..1b02f894c1 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAbstractSkeleton.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftAbstractSkeleton.java
-@@ -22,11 +22,11 @@
+@@ -22,11 +22,11 @@ public abstract class CraftAbstractSkeleton extends CraftMonster implements Abst
  
      @Override
      public boolean shouldBurnInDay() {

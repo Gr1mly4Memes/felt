@@ -53,7 +53,10 @@ dependencies {
     installerFabric("net.fabricmc.fabric-api:fabric-api:${fabric_api_version}") { transitive = false }
     installerFabric("net.minecrell:terminalconsoleappender:${terminal_console_appender_version}") { exclude group: 'org.apache.logging.log4j', module: 'log4j-core' }
     installer project(':felt-paper-api')
-    installer "org.spongepowered:configurate-yaml:${configurate_paper_version}"
+    installer "commons-codec:commons-codec:${commons_codec_version}"
+    installer "org.geysermc.configurate:configurate-yaml:${configurate_paper_version}"
+    installer platform("io.papermc.pearl:pearl-bom:${paper_pearl_version}")
+    installer "io.papermc.pearl:pearl-console-log4j"
     installer platform("net.kyori:adventure-bom:${adventure_version}")
     installer "net.kyori:adventure-text-serializer-ansi"
 

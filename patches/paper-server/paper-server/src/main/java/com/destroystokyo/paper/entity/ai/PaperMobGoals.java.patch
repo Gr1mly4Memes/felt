@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/com/destroystokyo/paper/entity/ai/PaperMobGoals.java b/paper-server/src/main/java/com/destroystokyo/paper/entity/ai/PaperMobGoals.java
+index c1629a36b3..256dfff6e9 100644
 --- a/paper-server/src/main/java/com/destroystokyo/paper/entity/ai/PaperMobGoals.java
 +++ b/paper-server/src/main/java/com/destroystokyo/paper/entity/ai/PaperMobGoals.java
-@@ -215,17 +215,17 @@
+@@ -215,17 +215,17 @@ public class PaperMobGoals implements MobGoals {
  
      private GoalSelector getHandle(CraftMob mob, EnumSet<GoalType> types) {
          if (types.contains(GoalType.TARGET)) {

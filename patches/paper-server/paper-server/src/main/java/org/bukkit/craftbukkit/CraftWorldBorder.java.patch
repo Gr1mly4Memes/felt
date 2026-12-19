@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorldBorder.java b/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorldBorder.java
+index 70d4be7ce9..72a5693dbc 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorldBorder.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/CraftWorldBorder.java
-@@ -28,7 +28,14 @@
+@@ -28,7 +28,14 @@ public class CraftWorldBorder implements WorldBorder {
  
      @Override
      public void reset() {

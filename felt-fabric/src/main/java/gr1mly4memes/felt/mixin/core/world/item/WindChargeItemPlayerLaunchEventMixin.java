@@ -22,6 +22,7 @@ import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -45,9 +46,9 @@ public abstract class WindChargeItemPlayerLaunchEventMixin {
     }
 
     @WrapOperation(method = "use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;DDDLnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundSource;FF)V"), require = 1, allow = 1)
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;playSound(Lnet/minecraft/world/entity/Entity;DDDLnet/minecraft/core/Holder;Lnet/minecraft/sounds/SoundSource;FF)V"), require = 1, allow = 1)
     private void felt$deferLaunchSound(Level level, Entity excluded, double x, double y, double z,
-                                          SoundEvent soundEvent, SoundSource soundSource, float volume, float pitch,
+                                          Holder<SoundEvent> soundEvent, SoundSource soundSource, float volume, float pitch,
                                           Operation<Void> original,
                                           Level hostLevel, Player player, InteractionHand hand,
                                           @Share("feltItemLaunchPitch") LocalRef<Supplier<Float>> random,

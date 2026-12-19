@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaAxolotlBucket.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaAxolotlBucket.java
+index a659a2b5c0..711ec450a2 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaAxolotlBucket.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaAxolotlBucket.java
-@@ -8,111 +8,146 @@
+@@ -8,111 +8,146 @@ import net.minecraft.core.component.DataComponents;
  import net.minecraft.nbt.CompoundTag;
  import net.minecraft.nbt.Tag;
  import net.minecraft.world.entity.EntityType;
@@ -26,14 +27,14 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
      static final ItemMetaKeyType<CustomData> BUCKET_ENTITY_TAG = new ItemMetaKeyType<>(DataComponents.BUCKET_ENTITY_DATA, "bucket-entity-tag");
  
 -    static final ItemMetaKeyType<net.minecraft.world.entity.animal.axolotl.Axolotl.Variant> AXOLOTL_VARIANT = new ItemMetaKeyType<>(DataComponents.AXOLOTL_VARIANT, "axolotl-variant");
+-
+-    private net.minecraft.world.entity.animal.axolotl.Axolotl.@Nullable Variant variant;
+-    private @Nullable CompoundTag entityTag;
+-    private @Nullable CompoundTag bucketEntityTag;
 +    private Integer variant;
 +    private CompoundTag entityTag;
 +    private CompoundTag bucketEntityTag;
  
--    private net.minecraft.world.entity.animal.axolotl.Axolotl.@Nullable Variant variant;
--    private @Nullable CompoundTag entityTag;
--    private @Nullable CompoundTag bucketEntityTag;
--
      CraftMetaAxolotlBucket(CraftMetaItem meta) {
          super(meta);
  
@@ -70,23 +71,9 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
 -            getOrEmpty(patch, CraftMetaAxolotlBucket.AXOLOTL_VARIANT).ifPresent((variant) -> {
 -                this.variant = variant;
 -            });
-+        getOrEmpty(patch, AXOLOTL_VARIANT).ifPresent(variant -> this.variant = variant.getId());
-+    }
-+
-+    CraftMetaAxolotlBucket(Map<String, Object> map) {
-+        super(map);
-+
-+        this.promoteUnhandledComponents();
-+        Object variant = SerializableMeta.getObject(Object.class, map, CraftMetaAxolotlBucket.AXOLOTL_VARIANT.BUKKIT, true);
-+        if (variant instanceof String variantName) {
-+            this.variant = net.minecraft.world.entity.animal.axolotl.Axolotl.Variant.valueOf(variantName).getId();
-+        } else if (variant instanceof Integer variantId) {
-+            nativeVariant(variantId);
-+            this.variant = variantId;
-         }
-+        this.migrateLegacyVariant();
-     }
- 
+-        }
+-    }
+-
 -    @Deprecated
 -    private boolean migrateLegacyItem(@Nullable CompoundTag entityTag, @Nullable CompoundTag bucketEntityTag) {
 -        if (entityTag != null) {
@@ -97,6 +84,37 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
 -                    this.entityTag = null;
 -                }
 -            });
+-        }
+-        if (bucketEntityTag != null) {
+-            bucketEntityTag.getInt(CraftMetaAxolotlBucket.VARIANT.NBT).ifPresent(variantId -> {
+-                this.variant = net.minecraft.world.entity.animal.axolotl.Axolotl.Variant.byId(variantId);
+-                bucketEntityTag.remove(CraftMetaAxolotlBucket.VARIANT.NBT);
+-                if (bucketEntityTag.isEmpty()) {
+-                    this.bucketEntityTag = null;
+-                }
+-            });
+-        }
+-        return this.variant != null;
++        getOrEmpty(patch, AXOLOTL_VARIANT).ifPresent(variant -> this.variant = variant.getId());
+     }
+ 
+     CraftMetaAxolotlBucket(Map<String, Object> map) {
+         super(map);
+ 
++        this.promoteUnhandledComponents();
+         Object variant = SerializableMeta.getObject(Object.class, map, CraftMetaAxolotlBucket.AXOLOTL_VARIANT.BUKKIT, true);
+         if (variant instanceof String variantName) {
+-            this.variant = net.minecraft.world.entity.animal.axolotl.Axolotl.Variant.valueOf(variantName);
+-        } else if (variant instanceof Integer variantId) { // legacy
+-            this.variant = net.minecraft.world.entity.animal.axolotl.Axolotl.Variant.byId(variantId);
++            this.variant = net.minecraft.world.entity.animal.axolotl.Axolotl.Variant.valueOf(variantName).getId();
++        } else if (variant instanceof Integer variantId) {
++            nativeVariant(variantId);
++            this.variant = variantId;
+         }
++        this.migrateLegacyVariant();
++    }
++
 +    private void promoteUnhandledComponents() {
 +        final DataComponentPatch patch = this.unhandledTags.build();
 +        this.readComponents(patch);
@@ -107,37 +125,21 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
 +            if (value != null && net.minecraft.core.component.Removed.isNotRemoved(value)) {
 +                this.unhandledTags.map.remove(key.TYPE);
 +            }
-         }
--        if (bucketEntityTag != null) {
--            bucketEntityTag.getInt(CraftMetaAxolotlBucket.VARIANT.NBT).ifPresent(variantId -> {
--                this.variant = net.minecraft.world.entity.animal.axolotl.Axolotl.Variant.byId(variantId);
--                bucketEntityTag.remove(CraftMetaAxolotlBucket.VARIANT.NBT);
--                if (bucketEntityTag.isEmpty()) {
--                    this.bucketEntityTag = null;
--                }
--            });
++        }
 +    }
 +
 +    private static Integer legacyVariant(CompoundTag tag) {
 +        if (tag == null || !(tag.get(AXOLOTL_VARIANT.NBT) instanceof net.minecraft.nbt.IntTag value)) {
 +            return null;
-         }
--        return this.variant != null;
++        }
 +        final int id = value.intValue();
 +        return net.minecraft.world.entity.animal.axolotl.Axolotl.Variant.byId(id).getId() == id ? id : null;
-     }
- 
--    CraftMetaAxolotlBucket(Map<String, Object> map) {
--        super(map);
++    }
++
 +    private boolean hasAxolotlEntityTag() {
 +        return this.entityTag != null && this.entityTag.getString("id").filter("minecraft:axolotl"::equals).isPresent();
 +    }
- 
--        Object variant = SerializableMeta.getObject(Object.class, map, CraftMetaAxolotlBucket.AXOLOTL_VARIANT.BUKKIT, true);
--        if (variant instanceof String variantName) {
--            this.variant = net.minecraft.world.entity.animal.axolotl.Axolotl.Variant.valueOf(variantName);
--        } else if (variant instanceof Integer variantId) { // legacy
--            this.variant = net.minecraft.world.entity.animal.axolotl.Axolotl.Variant.byId(variantId);
++
 +    private void migrateLegacyVariant() {
 +        if (!this.hasVariant()) {
 +            Integer legacy = legacyVariant(this.bucketEntityTag);
@@ -156,10 +158,10 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
 +                return;
 +            }
 +            this.variant = legacy;
-         }
++        }
 +        this.updateEntityVariant();
-     }
- 
++    }
++
 +    private void updateEntityVariant() {
 +        if (this.hasVariant() && this.hasAxolotlEntityTag()) {
 +            final Integer oldVariant = legacyVariant(this.entityTag);
@@ -176,8 +178,8 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
 +        final var value = net.minecraft.world.entity.animal.axolotl.Axolotl.Variant.byId(id);
 +        com.google.common.base.Preconditions.checkArgument(value.getId() == id, "Invalid axolotl variant id: %s", id);
 +        return value;
-+    }
-+
+     }
+ 
      @Override
      void deserializeInternal(CompoundTag tag, Object context) {
          super.deserializeInternal(tag, context);
@@ -203,7 +205,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
              internalTags.put(CraftMetaAxolotlBucket.BUCKET_ENTITY_TAG.NBT, this.bucketEntityTag);
          }
      }
-@@ -125,13 +160,12 @@
+@@ -125,13 +160,12 @@ public class CraftMetaAxolotlBucket extends CraftMetaItem implements AxolotlBuck
              tag.put(CraftMetaAxolotlBucket.ENTITY_TAG, TypedEntityData.decodeEntity(this.entityTag));
          }
  
@@ -220,7 +222,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
      }
  
      @Override
-@@ -146,13 +180,14 @@
+@@ -146,13 +180,14 @@ public class CraftMetaAxolotlBucket extends CraftMetaItem implements AxolotlBuck
      @Override
      public Axolotl.Variant getVariant() {
          com.google.common.base.Preconditions.checkState(this.hasVariant(), "Variant is absent, check hasVariant first!");
@@ -237,7 +239,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
      }
  
      @Override
-@@ -183,8 +218,8 @@
+@@ -183,8 +218,8 @@ public class CraftMetaAxolotlBucket extends CraftMetaItem implements AxolotlBuck
          final int original;
          int hash = original = super.applyHash();
  
@@ -248,7 +250,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
          }
          if (this.entityTag != null) {
              hash = 61 * hash + this.entityTag.hashCode();
-@@ -206,7 +241,6 @@
+@@ -206,7 +241,6 @@ public class CraftMetaAxolotlBucket extends CraftMetaItem implements AxolotlBuck
          if (this.bucketEntityTag != null) {
              clone.bucketEntityTag = this.bucketEntityTag.copy();
          }
@@ -256,7 +258,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
  
          return clone;
      }
-@@ -215,8 +249,8 @@
+@@ -215,8 +249,8 @@ public class CraftMetaAxolotlBucket extends CraftMetaItem implements AxolotlBuck
      ImmutableMap.Builder<String, Object> serialize(ImmutableMap.Builder<String, Object> builder) {
          super.serialize(builder);
  

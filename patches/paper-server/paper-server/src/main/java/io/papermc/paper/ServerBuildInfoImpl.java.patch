@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java b/paper-server/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
+index 74ffdc823e..8209790ed3 100644
 --- a/paper-server/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
 +++ b/paper-server/src/main/java/io/papermc/paper/ServerBuildInfoImpl.java
 @@ -1,7 +1,9 @@
@@ -12,7 +13,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/ServerBuildInfoImpl.jav
  import java.time.Instant;
  import java.time.temporal.ChronoUnit;
  import java.util.Optional;
-@@ -9,8 +11,6 @@
+@@ -9,8 +11,6 @@ import java.util.OptionalInt;
  import java.util.jar.Manifest;
  import net.kyori.adventure.key.Key;
  import net.minecraft.SharedConstants;
@@ -21,7 +22,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/ServerBuildInfoImpl.jav
  import org.jetbrains.annotations.NotNull;
  
  public record ServerBuildInfoImpl(
-@@ -30,21 +30,22 @@
+@@ -30,21 +30,22 @@ public record ServerBuildInfoImpl(
      private static final String ATTRIBUTE_GIT_BRANCH = "Git-Branch";
      private static final String ATTRIBUTE_GIT_COMMIT = "Git-Commit";
  
@@ -48,7 +49,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/ServerBuildInfoImpl.jav
              SharedConstants.getCurrentVersion().id(),
              SharedConstants.getCurrentVersion().name(),
              getManifestAttribute(manifest, ATTRIBUTE_BUILD_NUMBER)
-@@ -53,7 +54,7 @@
+@@ -53,7 +54,7 @@ public record ServerBuildInfoImpl(
                  .orElse(OptionalInt.empty()),
              getManifestAttribute(manifest, ATTRIBUTE_BUILD_TIME)
                  .map(Instant::parse)
@@ -57,7 +58,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/ServerBuildInfoImpl.jav
              getManifestAttribute(manifest, ATTRIBUTE_GIT_BRANCH),
              getManifestAttribute(manifest, ATTRIBUTE_GIT_COMMIT)
          );
-@@ -91,12 +92,28 @@
+@@ -91,12 +92,28 @@ public record ServerBuildInfoImpl(
          if (representation == StringRepresentation.VERSION_FULL) {
              sb.append(' ');
              sb.append('(');

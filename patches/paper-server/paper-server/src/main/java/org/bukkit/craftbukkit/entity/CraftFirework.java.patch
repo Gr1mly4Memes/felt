@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftFirework.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftFirework.java
+index 1049017509..881dcfa8f3 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftFirework.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftFirework.java
-@@ -104,7 +104,7 @@
+@@ -104,7 +104,7 @@ public class CraftFirework extends CraftProjectile implements Firework {
  
      @Override
      public UUID getSpawningEntity() {

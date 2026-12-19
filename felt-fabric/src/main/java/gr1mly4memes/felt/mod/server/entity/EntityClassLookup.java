@@ -416,6 +416,7 @@ public class EntityClassLookup {
         add(net.minecraft.world.entity.monster.cubemob.AbstractCubeMob.class, new EntityClass<net.minecraft.world.entity.monster.cubemob.AbstractCubeMob>(org.bukkit.entity.AbstractCubeMob.class, org.bukkit.craftbukkit.entity.CraftAbstractCubeMob.class, (server, entity) -> new org.bukkit.craftbukkit.entity.CraftAbstractCubeMob(server, entity) {}));
         add(net.minecraft.world.entity.monster.cubemob.SulfurCube.class, new EntityClass<>(org.bukkit.entity.SulfurCube.class, org.bukkit.craftbukkit.entity.CraftSulfurCube.class, org.bukkit.craftbukkit.entity.CraftSulfurCube::new));
         add(net.minecraft.world.entity.decoration.Cushion.class, new EntityClass<>(org.bukkit.entity.Cushion.class, org.bukkit.craftbukkit.entity.CraftCushion.class, org.bukkit.craftbukkit.entity.CraftCushion::new));
+        add(net.minecraft.world.entity.monster.zombie.Frostbite.class, new EntityClass<>(org.bukkit.entity.Frostbite.class, org.bukkit.craftbukkit.entity.CraftFrostbite.class, org.bukkit.craftbukkit.entity.CraftFrostbite::new));
 
         // vanilla mob types
         add(ElderGuardian.class, new EntityClass<>(org.bukkit.entity.ElderGuardian.class, org.bukkit.craftbukkit.entity.CraftElderGuardian.class, org.bukkit.craftbukkit.entity.CraftElderGuardian::new));
@@ -536,6 +537,7 @@ public class EntityClassLookup {
         add(ThrownEgg.class, new EntityClass<>(org.bukkit.entity.Egg.class, org.bukkit.craftbukkit.entity.CraftEgg.class, org.bukkit.craftbukkit.entity.CraftEgg::new));
         add(LeashFenceKnotEntity.class, new EntityClass<>(org.bukkit.entity.LeashHitch.class, org.bukkit.craftbukkit.entity.CraftLeash.class, org.bukkit.craftbukkit.entity.CraftLeash::new));
         add(Snowball.class, new EntityClass<>(org.bukkit.entity.Snowball.class, org.bukkit.craftbukkit.entity.CraftSnowball.class, org.bukkit.craftbukkit.entity.CraftSnowball::new));
+        add(net.minecraft.world.entity.projectile.throwableitemprojectile.IceBall.class, new EntityClass<>(org.bukkit.entity.IceBall.class, org.bukkit.craftbukkit.entity.CraftIceBall.class, org.bukkit.craftbukkit.entity.CraftIceBall::new));
         add(EyeOfEnder.class, new EntityClass<>(org.bukkit.entity.EnderSignal.class, org.bukkit.craftbukkit.entity.CraftEnderSignal.class, org.bukkit.craftbukkit.entity.CraftEnderSignal::new));
         add(AbstractThrownPotion.class, new EntityClass<>(org.bukkit.entity.ThrownPotion.class, org.bukkit.craftbukkit.entity.CraftThrownPotion.class, CraftEntityTypes.getEntityTypeData(org.bukkit.entity.SplashPotion.class).convertFunction()::apply));
         add(PrimedTnt.class, new EntityClass<>(org.bukkit.entity.TNTPrimed.class, org.bukkit.craftbukkit.entity.CraftTNTPrimed.class, org.bukkit.craftbukkit.entity.CraftTNTPrimed::new));

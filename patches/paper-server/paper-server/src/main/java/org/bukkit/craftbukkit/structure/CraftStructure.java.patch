@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/structure/CraftStructure.java b/paper-server/src/main/java/org/bukkit/craftbukkit/structure/CraftStructure.java
+index 2184aa8222..7a49cfdf48 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/structure/CraftStructure.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/structure/CraftStructure.java
-@@ -144,9 +144,10 @@
+@@ -144,9 +144,10 @@ public class CraftStructure implements Structure {
              try (final ProblemReporter.ScopedCollector problemReporter = new ProblemReporter.ScopedCollector(
                  () -> "entity@" + entity.pos, LOGGER
              )) {

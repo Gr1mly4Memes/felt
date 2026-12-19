@@ -23,7 +23,7 @@ public abstract class AbstractWindChargeMixin extends AbstractHurtingProjectileM
         bridge$pushEntityRemoveCause(EntityRemoveEvent.Cause.HIT);
     }
 
-    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/hurtingprojectile/windcharge/AbstractWindCharge;explode(Lnet/minecraft/world/phys/Vec3;)V", shift = At.Shift.AFTER))
+    @Inject(method = "killFromHeight", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/hurtingprojectile/windcharge/AbstractWindCharge;explode(Lnet/minecraft/world/phys/Vec3;)V", shift = At.Shift.AFTER))
     private void felt$outOfWorld(CallbackInfo ci) {
         bridge$pushEntityRemoveCause(EntityRemoveEvent.Cause.OUT_OF_WORLD);
     }

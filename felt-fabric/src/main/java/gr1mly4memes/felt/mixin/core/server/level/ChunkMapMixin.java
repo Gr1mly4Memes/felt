@@ -212,7 +212,7 @@ public abstract class ChunkMapMixin implements ChunkMapBridge {
         }
         var status = data.read("Status", net.minecraft.world.level.chunk.status.ChunkStatus.CODEC)
             .orElse(net.minecraft.world.level.chunk.status.ChunkStatus.EMPTY);
-        var retrogen = data.read("below_zero_retrogen", net.minecraft.world.level.levelgen.BelowZeroRetrogen.CODEC).orElse(null);
+        var retrogen = data.read("retrogen", net.minecraft.world.level.levelgen.RetroGen.CODEC).orElse(null);
         if (retrogen == null) {
             return status.isOrAfter(net.minecraft.world.level.chunk.status.ChunkStatus.FULL)
                 ? io.papermc.paper.world.chunk.ChunkGenerationState.GENERATED
@@ -230,11 +230,8 @@ public abstract class ChunkMapMixin implements ChunkMapBridge {
         if (rg instanceof CustomChunkGenerator custom) {
             rg = custom.getDelegate();
         }
-        if (rg instanceof NoiseBasedChunkGenerator noise) {
-            this.randomState = RandomState.create(this.level.registryAccess().lookupOrThrow(Registries.NOISE), this.level.getSeed(), noise.generatorSettings().value());
-        } else {
-            this.randomState = RandomState.create(this.level.registryAccess().lookupOrThrow(Registries.NOISE), this.level.getSeed(), false, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 63, net.minecraft.world.level.levelgen.NoiseRouterData.none());
-        }
+        this.randomState = RandomState.createForGenerator(this.level.registryAccess().lookupOrThrow(Registries.NOISE),
+            this.level.getSeed(), rg, this.level);
         this.chunkGeneratorState = generator.createState(level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET), this.randomState, level.getSeed());
         var old = this.worldGenContext;
         this.worldGenContext = new WorldGenContext(old.level(), generator, old.structureManager(), old.lightEngine(), old.mainThreadExecutor(), old.unsavedListener());

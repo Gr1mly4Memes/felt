@@ -2,12 +2,11 @@ diff --git a/paper-server/src/main/java/alternate/current/wire/WireNode.java b/p
 new file mode 100644
 --- /dev/null
 +++ b/paper-server/src/main/java/alternate/current/wire/WireNode.java
-@@ -0,0 +1,122 @@
+@@ -0,0 +1,121 @@
 +package alternate.current.wire;
 +
 +import net.minecraft.core.BlockPos;
 +import net.minecraft.server.level.ServerLevel;
-+import net.minecraft.util.Mth;
 +import net.minecraft.world.level.block.Block;
 +import net.minecraft.world.level.block.Blocks;
 +import net.minecraft.world.level.block.RedstoneWireBlock;
@@ -70,7 +69,7 @@ new file mode 100644
 +
 +    @Override
 +    int priority() {
-+        return Mth.clamp(virtualPower, Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX);
++        return Math.clamp(virtualPower, Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX);
 +    }
 +
 +    @Override
@@ -119,7 +118,7 @@ new file mode 100644
 +            return true;
 +        }
 +
-+        currentPower = LevelHelper.doRedstoneEvent(level, pos, currentPower, Mth.clamp(virtualPower, Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX));
++        currentPower = LevelHelper.doRedstoneEvent(level, pos, currentPower, Math.clamp(virtualPower, Redstone.SIGNAL_MIN, Redstone.SIGNAL_MAX));
 +        state = state.setValue(RedstoneWireBlock.POWER, currentPower);
 +
 +        return LevelHelper.setWireState(level, pos, state, added);

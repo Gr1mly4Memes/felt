@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/command/subcommands/MobcapsCommand.java b/paper-server/src/main/java/io/papermc/paper/command/subcommands/MobcapsCommand.java
+index 86ea6ada75..f8670ab4f6 100644
 --- a/paper-server/src/main/java/io/papermc/paper/command/subcommands/MobcapsCommand.java
 +++ b/paper-server/src/main/java/io/papermc/paper/command/subcommands/MobcapsCommand.java
-@@ -16,7 +16,6 @@
+@@ -16,7 +16,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
  import net.kyori.adventure.text.format.TextColor;
  import net.minecraft.core.registries.BuiltInRegistries;
  import net.minecraft.server.level.ServerLevel;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/subcommands/Mob
  import net.minecraft.world.entity.MobCategory;
  import net.minecraft.world.level.NaturalSpawner;
  import org.bukkit.Bukkit;
-@@ -24,7 +23,6 @@
+@@ -24,7 +23,6 @@ import org.bukkit.NamespacedKey;
  import org.bukkit.World;
  import org.bukkit.command.CommandSender;
  import org.bukkit.craftbukkit.CraftWorld;
@@ -17,7 +18,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/subcommands/Mob
  import org.bukkit.entity.Player;
  import org.checkerframework.checker.nullness.qual.NonNull;
  import org.checkerframework.checker.nullness.qual.Nullable;
-@@ -128,14 +126,19 @@
+@@ -128,14 +126,19 @@ public final class MobcapsCommand implements PaperSubcommand {
              ));
  
              sender.sendMessage(createMobcapsComponent(
@@ -43,7 +44,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/subcommands/Mob
              ));
          }
      }
-@@ -161,17 +164,15 @@
+@@ -161,17 +164,15 @@ public final class MobcapsCommand implements PaperSubcommand {
              return;
          }
  

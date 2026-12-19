@@ -155,7 +155,7 @@ public abstract class ServerLevelMixin extends LevelMixin implements ServerLevel
     }
 
     @ShadowConstructor
-    public void felt$constructor(MinecraftServer minecraftServer, Executor backgroundExecutor, LevelStorageSource.LevelStorageAccess levelSave, ServerLevelData worldInfo, ResourceKey<Level> dimension, LevelStem levelStem, boolean isDebug, long seed, List<CustomSpawner> specialSpawners, boolean shouldBeTicking) {
+    public void felt$constructor(MinecraftServer minecraftServer, Executor backgroundExecutor, LevelStorageSource.LevelStorageAccess levelSave, ServerLevelData worldInfo, ResourceKey<Level> dimension, LevelStem levelStem, List<CustomSpawner> specialSpawners, boolean shouldBeTicking) {
         throw new RuntimeException();
     }
 
@@ -168,7 +168,7 @@ public abstract class ServerLevelMixin extends LevelMixin implements ServerLevel
         craftBridge.bridge$offerEnvironmentCache(worldInfo.getLevelName(), env);
         craftBridge.bridge$offerGeneratorCache(worldInfo.getLevelName(), gen);
         craftBridge.bridge$offerBiomeProviderCache(worldInfo.getLevelName(), biomeProvider);
-        felt$constructor(server, backgroundExecutor, levelSave, worldInfo, dimension, levelStem, isDebug, seed, specialSpawners, shouldBeTicking);
+        felt$constructor(server, backgroundExecutor, levelSave, worldInfo, dimension, levelStem, specialSpawners, shouldBeTicking);
     }
 
     // Support custom chunk generator; in consistency with CraftBukkit
@@ -235,10 +235,10 @@ public abstract class ServerLevelMixin extends LevelMixin implements ServerLevel
         return raw;
     }
 
-    @Decorate(method = "<init>(Lnet/minecraft/server/MinecraftServer;Ljava/util/concurrent/Executor;Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/world/level/storage/ServerLevelData;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/dimension/LevelStem;ZJLjava/util/List;Z)V",
+    @Decorate(method = "<init>(Lnet/minecraft/server/MinecraftServer;Ljava/util/concurrent/Executor;Lnet/minecraft/world/level/storage/LevelStorageSource$LevelStorageAccess;Lnet/minecraft/world/level/storage/ServerLevelData;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/dimension/LevelStem;Ljava/util/List;Z)V",
         inject = true, at = @At(value = "FIELD", target = "Lnet/minecraft/server/level/ServerLevel;chunkSource:Lnet/minecraft/server/level/ServerChunkCache;", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER),
         require = 1, expect = 1, allow = 1)
-    private void felt$initWanderingTraderSpawner(MinecraftServer minecraftServer, Executor backgroundExecutor, LevelStorageSource.LevelStorageAccess levelSave, ServerLevelData worldInfo, ResourceKey<Level> dimension, LevelStem levelStem, boolean isDebug, long seed, List<CustomSpawner> spawners, boolean shouldBeTicking) {
+    private void felt$initWanderingTraderSpawner(MinecraftServer minecraftServer, Executor backgroundExecutor, LevelStorageSource.LevelStorageAccess levelSave, ServerLevelData worldInfo, ResourceKey<Level> dimension, LevelStem levelStem, List<CustomSpawner> spawners, boolean shouldBeTicking) {
         if (WorldCreationContext.ownsPending((ServerLevel) (Object) this) && this.environment == World.Environment.NORMAL) {
             // The chunk source now owns the storage; populate the list before mod loader copies it for its event.
             spawners.add(new net.minecraft.world.entity.npc.wanderingtrader.WanderingTraderSpawner(this.getDataStorage()));
@@ -246,7 +246,7 @@ public abstract class ServerLevelMixin extends LevelMixin implements ServerLevel
     }
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void felt$init(MinecraftServer minecraftServer, Executor backgroundExecutor, LevelStorageSource.LevelStorageAccess levelSave, ServerLevelData worldInfo, ResourceKey<Level> dimension, LevelStem levelStem, boolean isDebug, long seed, List<CustomSpawner> specialSpawners, boolean shouldBeTicking, CallbackInfo ci) {
+    private void felt$init(MinecraftServer minecraftServer, Executor backgroundExecutor, LevelStorageSource.LevelStorageAccess levelSave, ServerLevelData worldInfo, ResourceKey<Level> dimension, LevelStem levelStem, List<CustomSpawner> specialSpawners, boolean shouldBeTicking, CallbackInfo ci) {
         this.pvpMode = this.getGameRules().get(GameRules.PVP);
         for (var category : org.bukkit.entity.SpawnCategory.values()) {
             if (org.bukkit.craftbukkit.util.CraftSpawnCategory.isValidForLimits(category)) {
@@ -288,8 +288,8 @@ public abstract class ServerLevelMixin extends LevelMixin implements ServerLevel
         this.uuid = BukkitWorldIdentity.getUUID(levelSave, this.dimension());
         this.felt$paperConfig = FeltServer.getPaperConfigurations().createWorldConfig(
             io.papermc.paper.configuration.PaperConfigurations.createWorldContextMap(
-                BukkitWorldIdentity.getWorldFolder(levelSave, dimension), dimension.identifier(),
-                this.spigotConfig, this.registryAccess(), this.getGameRules()));
+                minecraftServer, BukkitWorldIdentity.getWorldFolder(levelSave, dimension), dimension.identifier(),
+                this.registryAccess(), this.getGameRules()));
         this.getWorld().setVoidDamageEnabled(this.felt$paperConfig.environment.voidDamageAmount.enabled());
         this.getWorld().setVoidDamageAmount((float)this.felt$paperConfig.environment.voidDamageAmount.or(0));
         this.getWorld().setVoidDamageMinBuildHeightOffset(this.felt$paperConfig.environment.voidDamageMinBuildHeightOffset);

@@ -2,7 +2,6 @@ package gr1mly4memes.felt.mixin.core.world.damagesource;
 
 import gr1mly4memes.felt.bridge.core.world.damagesource.DamageSourceBridge;
 import gr1mly4memes.felt.bridge.core.world.damagesource.DamageSourcesBridge;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageSources;
@@ -36,7 +35,7 @@ public abstract class DamageSourcesMixin implements DamageSourcesBridge {
     public DamageSource poison;
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void felt$init(RegistryAccess p_270740_, CallbackInfo ci) {
+    private void felt$init(CallbackInfo ci) {
         // Dedicated context sources: leave the normal onFire()/magic() sources unmarked.
         this.melting = ((DamageSourceBridge) this.source(DamageTypes.ON_FIRE)).bridge$melting();
         this.melting = ((DamageSourceBridge) this.melting).bridge$knownCause(DamageCause.MELTING);

@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/WrapperAwareSerializer.java b/paper-server/src/main/java/io/papermc/paper/adventure/WrapperAwareSerializer.java
+index a16344476a..449246b44d 100644
 --- a/paper-server/src/main/java/io/papermc/paper/adventure/WrapperAwareSerializer.java
 +++ b/paper-server/src/main/java/io/papermc/paper/adventure/WrapperAwareSerializer.java
 @@ -1,21 +1,18 @@
@@ -27,7 +28,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/WrapperAwareS
      }
  
      @Override
-@@ -23,7 +20,7 @@
+@@ -23,7 +20,7 @@ public final class WrapperAwareSerializer implements ComponentSerializer<Compone
          if (input instanceof AdventureComponent) {
              return ((AdventureComponent) input).adventure;
          }
@@ -36,7 +37,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/adventure/WrapperAwareS
          final Object obj = ComponentSerialization.CODEC.encodeStart(ops, input)
              .getOrThrow(s -> new RuntimeException("Failed to encode Minecraft Component: " + input + "; " + s));
          final Pair<Component, Object> converted = AdventureCodecs.COMPONENT_CODEC.decode(ops, obj)
-@@ -33,7 +30,7 @@
+@@ -33,7 +30,7 @@ public final class WrapperAwareSerializer implements ComponentSerializer<Compone
  
      @Override
      public net.minecraft.network.chat.Component serialize(final Component component) {

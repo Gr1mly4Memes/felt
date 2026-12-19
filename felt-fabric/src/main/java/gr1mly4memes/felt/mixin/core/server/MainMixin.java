@@ -5,6 +5,7 @@ import gr1mly4memes.felttools.mixin.DecorationOps;
 import gr1mly4memes.felt.mod.util.FeltCaptures;
 import gr1mly4memes.felt.mod.util.BukkitOptionParser;
 import io.papermc.paper.plugin.PluginInitializerManager;
+import io.papermc.paper.configuration.PaperConfigurationsInitializer;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import net.minecraft.server.Main;
@@ -39,6 +40,8 @@ public class MainMixin {
 
     @Inject(method = "main([Ljava/lang/String;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/Bootstrap;bootStrap()V"), remap = false)
     private static void felt$loadPluginProviders(String[] args, CallbackInfo ci) throws Exception {
-        PluginInitializerManager.load(FeltCaptures.getBukkitOptions());
+        var options = FeltCaptures.getBukkitOptions();
+        PaperConfigurationsInitializer.load(options);
+        PluginInitializerManager.load(options);
     }
 }

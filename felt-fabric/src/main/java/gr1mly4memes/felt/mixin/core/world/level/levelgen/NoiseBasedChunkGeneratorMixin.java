@@ -2,21 +2,25 @@ package gr1mly4memes.felt.mixin.core.world.level.levelgen;
 
 import gr1mly4memes.felt.bridge.core.world.level.LevelAccessorBridge;
 import gr1mly4memes.felt.bridge.core.world.level.levelgen.NoiseBasedChunkGeneratorBridge;
-import gr1mly4memes.felt.bridge.core.world.level.levelgen.WorldGenerationContextBridge;
 import gr1mly4memes.felttools.mixin.Decorate;
 import gr1mly4memes.felttools.mixin.DecorationOps;
 import gr1mly4memes.felttools.mixin.Local;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.util.Util;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.StructureManager;
-import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.chunk.CarvingMask;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.ChunkTerrainBuilder;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
+import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
+import net.minecraft.world.level.levelgen.densityfunction.DensitySamplerSet;
+import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
+import net.minecraft.world.level.levelgen.material.MaterialRules;
+import gr1mly4memes.felt.mod.server.worldgen.TerrainGenerationContext;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseChunk;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -38,42 +42,15 @@ public abstract class NoiseBasedChunkGeneratorMixin implements NoiseBasedChunkGe
     @Unique
     private final ThreadLocal<CustomChunkGenerator> felt$customGenerator = new ThreadLocal<>();
 
-    @Unique
-    private final ThreadLocal<Level> felt$generationLevel = new ThreadLocal<>();
-
-    @Unique
-    private void felt$restoreGenerationLevel(Level previous) {
-        if (previous == null) {
-            this.felt$generationLevel.remove();
-        } else {
-            this.felt$generationLevel.set(previous);
-        }
-    }
-
-    @Decorate(method = "buildSurface", at = @At(value = "NEW", target = "(Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/level/LevelHeightAccessor;)Lnet/minecraft/world/level/levelgen/WorldGenerationContext;"), require = 1, allow = 1)
-    private WorldGenerationContext felt$surfaceContext(ChunkGenerator generator, LevelHeightAccessor height) throws Throwable {
-        WorldGenerationContext context = (WorldGenerationContext) DecorationOps.callsite().invoke(generator, height);
-        ((WorldGenerationContextBridge) (Object) context).bridge$setLevel(this.felt$generationLevel.get());
-        return context;
-    }
-
-    @Decorate(method = "generateCarvers", at = @At(value = "NEW", target = "(Lnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/level/LevelHeightAccessor;)Lnet/minecraft/world/level/levelgen/WorldGenerationContext;"), require = 1, allow = 1)
-    private WorldGenerationContext felt$carverContext(ChunkGenerator generator, LevelHeightAccessor height,
-            @Local(ordinal = 0) WorldGenRegion region) throws Throwable {
-        WorldGenerationContext context = (WorldGenerationContext) DecorationOps.callsite().invoke(generator, height);
-        ((WorldGenerationContextBridge) (Object) context).bridge$setLevel(region == null ? this.felt$generationLevel.get() : region.getLevel());
-        return context;
-    }
-
     @Override
     public CompletableFuture<ChunkAccess> bridge$buildTerrain(ChunkAccess chunk, Blender blender, RandomState randomState,
-            StructureManager structureManager, BiomeManager biomeManager, WorldGenRegion carverBiomeRegion,
+            StructureManager structureManager, WorldGenRegion carverBiomeRegion,
             Set<Holder<Biome>> possibleBiomes, CustomChunkGenerator customGenerator) {
         CustomChunkGenerator previous = this.felt$customGenerator.get();
         this.felt$customGenerator.set(customGenerator);
         try {
             return ((NoiseBasedChunkGenerator) (Object) this).buildTerrain(chunk, blender, randomState,
-                structureManager, biomeManager, carverBiomeRegion, possibleBiomes);
+                structureManager, carverBiomeRegion, possibleBiomes);
         } finally {
             this.felt$restoreGenerator(previous);
         }
@@ -88,7 +65,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements NoiseBasedChunkGe
         }
     }
 
-    @Decorate(method = "buildTerrain", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;supplyAsync(Ljava/util/function/Supplier;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"), require = 1, allow = 1)
+    @Decorate(method = "buildTerrain(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/server/level/WorldGenRegion;Ljava/util/Set;)Ljava/util/concurrent/CompletableFuture;", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;supplyAsync(Ljava/util/function/Supplier;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;"), require = 1, allow = 1)
     private CompletableFuture<ChunkAccess> felt$carryGenerator(Supplier<ChunkAccess> work, Executor executor) throws Throwable {
         CustomChunkGenerator generator = this.felt$customGenerator.get();
         Supplier<ChunkAccess> wrapped = work;
@@ -106,7 +83,7 @@ public abstract class NoiseBasedChunkGeneratorMixin implements NoiseBasedChunkGe
         return (CompletableFuture<ChunkAccess>) DecorationOps.callsite().invoke(wrapped, io.papermc.paper.FeatureHooks.getWorldgenExecutor());
     }
 
-    @Decorate(method = "buildTerrain", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;completedFuture(Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;"), require = 1, allow = 1)
+    @Decorate(method = "buildTerrain(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/server/level/WorldGenRegion;Ljava/util/Set;)Ljava/util/concurrent/CompletableFuture;", at = @At(value = "INVOKE", target = "Ljava/util/concurrent/CompletableFuture;completedFuture(Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;"), require = 1, allow = 1)
     private CompletableFuture<ChunkAccess> felt$emptyTerrain(Object value) throws Throwable {
         CompletableFuture<ChunkAccess> original = (CompletableFuture<ChunkAccess>) DecorationOps.callsite().invoke(value);
         CustomChunkGenerator generator = this.felt$customGenerator.get();
@@ -121,83 +98,46 @@ public abstract class NoiseBasedChunkGeneratorMixin implements NoiseBasedChunkGe
         }, io.papermc.paper.FeatureHooks.getWorldgenExecutor());
     }
 
-    @Decorate(method = "lambda$buildTerrain$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/NoiseBasedChunkGenerator;doFill(Lnet/minecraft/world/level/levelgen/NoiseChunk;Lnet/minecraft/world/level/chunk/ChunkAccess;)V"), require = 1, allow = 1)
-    private void felt$shouldGenerateNoise(NoiseBasedChunkGenerator self, NoiseChunk noise, ChunkAccess chunk) throws Throwable {
+    @Decorate(method = "buildTerrain(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/server/level/WorldGenRegion;Ljava/util/Set;Lnet/minecraft/world/level/levelgen/NoiseSettings;)Lnet/minecraft/world/level/chunk/ChunkAccess;",
+        at = @At(value = "NEW", target = "(Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/levelgen/densityfunction/DensitySamplerSet;Lnet/minecraft/world/level/levelgen/densityfunction/DensityVolume;Lnet/minecraft/world/level/levelgen/material/rule/MaterialRule;Lnet/minecraft/world/level/biome/BiomeResolver;Ljava/util/Set;)Lnet/minecraft/world/level/levelgen/ChunkTerrainBuilder;"),
+        require = 1, allow = 1)
+    private ChunkTerrainBuilder felt$terrainContext(RandomState random, DensitySamplerSet samplers, DensityVolume volume,
+            MaterialRule rule, BiomeResolver biomes, Set<Holder<Biome>> possibleBiomes,
+            @Local(ordinal = 0) StructureManager structures, @Local(ordinal = 0) ChunkAccess chunk) throws Throwable {
+        Level level = ((LevelAccessorBridge) structures.level).bridge$getMinecraftWorld();
+        CustomChunkGenerator generator = this.felt$customGenerator.get();
+        MaterialRule effectiveRule = generator == null || generator.shouldGenerateSurface(chunk)
+            ? rule : MaterialRules.sequence();
+        try (var context = TerrainGenerationContext.open(level)) {
+            return (ChunkTerrainBuilder) DecorationOps.callsite().invoke(random, samplers, volume, effectiveRule, biomes, possibleBiomes);
+        }
+    }
+
+    @Decorate(method = "buildTerrain(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/server/level/WorldGenRegion;Ljava/util/Set;Lnet/minecraft/world/level/levelgen/NoiseSettings;)Lnet/minecraft/world/level/chunk/ChunkAccess;",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/NoiseBasedChunkGenerator;generateCarvingMask(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/server/level/WorldGenRegion;Lnet/minecraft/world/level/biome/NoiseBiomeResolver;Lnet/minecraft/world/level/LevelHeightAccessor;Lnet/minecraft/world/level/levelgen/VerticalAnchor$Context;)Lnet/minecraft/world/level/chunk/CarvingMask;"),
+        require = 1, allow = 1)
+    private CarvingMask felt$shouldGenerateCarvers(NoiseBasedChunkGenerator self, ChunkAccess chunk, Blender blender,
+            RandomState random, WorldGenRegion region, NoiseBiomeResolver biomes, LevelHeightAccessor height,
+            VerticalAnchor.Context verticalAnchors) throws Throwable {
+        CustomChunkGenerator generator = this.felt$customGenerator.get();
+        if (generator != null && !generator.shouldGenerateCaves(chunk)) {
+            return null;
+        }
+        return (CarvingMask) DecorationOps.callsite().invoke(self, chunk, blender, random, region, biomes, height, verticalAnchors);
+    }
+
+    @Decorate(method = "buildTerrain(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/server/level/WorldGenRegion;Ljava/util/Set;Lnet/minecraft/world/level/levelgen/NoiseSettings;)Lnet/minecraft/world/level/chunk/ChunkAccess;",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/ChunkTerrainBuilder;fillChunk(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/NoiseChunk;Lnet/minecraft/world/level/chunk/CarvingMask;)V"),
+        require = 1, allow = 1)
+    private void felt$fillTerrain(ChunkTerrainBuilder builder, ChunkAccess chunk, NoiseChunk noise, CarvingMask mask) throws Throwable {
         CustomChunkGenerator generator = this.felt$customGenerator.get();
         if (generator == null || generator.shouldGenerateNoise(chunk)) {
-            DecorationOps.callsite().invoke(self, noise, chunk);
+            DecorationOps.callsite().invoke(builder, chunk, noise, mask);
         }
-    }
-
-    @Decorate(method = "lambda$buildTerrain$0", inject = true, at = @At(value = "FIELD", target = "Lnet/minecraft/world/level/levelgen/NoiseBasedChunkGenerator;settings:Lnet/minecraft/core/Holder;"), require = 1, allow = 1)
-    private void felt$generateNoise(@Local(ordinal = 0) ChunkAccess chunk) {
-        CustomChunkGenerator generator = this.felt$customGenerator.get();
         if (generator != null) {
             generator.fillFromNoise(chunk);
-        }
-    }
-
-    @Decorate(method = "lambda$buildTerrain$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/NoiseBasedChunkGenerator;buildSurface(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/NoiseChunk;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeManager;Ljava/util/Set;Lnet/minecraft/world/level/levelgen/material/rule/MaterialRule;)V"), require = 1, allow = 1)
-    private void felt$shouldGenerateSurface(NoiseBasedChunkGenerator self, ChunkAccess chunk, NoiseChunk noise,
-            RandomState random, BiomeManager biomes, Set<Holder<Biome>> possibleBiomes, MaterialRule rule,
-            @Local(ordinal = 0) StructureManager structureManager) throws Throwable {
-        CustomChunkGenerator generator = this.felt$customGenerator.get();
-        if (generator == null || generator.shouldGenerateSurface(chunk)) {
-            Level previous = this.felt$generationLevel.get();
-            this.felt$generationLevel.set(((LevelAccessorBridge) structureManager.level).bridge$getMinecraftWorld());
-            try {
-                DecorationOps.callsite().invoke(self, chunk, noise, random, biomes, possibleBiomes, rule);
-            } finally {
-                this.felt$restoreGenerationLevel(previous);
-            }
-        }
-    }
-
-    @Decorate(method = "lambda$buildTerrain$0", inject = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/util/profiling/ProfilerFiller;zone(Ljava/lang/String;)Lnet/minecraft/util/profiling/Zone;", ordinal = 2), require = 1, allow = 1)
-    private void felt$generateSurface(@Local(ordinal = 0) ChunkAccess chunk) {
-        CustomChunkGenerator generator = this.felt$customGenerator.get();
-        if (generator != null) {
             generator.buildSurface(chunk);
-        }
-    }
-
-    @Decorate(method = "lambda$buildTerrain$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/NoiseBasedChunkGenerator;generateCarvers(Lnet/minecraft/world/level/chunk/ChunkAccess;Lnet/minecraft/world/level/levelgen/blending/Blender;Lnet/minecraft/world/level/levelgen/NoiseChunk;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/biome/BiomeManager;Lnet/minecraft/server/level/WorldGenRegion;Lnet/minecraft/world/level/levelgen/material/rule/MaterialRule;)V"), require = 1, allow = 1)
-    private void felt$shouldGenerateCarvers(NoiseBasedChunkGenerator self, ChunkAccess chunk, Blender blender,
-            NoiseChunk noise, RandomState random, BiomeManager biomes, WorldGenRegion region, MaterialRule rule,
-            @Local(ordinal = 0) StructureManager structureManager) throws Throwable {
-        CustomChunkGenerator generator = this.felt$customGenerator.get();
-        if (generator == null || generator.shouldGenerateCaves(chunk)) {
-            Level previous = this.felt$generationLevel.get();
-            this.felt$generationLevel.set(((LevelAccessorBridge) structureManager.level).bridge$getMinecraftWorld());
-            try {
-                DecorationOps.callsite().invoke(self, chunk, blender, noise, random, biomes, region, rule);
-            } finally {
-                this.felt$restoreGenerationLevel(previous);
-            }
-        }
-    }
-
-    @Decorate(method = "lambda$buildTerrain$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/NoiseChunk;close()V", ordinal = 0), require = 1, allow = 1)
-    private void felt$generateCarvers(NoiseChunk noise, @Local(ordinal = 0) ChunkAccess chunk) throws Throwable {
-        Throwable failure = null;
-        try {
-            CustomChunkGenerator generator = this.felt$customGenerator.get();
-            if (generator != null) {
-                generator.applyCarvers(chunk);
-            }
-        } catch (Throwable throwable) {
-            failure = throwable;
-        }
-        try {
-            DecorationOps.callsite().invoke(noise);
-        } catch (Throwable throwable) {
-            if (failure == null) {
-                throw throwable;
-            }
-            failure.addSuppressed(throwable);
-        }
-        if (failure != null) {
-            throw failure;
+            generator.applyCarvers(chunk);
         }
     }
 }

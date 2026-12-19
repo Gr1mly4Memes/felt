@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMerchantRecipe.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMerchantRecipe.java
+index a060ce84f0..6d6a763374 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMerchantRecipe.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMerchantRecipe.java
-@@ -45,10 +45,11 @@
+@@ -45,10 +45,11 @@ public class CraftMerchantRecipe extends MerchantRecipe {
                  maxUses,
                  experience,
                  priceMultiplier,
@@ -16,7 +17,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
          this.setSpecialPrice(specialPrice);
          this.setExperienceReward(experienceReward);
      }
-@@ -126,12 +127,12 @@
+@@ -126,12 +127,12 @@ public class CraftMerchantRecipe extends MerchantRecipe {
      // Paper start
      @Override
      public boolean shouldIgnoreDiscounts() {

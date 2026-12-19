@@ -1,5 +1,6 @@
 diff --git a/paper-server/src/main/java/alternate/current/wire/UpdateOrder.java b/paper-server/src/main/java/alternate/current/wire/UpdateOrder.java
 new file mode 100644
+index 0000000000..29338efd16
 --- /dev/null
 +++ b/paper-server/src/main/java/alternate/current/wire/UpdateOrder.java
 @@ -0,0 +1,390 @@

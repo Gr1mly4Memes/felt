@@ -1,15 +1,16 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/ApiMirrorRootNode.java b/paper-server/src/main/java/io/papermc/paper/command/brigadier/ApiMirrorRootNode.java
+index e4437b3947..ae2b1f78cc 100644
 --- a/paper-server/src/main/java/io/papermc/paper/command/brigadier/ApiMirrorRootNode.java
 +++ b/paper-server/src/main/java/io/papermc/paper/command/brigadier/ApiMirrorRootNode.java
-@@ -16,6 +16,7 @@
+@@ -16,6 +16,7 @@ import com.mojang.brigadier.tree.ArgumentCommandNode;
  import com.mojang.brigadier.tree.CommandNode;
  import com.mojang.brigadier.tree.LiteralCommandNode;
  import com.mojang.brigadier.tree.RootCommandNode;
 +import gr1mly4memes.felt.mod.compat.CommandNodeHooks;
+ import io.papermc.paper.command.brigadier.argument.SerializableArgumentMapper;
  import io.papermc.paper.command.brigadier.argument.CustomArgumentType;
  import io.papermc.paper.command.brigadier.argument.VanillaArgumentProviderImpl;
- import io.papermc.paper.command.brigadier.argument.WrappedArgumentCommandNode;
-@@ -85,8 +86,9 @@
+@@ -85,8 +86,9 @@ public abstract class ApiMirrorRootNode extends RootCommandNode<CommandSourceSta
          /*
          This node already has had an unwrapped node created, so we can assume that it's safe to reuse that cached copy.
           */
@@ -21,7 +22,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/ApiMi
          }
  
          // convert the pure brig node into one compatible with the nms dispatcher
-@@ -147,8 +149,8 @@
+@@ -149,8 +151,8 @@ public abstract class ApiMirrorRootNode extends RootCommandNode<CommandSourceSta
          }
  
          // Store unwrapped node before unwrapping children to avoid infinite recursion in cyclic redirects.
@@ -32,7 +33,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/ApiMi
  
          /*
          Add the children to the node, unwrapping each child in the process.
-@@ -181,8 +183,9 @@
+@@ -183,8 +185,9 @@ public abstract class ApiMirrorRootNode extends RootCommandNode<CommandSourceSta
          This was most likely created by API and has a wrapped variant,
          so we can return this safely.
           */
@@ -44,7 +45,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/ApiMi
          }
  
          /*
-@@ -191,7 +194,7 @@
+@@ -193,7 +196,7 @@ public abstract class ApiMirrorRootNode extends RootCommandNode<CommandSourceSta
          restrictive access.
           */
          CommandNode<CommandSourceStack> shadow = new ShadowBrigNode(unwrapped);
@@ -53,7 +54,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/ApiMi
          return shadow;
      }
  
-@@ -225,14 +228,12 @@
+@@ -227,14 +230,12 @@ public abstract class ApiMirrorRootNode extends RootCommandNode<CommandSourceSta
      }
  
      // These are needed for bukkit... we should NOT allow this

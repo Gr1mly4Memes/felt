@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBookSigned.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBookSigned.java
+index 21278df833..0345f24171 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBookSigned.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMetaBookSigned.java
-@@ -46,9 +46,10 @@
+@@ -46,9 +46,10 @@ public class CraftMetaBookSigned extends CraftMetaItem implements BookMeta {
      protected boolean resolved;
      protected int generation;
  
@@ -13,7 +14,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
          if (meta instanceof CraftMetaBookSigned) {
              CraftMetaBookSigned bookMeta = (CraftMetaBookSigned) meta;
              this.title = bookMeta.title;
-@@ -80,26 +81,40 @@
+@@ -80,26 +81,40 @@ public class CraftMetaBookSigned extends CraftMetaItem implements BookMeta {
      CraftMetaBookSigned(DataComponentPatch patch, java.util.Set<net.minecraft.core.component.DataComponentType<?>> extraHandledComponents) {
          super(patch, extraHandledComponents);
  
@@ -66,7 +67,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
  
          Iterable<?> pages = SerializableMeta.getObject(Iterable.class, map, CraftMetaBookSigned.BOOK_PAGES.BUKKIT, true);
          if (pages != null) {
-@@ -111,14 +126,23 @@
+@@ -111,14 +126,23 @@ public class CraftMetaBookSigned extends CraftMetaItem implements BookMeta {
              }
          }
  
@@ -92,7 +93,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
          List<Filterable<Component>> list = new ArrayList<>();
          if (this.pages != null) {
              for (Component page : this.pages) {
-@@ -491,7 +515,7 @@
+@@ -491,7 +515,7 @@ public class CraftMetaBookSigned extends CraftMetaItem implements BookMeta {
      @Override
      public void page(final int page, net.kyori.adventure.text.Component data) {
          Preconditions.checkArgument(this.isValidPage(page), "Invalid page number (%s/%s)", page, this.getPageCount());
@@ -101,7 +102,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftMe
      }
  
      @Override
-@@ -520,7 +544,12 @@
+@@ -520,7 +544,12 @@ public class CraftMetaBookSigned extends CraftMetaItem implements BookMeta {
      public void addPages(net.kyori.adventure.text.Component... pages) {
          if (this.pages == null) this.pages = new ArrayList<>();
          for (net.kyori.adventure.text.Component page : pages) {

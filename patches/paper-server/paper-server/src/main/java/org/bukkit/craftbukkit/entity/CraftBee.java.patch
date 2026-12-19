@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftBee.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftBee.java
+index bc6dae85f7..47d1aeab31 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftBee.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftBee.java
 @@ -1,6 +1,7 @@
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftBee.j
  import net.minecraft.core.BlockPos;
  import org.bukkit.Location;
  import org.bukkit.craftbukkit.CraftServer;
-@@ -86,12 +87,12 @@
+@@ -86,12 +87,12 @@ public class CraftBee extends CraftAnimals implements Bee {
      public void setRollingOverride(net.kyori.adventure.util.TriState rolling) {
          this.getHandle().rollingOverride = rolling;
  

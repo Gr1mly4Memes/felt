@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftSmithingTrimRecipe.java b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftSmithingTrimRecipe.java
+index 04adb26e51..b45ff6d4dd 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftSmithingTrimRecipe.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftSmithingTrimRecipe.java
 @@ -1,7 +1,7 @@
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/inventory/CraftSm
  import net.minecraft.world.item.crafting.RecipeHolder;
  import org.bukkit.NamespacedKey;
  import org.bukkit.craftbukkit.inventory.trim.CraftTrimPattern;
-@@ -30,13 +30,14 @@
+@@ -30,13 +30,14 @@ public class CraftSmithingTrimRecipe extends SmithingTrimRecipe implements Craft
  
      @Override
      public RecipeHolder<?> toMinecraftRecipe() {

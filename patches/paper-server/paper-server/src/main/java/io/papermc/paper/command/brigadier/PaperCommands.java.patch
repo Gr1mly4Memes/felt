@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/PaperCommands.java b/paper-server/src/main/java/io/papermc/paper/command/brigadier/PaperCommands.java
+index 8ca1478b4e..966bf85499 100644
 --- a/paper-server/src/main/java/io/papermc/paper/command/brigadier/PaperCommands.java
 +++ b/paper-server/src/main/java/io/papermc/paper/command/brigadier/PaperCommands.java
-@@ -7,6 +7,7 @@
+@@ -7,6 +7,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
  import com.mojang.brigadier.suggestion.SuggestionsBuilder;
  import com.mojang.brigadier.tree.CommandNode;
  import com.mojang.brigadier.tree.LiteralCommandNode;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/Paper
  import io.papermc.paper.command.brigadier.bukkit.BukkitCommandNode;
  import io.papermc.paper.plugin.configuration.PluginMeta;
  import io.papermc.paper.plugin.lifecycle.event.LifecycleEventOwner;
-@@ -119,8 +120,8 @@
+@@ -119,8 +120,8 @@ public class PaperCommands implements Commands, PaperRegistrar<LifecycleEventOwn
              }
          }
  
@@ -20,7 +21,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/Paper
  
          registeredLabels.addAll(registeredAliases);
          return registeredLabels.isEmpty() ? Collections.emptySet() : Collections.unmodifiableSet(registeredLabels);
-@@ -128,18 +129,18 @@
+@@ -128,18 +129,18 @@ public class PaperCommands implements Commands, PaperRegistrar<LifecycleEventOwn
  
      private boolean registerCopy(final String aliasLiteral, final LiteralCommandNode<CommandSourceStack> redirectTo, final APICommandMeta meta) {
          final LiteralCommandNode<CommandSourceStack> node = PaperBrigadier.copyLiteral(aliasLiteral, redirectTo);
@@ -42,7 +43,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/Paper
              }
              this.getDispatcher().getRoot().addChild(node);
              return true;
-@@ -155,33 +156,6 @@
+@@ -155,33 +156,6 @@ public class PaperCommands implements Commands, PaperRegistrar<LifecycleEventOwn
  
      @Override
      public @Unmodifiable Set<String> register(final PluginMeta pluginMeta, final String label, final @Nullable String description, final Collection<String> aliases, final BasicCommand basicCommand) {

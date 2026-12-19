@@ -63,9 +63,6 @@ public final class MoonriseWorldTest {
         Bootstrap.bootStrap();
         for (var entry : net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypoints("main", net.fabricmc.api.ModInitializer.class)) entry.onInitialize();
         for (var entry : net.fabricmc.loader.api.FabricLoader.getInstance().getEntrypoints("server", net.fabricmc.api.DedicatedServerModInitializer.class)) entry.onInitializeServer();
-        var freeze = net.minecraft.core.registries.BuiltInRegistries.class.getDeclaredMethod("freeze");
-        freeze.setAccessible(true);
-        freeze.invoke(null);
         Path root = Files.createTempDirectory(Path.of(".").toAbsolutePath(), "native-world-");
         Path properties = root.resolve("server.properties");
         Files.writeString(properties, "online-mode=false\nserver-ip=127.0.0.1\nserver-port=0\nview-distance=2\nsimulation-distance=2\nmax-tick-time=-1\nspawn-protection=0\nenable-status=false\n");

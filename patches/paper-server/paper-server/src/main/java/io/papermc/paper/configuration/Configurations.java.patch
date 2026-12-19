@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/Configurations.java b/paper-server/src/main/java/io/papermc/paper/configuration/Configurations.java
+index d1082c8cbd..3f4eca0b6b 100644
 --- a/paper-server/src/main/java/io/papermc/paper/configuration/Configurations.java
 +++ b/paper-server/src/main/java/io/papermc/paper/configuration/Configurations.java
 @@ -1,7 +1,6 @@
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/Configura
  import io.leangen.geantyref.TypeToken;
  import io.papermc.paper.configuration.constraint.Constraint;
  import io.papermc.paper.configuration.constraint.Constraints;
-@@ -33,7 +32,7 @@
+@@ -40,7 +39,7 @@ import org.spongepowered.configurate.util.CheckedFunction;
  
  public abstract class Configurations<G, W> {
  

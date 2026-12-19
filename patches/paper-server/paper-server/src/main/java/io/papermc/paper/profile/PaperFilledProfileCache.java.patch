@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/profile/PaperFilledProfileCache.java b/paper-server/src/main/java/io/papermc/paper/profile/PaperFilledProfileCache.java
+index 0c0a5cb3f8..5d7b0a9edd 100644
 --- a/paper-server/src/main/java/io/papermc/paper/profile/PaperFilledProfileCache.java
 +++ b/paper-server/src/main/java/io/papermc/paper/profile/PaperFilledProfileCache.java
-@@ -28,7 +28,7 @@
+@@ -28,7 +28,7 @@ import org.slf4j.Logger;
   */
  @NullMarked
  public final class PaperFilledProfileCache {
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/profile/PaperFilledProf
  
      private final ReadWriteLock lock = new ReentrantReadWriteLock();
      private final Map<String, GameProfile> byName = new HashMap<>();
-@@ -107,8 +107,8 @@
+@@ -107,8 +107,8 @@ public final class PaperFilledProfileCache {
      }
  
      private boolean tryCancelCleanup() {

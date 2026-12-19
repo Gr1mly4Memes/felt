@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/argument/SignedMessageResolverImpl.java b/paper-server/src/main/java/io/papermc/paper/command/brigadier/argument/SignedMessageResolverImpl.java
+index 07a23be2cd..c338c53823 100644
 --- a/paper-server/src/main/java/io/papermc/paper/command/brigadier/argument/SignedMessageResolverImpl.java
 +++ b/paper-server/src/main/java/io/papermc/paper/command/brigadier/argument/SignedMessageResolverImpl.java
-@@ -2,10 +2,15 @@
+@@ -2,10 +2,15 @@ package io.papermc.paper.command.brigadier.argument;
  
  import com.mojang.brigadier.context.CommandContext;
  import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -17,7 +18,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/command/brigadier/argum
  import org.jspecify.annotations.NullMarked;
  
  @NullMarked
-@@ -19,12 +24,39 @@
+@@ -19,12 +24,39 @@ public record SignedMessageResolverImpl(MessageArgument.Message message) impleme
      @SuppressWarnings({"rawtypes", "unchecked"})
      @Override
      public CompletableFuture<SignedMessage> resolveSignedMessage(final String argumentName, final CommandContext erased) throws CommandSyntaxException {

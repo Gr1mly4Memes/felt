@@ -186,13 +186,13 @@ public abstract class LevelMixin implements WorldBridge, gr1mly4memes.felt.bridg
     }
 
     @ShadowConstructor
-    public void felt$constructor(WritableLevelData worldInfo, ResourceKey<Level> dimension, RegistryAccess registryAccess, final Holder<DimensionType> dimensionType, boolean isRemote, boolean isDebug, long seed, int maxNeighborUpdate) {
+    public void felt$constructor(WritableLevelData worldInfo, ResourceKey<Level> dimension, RegistryAccess registryAccess, final Holder<DimensionType> dimensionType, boolean isRemote, int maxNeighborUpdate) {
         throw new RuntimeException();
     }
 
     @CreateConstructor
     public void felt$constructor(WritableLevelData worldInfo, ResourceKey<Level> dimension, RegistryAccess registryAccess, final Holder<DimensionType> dimensionType, boolean isRemote, boolean isDebug, long seed, int maxNeighborUpdate, org.bukkit.generator.ChunkGenerator gen, org.bukkit.generator.BiomeProvider biomeProvider, org.bukkit.World.Environment env) {
-        felt$constructor(worldInfo, dimension, registryAccess, dimensionType, isRemote, isDebug, seed, maxNeighborUpdate);
+        felt$constructor(worldInfo, dimension, registryAccess, dimensionType, isRemote, maxNeighborUpdate);
         this.generator = gen;
         this.environment = env;
         this.biomeProvider = biomeProvider;
@@ -201,7 +201,7 @@ public abstract class LevelMixin implements WorldBridge, gr1mly4memes.felt.bridg
     @SuppressWarnings({"DefaultAnnotationParam", "UnnecessaryUnsafe"})
     // InitAuther97: unsafe = true is required because unsafe defaults to false
     @Inject(method = "<init>", at = @At(value = "CTOR_HEAD", unsafe = true))
-    private void felt$preInit(WritableLevelData writableLevelData, ResourceKey resourceKey, RegistryAccess registryAccess, Holder holder, boolean bl, boolean bl2, long l, int i, CallbackInfo ci) {
+    private void felt$preInit(CallbackInfo ci) {
         this.felt$isActual = DistValidate.isValid((LevelAccessor) (Object) this);
     }
 

@@ -1,16 +1,17 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
+index 9dc4a0ebe3..50459d68b3 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-@@ -332,7 +332,7 @@
-             }
-         }
+@@ -346,7 +346,7 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+             relativeFlags.contains(net.minecraft.world.entity.Relative.Z) ? target.z - entity.getZ() : target.z
+         );
  
--        return this.entity.teleport(new TeleportTransition(
+-        return entity.teleport(new TeleportTransition(
 +        TeleportTransition transition = new TeleportTransition(
-             ((CraftWorld) location.getWorld()).getHandle(),
-             CraftLocation.toVec3(location),
+             level,
+             position,
              Vec3.ZERO,
-@@ -341,10 +341,12 @@
+@@ -355,10 +355,12 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
              false,
              false,
              relativeFlags,
@@ -26,8 +27,8 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntit
 +        return entity.teleport(transition) != null;
      }
  
-     public static net.minecraft.world.entity.Relative deltaRelativeToNMS(TeleportFlag.Relative apiFlag) {
-@@ -438,7 +440,7 @@
+     public static net.minecraft.world.entity.Relative relativeToNMS(final TeleportFlag.Relative apiFlag) {
+@@ -469,7 +471,7 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
      @Override
      public void setVisualFire(final TriState fire) {
          Preconditions.checkArgument(fire != null, "TriState cannot be null");
@@ -36,7 +37,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntit
      }
  
      @Override
-@@ -448,7 +450,7 @@
+@@ -479,7 +481,7 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
  
      @Override
      public TriState getVisualFire() {
@@ -45,7 +46,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntit
      }
  
      @Override
-@@ -475,23 +477,23 @@
+@@ -506,23 +508,23 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
  
      @Override
      public boolean isFreezeTickingLocked() {
@@ -74,7 +75,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntit
      }
  
      @Override
-@@ -1135,7 +1137,7 @@
+@@ -1166,7 +1168,7 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
                  this.getHandle().registryAccess()
              );
  
@@ -83,7 +84,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntit
              this.getHandle().saveWithoutId(tagValueOutput);
  
              return tagValueOutput.buildResult();
-@@ -1144,35 +1146,17 @@
+@@ -1175,35 +1177,17 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
  
      // re-sends the spawn entity packet to updated values which cannot be updated otherwise
      protected void update() {
@@ -125,7 +126,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntit
      }
  
      private static PermissibleBase getPermissibleBase() {
-@@ -1200,28 +1184,30 @@
+@@ -1231,28 +1215,30 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
          Preconditions.checkArgument(location.getWorld() != null, "Target world cannot be null");
          Preconditions.checkState(!this.entity.generation, "Cannot teleport entity to an other world during world generation");
          location.checkFinite();
@@ -177,7 +178,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntit
      }
      // Paper end - more teleport API / async chunk API
  
-@@ -1250,26 +1236,17 @@
+@@ -1281,26 +1267,17 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
  
      @Override
      public Location getOrigin() {
@@ -207,7 +208,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntit
      }
  
      @Override
-@@ -1289,7 +1266,8 @@
+@@ -1320,7 +1297,8 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
  
      @Override
      public boolean isTicking() {
@@ -217,7 +218,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/entity/CraftEntit
      }
  
      @Override
-@@ -1314,10 +1292,10 @@
+@@ -1345,10 +1323,10 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
          this.entity.setLevel(((CraftWorld) location.getWorld()).getHandle());
          this.entity.setPos(location.getX(), location.getY(), location.getZ());
          this.entity.setRot(location.getYaw(), location.getPitch());

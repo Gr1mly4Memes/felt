@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/mapping/MergeMap.java b/paper-server/src/main/java/io/papermc/paper/configuration/mapping/MergeMap.java
+index a8ffaa3b0d..f3f62bc3f7 100644
 --- a/paper-server/src/main/java/io/papermc/paper/configuration/mapping/MergeMap.java
 +++ b/paper-server/src/main/java/io/papermc/paper/configuration/mapping/MergeMap.java
 @@ -1,7 +1,6 @@
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/mapping/M
  import io.papermc.paper.configuration.ConfigurationPart;
  import io.papermc.paper.configuration.serializer.collection.map.MapSerializer;
  import java.lang.annotation.Documented;
-@@ -27,7 +26,7 @@
+@@ -27,7 +26,7 @@ import static com.google.common.base.Preconditions.checkState;
  @Retention(RetentionPolicy.RUNTIME)
  public @interface MergeMap {
  

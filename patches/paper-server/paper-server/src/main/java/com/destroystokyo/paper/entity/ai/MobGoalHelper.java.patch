@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/com/destroystokyo/paper/entity/ai/MobGoalHelper.java b/paper-server/src/main/java/com/destroystokyo/paper/entity/ai/MobGoalHelper.java
+index cfacb539c8..95f242ef53 100644
 --- a/paper-server/src/main/java/com/destroystokyo/paper/entity/ai/MobGoalHelper.java
 +++ b/paper-server/src/main/java/com/destroystokyo/paper/entity/ai/MobGoalHelper.java
-@@ -254,6 +254,10 @@
+@@ -256,6 +256,10 @@ public class MobGoalHelper {
      }
  
      public static <T extends Mob> GoalKey<T> getKey(Class<? extends Goal> goalClass) {

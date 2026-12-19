@@ -100,8 +100,8 @@ public abstract class CommandSourceStackMixin implements CommandSourceStackBridg
         return this.felt$bukkitPermissions;
     }
 
-    @Redirect(method = "broadcastToAdmins(Lnet/minecraft/network/chat/Component;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/PlayerList;isOp(Lnet/minecraft/server/players/NameAndId;)Z"))
-    private boolean felt$feedbackPermission(PlayerList instance, NameAndId nameAndId) {
+    @Redirect(method = "broadcastToAdmins(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/commands/CommandSource;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/PlayerList;isOp(Lnet/minecraft/server/players/NameAndId;)Z"))
+    private static boolean felt$feedbackPermission(PlayerList instance, NameAndId nameAndId) {
         if (nameAndId.id() == null) {
             return false;
         }

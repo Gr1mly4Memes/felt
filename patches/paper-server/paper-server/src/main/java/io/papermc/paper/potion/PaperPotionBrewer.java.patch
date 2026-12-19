@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/potion/PaperPotionBrewer.java b/paper-server/src/main/java/io/papermc/paper/potion/PaperPotionBrewer.java
+index 4e998a422c..aef42a44ef 100644
 --- a/paper-server/src/main/java/io/papermc/paper/potion/PaperPotionBrewer.java
 +++ b/paper-server/src/main/java/io/papermc/paper/potion/PaperPotionBrewer.java
-@@ -2,15 +2,7 @@
+@@ -2,15 +2,7 @@ package io.papermc.paper.potion;
  
  import com.google.common.base.Preconditions;
  import java.util.Collection;
@@ -17,7 +18,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/potion/PaperPotionBrewe
  import org.bukkit.potion.PotionBrewer;
  import org.bukkit.potion.PotionEffect;
  import org.bukkit.potion.PotionType;
-@@ -50,22 +42,7 @@
+@@ -50,22 +42,7 @@ public class PaperPotionBrewer implements PotionBrewer {
      @Override
      public void resetPotionMixes() {
          AsyncCatcher.catchOp("Resetting potion mixes");

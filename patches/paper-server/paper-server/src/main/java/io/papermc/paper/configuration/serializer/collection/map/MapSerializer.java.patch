@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/serializer/collection/map/MapSerializer.java b/paper-server/src/main/java/io/papermc/paper/configuration/serializer/collection/map/MapSerializer.java
+index 71a3200fe4..0d72b01b60 100644
 --- a/paper-server/src/main/java/io/papermc/paper/configuration/serializer/collection/map/MapSerializer.java
 +++ b/paper-server/src/main/java/io/papermc/paper/configuration/serializer/collection/map/MapSerializer.java
 @@ -1,6 +1,5 @@
@@ -8,7 +9,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/configuration/serialize
  import io.leangen.geantyref.TypeToken;
  import java.lang.reflect.AnnotatedParameterizedType;
  import java.lang.reflect.AnnotatedType;
-@@ -29,7 +28,7 @@
+@@ -29,7 +28,7 @@ public class MapSerializer implements TypeSerializer.Annotated<Map<?, ?>> {
  
      public static final TypeToken<Map<?, ?>> TYPE = new TypeToken<Map<?, ?>>() {};
  

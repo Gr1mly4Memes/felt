@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftOfflinePlayer.java b/paper-server/src/main/java/org/bukkit/craftbukkit/CraftOfflinePlayer.java
+index 1aa8f1e0a3..7b7c53a98f 100644
 --- a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftOfflinePlayer.java
 +++ b/paper-server/src/main/java/org/bukkit/craftbukkit/CraftOfflinePlayer.java
-@@ -83,7 +83,7 @@
+@@ -83,7 +83,7 @@ public class CraftOfflinePlayer implements OfflinePlayer, ConfigurationSerializa
  
      @Override
      public com.destroystokyo.paper.profile.PlayerProfile getPlayerProfile() { // Paper
@@ -10,7 +11,7 @@ diff --git a/paper-server/src/main/java/org/bukkit/craftbukkit/CraftOfflinePlaye
      }
  
      public Server getServer() {
-@@ -385,7 +385,7 @@
+@@ -385,7 +385,7 @@ public class CraftOfflinePlayer implements OfflinePlayer, ConfigurationSerializa
      }
  
      private ServerStatsCounter getStatisticManager() {

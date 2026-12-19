@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerConfigurationConnection.java b/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerConfigurationConnection.java
+index a49fcd9238..098118e4b9 100644
 --- a/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerConfigurationConnection.java
 +++ b/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerConfigurationConnection.java
-@@ -2,6 +2,7 @@
+@@ -2,6 +2,7 @@ package io.papermc.paper.connection;
  
  import com.destroystokyo.paper.profile.CraftPlayerProfile;
  import com.destroystokyo.paper.profile.PlayerProfile;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerC
  import io.papermc.paper.adventure.PaperAdventure;
  import io.papermc.paper.dialog.Dialog;
  import io.papermc.paper.dialog.PaperDialog;
-@@ -27,7 +28,6 @@
+@@ -27,7 +28,6 @@ import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
  import net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket;
  import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket;
  import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
@@ -17,7 +18,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerC
  import net.minecraft.network.protocol.configuration.ClientboundResetChatPacket;
  import net.minecraft.resources.Identifier;
  import net.minecraft.server.level.ClientInformation;
-@@ -84,7 +84,7 @@
+@@ -84,7 +84,7 @@ public class PaperPlayerConfigurationConnection extends PaperCommonConnection<Se
              final ResourcePackInfo pack = iter.next();
              packs.add(new ClientboundResourcePackPushPacket(pack.id(), pack.uri().toASCIIString(), pack.hash(), request.required(), iter.hasNext() ? Optional.empty() : Optional.ofNullable(prompt)));
              if (request.callback() != ResourcePackCallback.noOp()) {
@@ -26,7 +27,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerC
              }
          }
          packs.forEach(this.packetListener::send);
-@@ -152,7 +152,7 @@
+@@ -152,7 +152,7 @@ public class PaperPlayerConfigurationConnection extends PaperCommonConnection<Se
  
      @Override
      public Set<String> channels() {
@@ -35,7 +36,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/connection/PaperPlayerC
      }
  
      @Override
-@@ -162,7 +162,7 @@
+@@ -162,7 +162,7 @@ public class PaperPlayerConfigurationConnection extends PaperCommonConnection<Se
          if (this.channels().contains(channel)) {
              @SuppressWarnings("deprecation") // "not an API method" does not apply to us
              Identifier id = Identifier.parse(StandardMessenger.validateAndCorrectChannel(channel));

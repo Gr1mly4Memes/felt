@@ -1,4 +1,5 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/WorldMigrationSupport.java b/paper-server/src/main/java/io/papermc/paper/world/migration/WorldMigrationSupport.java
+index f961539a3e..83b11a71f2 100644
 --- a/paper-server/src/main/java/io/papermc/paper/world/migration/WorldMigrationSupport.java
 +++ b/paper-server/src/main/java/io/papermc/paper/world/migration/WorldMigrationSupport.java
 @@ -1,6 +1,5 @@
@@ -8,7 +9,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/migration/WorldMi
  import com.mojang.serialization.Dynamic;
  import io.papermc.paper.world.saveddata.PaperWorldPDC;
  import java.io.DataInputStream;
-@@ -23,10 +22,11 @@
+@@ -23,10 +22,11 @@ import net.minecraft.world.level.storage.LevelSummary;
  import org.jspecify.annotations.NullMarked;
  import org.jspecify.annotations.Nullable;
  import org.slf4j.Logger;

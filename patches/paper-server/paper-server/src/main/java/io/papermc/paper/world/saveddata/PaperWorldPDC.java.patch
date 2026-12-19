@@ -1,7 +1,8 @@
 diff --git a/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperWorldPDC.java b/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperWorldPDC.java
+index 9a38a0824f..9ded40c714 100644
 --- a/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperWorldPDC.java
 +++ b/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperWorldPDC.java
-@@ -3,7 +3,6 @@
+@@ -3,7 +3,6 @@ package io.papermc.paper.world.saveddata;
  import com.mojang.serialization.Codec;
  import java.util.Objects;
  import net.minecraft.resources.Identifier;
@@ -9,7 +10,7 @@ diff --git a/paper-server/src/main/java/io/papermc/paper/world/saveddata/PaperWo
  import net.minecraft.world.level.saveddata.SavedData;
  import net.minecraft.world.level.saveddata.SavedDataType;
  import org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer;
-@@ -16,10 +15,10 @@
+@@ -16,10 +15,10 @@ public final class PaperWorldPDC extends SavedData {
      public static final Codec<PaperWorldPDC> CODEC = CraftPersistentDataContainer.createCodec(DATA_TYPE_REGISTRY)
          .xmap(PaperWorldPDC::new, PaperWorldPDC::persistentData);
      public static final SavedDataType<PaperWorldPDC> TYPE = new SavedDataType<>(

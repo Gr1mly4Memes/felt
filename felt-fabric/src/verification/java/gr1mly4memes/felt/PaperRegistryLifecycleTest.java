@@ -130,7 +130,7 @@ final class PaperRegistryLifecycleTest {
         sounds.register(key, sound, net.minecraft.core.RegistrationInfo.BUILT_IN);
         var holder = net.minecraft.core.Holder.Reference.createStandAlone(sounds, key);
         var lookups = net.minecraft.core.HolderLookup.Provider.create(java.util.stream.Stream.of(sounds));
-        var original = new net.minecraft.resources.RegistryOps.RegistryInfoLookup() {
+        var original = new net.minecraft.core.HolderGetter.Provider() {
             @Override
             @SuppressWarnings("unchecked")
             public <T> java.util.Optional<net.minecraft.core.HolderGetter<T>> lookup(

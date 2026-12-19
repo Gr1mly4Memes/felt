@@ -897,6 +897,7 @@
     "world.level.levelgen.PhantomSpawnerMixin",
     "world.level.levelgen.feature.EndPlatformFeatureMixin",
     "world.level.levelgen.flat.FlatLevelGeneratorSettingsMixin",
+    "world.level.levelgen.structure.MoonriseStructureCheckMixin",
     "world.level.levelgen.structure.StructurePieceMixin",
     "world.level.levelgen.structure.StructureStartMixin",
     "world.level.levelgen.structure.structures.DesertPyramidStructureMixin",

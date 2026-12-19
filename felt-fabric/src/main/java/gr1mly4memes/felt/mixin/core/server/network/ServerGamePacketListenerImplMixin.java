@@ -26,6 +26,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSigningContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.PositionAndRotation;
 import net.minecraft.core.component.DataComponents;
@@ -1171,6 +1172,13 @@ public abstract class ServerGamePacketListenerImplMixin extends ServerCommonPack
 
         var source = this.player.createCommandSourceStack().withSigningContext(commandsigningcontext_a, this.chatMessageChain);
         Commands.performCommand(source, parseresults, command);
+    }
+
+    @Redirect(method = "parseCommand", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/commands/ParseContext;of(Lnet/minecraft/server/level/ServerPlayer;)Lnet/minecraft/commands/ParseContext;"))
+    private ParseContext felt$playerCommandContext(ServerPlayer player) {
+        // Bukkit and Paper predicates need the command sender carried by the stack.
+        return ParseContext.of(player.createCommandSourceStack());
     }
 
     @Inject(method = "tryHandleChat", cancellable = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;getChatVisibility()Lnet/minecraft/world/entity/player/ChatVisiblity;"))

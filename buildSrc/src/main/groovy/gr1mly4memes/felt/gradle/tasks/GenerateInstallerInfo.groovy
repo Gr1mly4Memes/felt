@@ -6,16 +6,22 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.artifacts.component.ComponentIdentifier
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
-import java.nio.file.Files
-
-class GenerateInstallerInfo extends DefaultTask {
+abstract class GenerateInstallerInfo extends DefaultTask {
 
     private String minecraftVersion, fabricLoaderVersion
     private Configuration configuration, fabricExtra
+
+    @InputFile
+    @PathSensitive(PathSensitivity.NONE)
+    abstract RegularFileProperty getFabricLoaderJar()
 
     @Classpath
     Configuration getConfiguration() {
@@ -77,9 +83,6 @@ class GenerateInstallerInfo extends DefaultTask {
 
     @TaskAction
     void run() {
-        def fabricLoaderUrl = "https://maven.fabricmc.net/net/fabricmc/fabric-loader/$fabricLoaderVersion/fabric-loader-${fabricLoaderVersion}.jar"
-        def tmpFabric = Files.createTempFile("fabric", "jar")
-        Utils.download(fabricLoaderUrl, tmpFabric.toFile())
         def libraries = configurationArtifacts(this.configuration)
         def fabricLibraries = configurationArtifacts(this.fabricExtra)
         libraries.each { coordinate, hash ->
@@ -92,7 +95,7 @@ class GenerateInstallerInfo extends DefaultTask {
                 installer  : [
                         minecraft       : minecraftVersion,
                         fabricLoader    : fabricLoaderVersion,
-                        fabricLoaderHash: Utils.sha1(tmpFabric.toFile()),
+                        fabricLoaderHash: Utils.sha1(fabricLoaderJar.get().asFile),
                 ],
                 libraries  : libraries,
                 fabricExtra: fabricLibraries

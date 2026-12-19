@@ -20,7 +20,7 @@ allprojects {
     }
 
     ext {
-        versionName = '26.4'
+        versionName = '26.4.1'
         gitHash = getGitHash()
         feltProject = project(':felt-fabric')
         platformProjects = [ext.feltProject]

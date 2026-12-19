@@ -13,6 +13,9 @@ configurations {
         extendsFrom installer
         attributes.attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
     }
+    installerFabricLoader {
+        transitive = false
+    }
     embedCommon
     embedFabric
     embed
@@ -41,6 +44,7 @@ dependencies {
     implementation 'org.apache.logging.log4j:log4j-jul:2.22.1'
 
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    installerFabricLoader "net.fabricmc:fabric-loader:${fabric_loader_version}"
     implementation "com.google.code.gson:gson:${gson_version}"
 
     for (def lib : installerLibs) {
@@ -135,6 +139,7 @@ tasks.register('fabricJar', Jar) {
 tasks.register('generateInstallerInfo', GenerateInstallerInfo) {
     minecraftVersion = minecraft_version
     fabricLoaderVersion = fabric_loader_version
+    fabricLoaderJar.set(layout.file(providers.provider { configurations.installerFabricLoader.singleFile }))
     def installer = file('build/felt_installer/META-INF/installer.json')
     outputs.file(installer)
     configuration = project.configurations.installer

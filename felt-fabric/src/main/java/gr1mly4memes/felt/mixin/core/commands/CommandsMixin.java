@@ -123,7 +123,7 @@ public abstract class CommandsMixin implements CommandsBridge {
 
     /**
      * @author Felt
-     * @reason Dispatch Paper and Bukkit tree events around the vanilla 26.4 suggestion tree.
+     * @reason Dispatch Paper and Bukkit tree events around the vanilla 26.4.1 suggestion tree.
      */
     @org.spongepowered.asm.mixin.Overwrite
     @SuppressWarnings({"rawtypes", "unchecked"})

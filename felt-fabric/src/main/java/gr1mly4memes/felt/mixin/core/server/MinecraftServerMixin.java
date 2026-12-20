@@ -18,7 +18,7 @@ import gr1mly4memes.felt.mod.server.BukkitRegistry;
 import gr1mly4memes.felt.mod.server.world.border.FeltBorderChangeListener;
 import gr1mly4memes.felt.mod.server.world.border.FeltDelegatedBorderListener;
 import gr1mly4memes.felt.mod.util.FeltCaptures;
-import gr1mly4memes.felt.util.IteratorUtil;
+import gr1mly4memes.felttools.util.IteratorUtil;
 import gr1mly4memes.felt.mod.config.FeltConfig;
 import gr1mly4memes.felttools.mixin.Decorate;
 import gr1mly4memes.felttools.mixin.DecorationOps;
@@ -474,10 +474,6 @@ public abstract class MinecraftServerMixin extends ReentrantBlockableEventLoop<T
         return DecorationOps.callsite().invoke(instance, k, v);
     }
 
-    /**
-     * @author IzzelAliz
-     * @reason
-     */
     @Overwrite
     public final void prepareLevels() {
         for (ServerLevel serverWorld : this.levels.values()) {

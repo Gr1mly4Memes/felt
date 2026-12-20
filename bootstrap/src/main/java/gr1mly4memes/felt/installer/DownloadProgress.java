@@ -1,23 +1,17 @@
 package gr1mly4memes.felt.installer;
 
 /**
- * Renders a console progress bar for parallel downloads. The total may grow
- * dynamically as nested dependency sets are discovered.
+ * Renders a console progress bar for a batch of downloads.
  */
 public class DownloadProgress {
 
     private static final int WIDTH = 30;
 
-    private int total;
+    private final int total;
     private int completed;
 
     public DownloadProgress(int initialTotal) {
         this.total = Math.max(initialTotal, 0);
-    }
-
-    public synchronized void addTotal(int count) {
-        this.total += Math.max(count, 0);
-        render();
     }
 
     public synchronized void complete() {

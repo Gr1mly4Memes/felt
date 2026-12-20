@@ -1,6 +1,6 @@
 package gr1mly4memes.felt.mixin.core.world.level.block.entity;
 
-import gr1mly4memes.felt.util.ListUtil;
+import gr1mly4memes.felttools.util.ListUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;

@@ -31,8 +31,6 @@ def installerLibs = [
         "org.apache.commons:commons-lang3:${commons_lang3_version}"
 ]
 
-def installerLibsFabric = []
-
 dependencies {
     implementation 'com.google.guava:guava:32.1.2-jre'
     implementation "org.ow2.asm:asm-commons:${asm_version}"
@@ -49,9 +47,6 @@ dependencies {
 
     for (def lib : installerLibs) {
         installer(lib) { exclude group: 'junit', module: 'junit' }
-    }
-    for (def lib : installerLibsFabric) {
-        installerFabric lib
     }
 
     installerFabric("net.fabricmc.fabric-api:fabric-api:${fabric_api_version}") { transitive = false }

@@ -16,7 +16,7 @@ public class FabricMixinPlugin extends FeltMixinPlugin implements AbstractBootst
         super.onLoad(mixinPackage);
         MixinTools.setup();
         try {
-            this.setupMod(FeltPlatform.FABRIC, false);
+            this.setupMod(FeltPlatform.FABRIC);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

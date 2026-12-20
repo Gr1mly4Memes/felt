@@ -5,7 +5,7 @@ import gr1mly4memes.felt.bridge.bukkit.world.entity.EntityTypeBridge;
 import gr1mly4memes.felt.bridge.core.entity.EntityBridge;
 import gr1mly4memes.felt.bridge.core.server.level.ServerPlayerBridge;
 import gr1mly4memes.felt.bridge.core.world.level.WorldBridge;
-import gr1mly4memes.felt.mod.util.Blackhole;
+import gr1mly4memes.felttools.util.Blackhole;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;

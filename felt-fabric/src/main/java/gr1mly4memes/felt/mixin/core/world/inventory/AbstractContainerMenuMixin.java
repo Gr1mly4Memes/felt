@@ -5,7 +5,7 @@ import gr1mly4memes.felt.bridge.core.entity.EntityBridge;
 import gr1mly4memes.felt.bridge.core.world.inventory.AbstractContainerMenuBridge;
 import gr1mly4memes.felt.bridge.core.world.inventory.ContainerListenerInventorySlotBridge;
 import gr1mly4memes.felt.mod.server.world.inventory.FeltInventoryView;
-import gr1mly4memes.felt.mod.util.Blackhole;
+import gr1mly4memes.felttools.util.Blackhole;
 import gr1mly4memes.felttools.mixin.Decorate;
 import gr1mly4memes.felttools.mixin.DecorationOps;
 import gr1mly4memes.felttools.mixin.Local;

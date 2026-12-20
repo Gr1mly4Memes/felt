@@ -1,49 +1,41 @@
 package gr1mly4memes.felt.installer;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonParser;
 
 import java.io.File;
-import java.io.InputStream;
+import java.io.IOException;
 import java.io.InputStreamReader;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.jar.Attributes;
 import java.util.jar.JarFile;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 public class FabricInstaller {
 
     public static Map.Entry<String, List<Path>> applicationInstall() throws Exception {
-        InputStream stream = FabricInstaller.class.getResourceAsStream("/META-INF/installer.json");
-        InstallInfo installInfo = new Gson().fromJson(new InputStreamReader(stream), InstallInfo.class);
-        List<Supplier<Path>> suppliers = MinecraftProvider.checkMavenNoSource(runtimeDeps(installInfo));
-        Path path = Paths.get("libraries/net/fabricmc/fabric-loader", installInfo.installer.fabricLoader, "fabric-loader-" + installInfo.installer.fabricLoader + ".jar");
-        var serverPath = Paths.get("libraries/net/minecraft/server", installInfo.installer.minecraft,
-            "server-" + installInfo.installer.minecraft + ".jar");
-        var installFabric = !Files.exists(path) || fabricClasspathMissing(path) || !Files.exists(serverPath);
-        if (!suppliers.isEmpty() || installFabric) {
-            System.out.println("Downloading missing libraries ...");
-            ExecutorService pool = Executors.newWorkStealingPool(8);
-            DownloadProgress progress = new DownloadProgress(suppliers.size() + (installFabric ? 2 : 0));
-            CompletableFuture<?>[] array = suppliers.stream().map(MinecraftProvider.reportSupply(pool, progress)).toArray(CompletableFuture[]::new);
-            if (installFabric) {
-                var futures = installFabric(installInfo, pool, System.out::println, progress);
-                array = Stream.concat(Arrays.stream(futures), Arrays.stream(array)).toArray(CompletableFuture[]::new);
-            }
-            MinecraftProvider.handleFutures(System.out::println, array);
-            progress.finish();
-            pool.shutdownNow();
+        InstallInfo info = MinecraftProvider.readInstallInfo();
+        String loader = "net.fabricmc:fabric-loader:" + info.installer.fabricLoader;
+        Path loaderPath = Path.of("libraries", Util.mavenToPath(loader));
+        if (!Util.matchesHash(loaderPath, info.installer.fabricLoaderHash)) {
+            MinecraftProvider.download(List.of(new MavenDownloader(Mirrors.getMavenRepo(), loader,
+                loaderPath.toString(), info.installer.fabricLoaderHash)), System.out::println);
         }
-        return classpath(installInfo, path);
+
+        var loaderDeps = fabricDeps(loaderPath);
+        var dependencies = MinecraftProvider.withoutSource(runtimeDeps(info));
+        dependencies.putAll(loaderDeps);
+        List<Supplier<Path>> missing = MinecraftProvider.checkMaven(dependencies);
+
+        String version = info.installer.minecraft;
+        Path server = Path.of("libraries", "net", "minecraft", "server", version, "server-" + version + ".jar");
+        if (!MinecraftProvider.isServerBundle(server, version)) {
+            missing.add(() -> MinecraftProvider.downloadServer(version, server, System.out::println));
+        }
+        MinecraftProvider.download(missing, System.out::println);
+        return classpath(info, loaderPath, server, loaderDeps);
     }
 
     private static final Set<String> BUILTIN_MODS = Set.of(
@@ -60,10 +52,9 @@ public class FabricInstaller {
         return deps;
     }
 
-    private static Map.Entry<String, List<Path>> classpath(InstallInfo info, Path path) throws Exception {
-        var mcPath = String.format("libraries/net/minecraft/server/%1$s/server-%1$s.jar", info.installer.minecraft);
-        System.setProperty("fabric.gameJarPath", Paths.get(mcPath).toAbsolutePath().toString());
-        var loaderDeps = fabricDeps(path);
+    private static Map.Entry<String, List<Path>> classpath(InstallInfo info, Path loaderPath, Path server,
+            Map<String, Map.Entry<String, String>> loaderDeps) throws IOException {
+        System.setProperty("fabric.gameJarPath", server.toAbsolutePath().toString());
         var loaderModules = loaderDeps.keySet().stream()
             .map(it -> it.substring(0, it.lastIndexOf(':'))).collect(Collectors.toSet());
         var gameLibs = runtimeDeps(info).keySet().stream()
@@ -78,21 +69,20 @@ public class FabricInstaller {
         var libs = new ArrayList<Path>();
         loaderDeps.keySet().stream().map(it -> Paths.get("libraries", Util.mavenToPath(it))).forEach(libs::add);
 
-        libs.add(path);
-        try (var file = new JarFile(path.toFile())) {
+        libs.add(loaderPath);
+        try (var file = new JarFile(loaderPath.toFile())) {
             var mainClass = file.getManifest().getMainAttributes().getValue(Attributes.Name.MAIN_CLASS);
             return Map.entry(mainClass, libs);
         }
     }
 
-    private static boolean fabricClasspathMissing(Path fabricLoader) throws Exception {
-        return fabricDeps(fabricLoader).keySet().stream().anyMatch(it -> !Files.exists(Paths.get("libraries", Util.mavenToPath(it))));
-    }
-
     private static Map<String, Map.Entry<String, String>> fabricDeps(Path fabricLoader) throws Exception {
-        var ret = new HashMap<String, Map.Entry<String, String>>();
+        var ret = new LinkedHashMap<String, Map.Entry<String, String>>();
         try (var file = new JarFile(fabricLoader.toFile())) {
-            var entry = file.getEntry("fabric-installer.json");
+            var entry = file.getJarEntry("fabric-installer.json");
+            if (entry == null) {
+                throw new IOException("Missing fabric-installer.json in " + fabricLoader);
+            }
             try (var stream = file.getInputStream(entry)) {
                 var libraries = JsonParser.parseReader(new InputStreamReader(stream)).getAsJsonObject().getAsJsonObject("libraries");
                 for (var block : List.of(libraries.getAsJsonArray("common"), libraries.getAsJsonArray("server"))) {
@@ -109,26 +99,4 @@ public class FabricInstaller {
         return ret;
     }
 
-    @SuppressWarnings("unchecked")
-    private static CompletableFuture<Path>[] installFabric(InstallInfo info, ExecutorService pool, Consumer<String> logger, DownloadProgress progress) {
-        var minecraftData = MinecraftProvider.downloadMinecraftData(info, pool, logger);
-        String coord = String.format("net.fabricmc:fabric-loader:%s", info.installer.fabricLoader);
-        String dist = "libraries/" + Util.mavenToPath(coord);
-        var installerFuture = MinecraftProvider.reportSupply(pool, progress).apply(new MavenDownloader(Mirrors.getMavenRepo(), coord, dist, info.installer.fabricLoaderHash))
-            .thenAccept(path -> {
-                try {
-                    var deps = fabricDeps(path);
-                    var suppliers = MinecraftProvider.checkMaven(deps);
-                    progress.addTotal(suppliers.size());
-                    var array = suppliers.stream().map(MinecraftProvider.reportSupply(pool, progress)).toArray(CompletableFuture[]::new);
-                    MinecraftProvider.handleFutures(logger, array);
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            });
-        var serverFuture = minecraftData.thenCompose(data -> MinecraftProvider.reportSupply(pool, progress).apply(
-            () -> data.downloadServer(String.format("libraries/net/minecraft/server/%1$s/server-%1$s.jar", info.installer.minecraft))
-        ));
-        return new CompletableFuture[]{installerFuture, serverFuture};
-    }
 }

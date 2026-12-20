@@ -6,7 +6,7 @@ import com.google.common.collect.Multimap;
 import gr1mly4memes.felttools.util.Unsafe;
 import gr1mly4memes.felt.mod.server.FeltServer;
 import gr1mly4memes.felt.mod.util.remapper.generated.FeltReflectionHandler;
-import gr1mly4memes.felt.util.ArrayUtil;
+import gr1mly4memes.felttools.util.ArrayUtil;
 import gr1mly4memes.felttools.func.Func4;
 import gr1mly4memes.felttools.product.Product;
 import gr1mly4memes.felttools.product.Product2;

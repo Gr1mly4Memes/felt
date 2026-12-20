@@ -1,7 +1,6 @@
 package gr1mly4memes.felt.boot.fabric.application;
 
-import gr1mly4memes.felt.boot.UnpackProgress;
-
+import java.io.PrintStream;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.net.MalformedURLException;
@@ -32,12 +31,64 @@ public class Main_Fabric {
             Thread.currentThread().setContextClassLoader(classloader);
             var cl = Class.forName(install.getKey(), false, classloader);
             var handle = MethodHandles.lookup().findStatic(cl, "main", MethodType.methodType(void.class, String[].class));
-            UnpackProgress.install(UnpackProgress.countTotal());
-            handle.invoke((Object) args);
+            var output = new BundlerOutput();
+            System.setOut(output);
+            try {
+                handle.invoke((Object) args);
+            } finally {
+                output.restore();
+            }
         } catch (Exception e) {
             e.printStackTrace();
             System.err.println("Fail to launch Felt.");
             System.exit(-1);
+        }
+    }
+
+    private static final class BundlerOutput extends PrintStream {
+        private static final String UNPACK = "Unpacking %s (%s:%s) to %s%n";
+        private static final String CAPTURE = "Starting net.fabricmc.loader.impl.game.minecraft.BundlerClassPathCapture";
+
+        private final PrintStream original;
+        // Fabric invokes the bundler on this thread before the server starts.
+        private final Thread launchThread = Thread.currentThread();
+        private boolean reported;
+
+        private BundlerOutput() {
+            this(System.out);
+        }
+
+        private BundlerOutput(PrintStream original) {
+            super(original, true, original.charset());
+            this.original = original;
+        }
+
+        @Override
+        public PrintStream printf(String format, Object... args) {
+            if (Thread.currentThread() == this.launchThread && UNPACK.equals(format)) {
+                if (!this.reported) {
+                    this.reported = true;
+                    this.original.println("Unpacking Minecraft server files...");
+                }
+                return this;
+            }
+            return super.printf(format, args);
+        }
+
+        @Override
+        public void println(String line) {
+            if (Thread.currentThread() == this.launchThread && CAPTURE.equals(line)) {
+                restore();
+                this.original.println(line);
+            } else {
+                super.println(line);
+            }
+        }
+
+        private void restore() {
+            if (System.out == this) {
+                System.setOut(this.original);
+            }
         }
     }
 

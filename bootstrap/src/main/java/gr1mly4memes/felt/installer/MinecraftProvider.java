@@ -1,149 +1,132 @@
 package gr1mly4memes.felt.installer;
 
-import com.google.gson.*;
+import com.google.gson.Gson;
+import com.google.gson.JsonParser;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.*;
+import java.util.AbstractMap;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
+import java.util.jar.JarFile;
+import java.util.zip.ZipInputStream;
 
 public class MinecraftProvider {
-    static Function<Supplier<Path>, CompletableFuture<Path>> reportSupply(ExecutorService service, DownloadProgress progress) {
-        return it -> CompletableFuture.supplyAsync(it, service).thenApply(path -> {
-            if (progress != null) {
-                progress.complete();
+    static InstallInfo readInstallInfo() throws IOException {
+        try (var stream = MinecraftProvider.class.getResourceAsStream("/META-INF/installer.json")) {
+            if (stream == null) {
+                throw new IOException("Missing META-INF/installer.json");
             }
-            return path;
-        });
+            return new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), InstallInfo.class);
+        }
     }
 
     public static List<Path> modInstall(Consumer<String> logger) throws Throwable {
-        InputStream stream = MinecraftProvider.class.getModule().getResourceAsStream("/META-INF/installer.json");
-        InstallInfo installInfo = new Gson().fromJson(new InputStreamReader(stream), InstallInfo.class);
-        List<Supplier<Path>> suppliers = checkMavenNoSource(installInfo.libraries);
-        if (!suppliers.isEmpty()) {
-            logger.accept("Downloading missing libraries ...");
-            ExecutorService pool = Executors.newFixedThreadPool(8);
-            DownloadProgress progress = new DownloadProgress(suppliers.size());
-            CompletableFuture<?>[] array = suppliers.stream().map(reportSupply(pool, progress)).toArray(CompletableFuture[]::new);
-            handleFutures(logger, array);
-            progress.finish();
-            pool.shutdownNow();
-        }
-        return installInfo.libraries.keySet().stream().map(it -> Paths.get("libraries").resolve(Util.mavenToPath(it))).collect(Collectors.toList());
+        InstallInfo info = readInstallInfo();
+        download(checkMaven(withoutSource(info.libraries)), logger);
+        return info.libraries.keySet().stream().map(coordinate -> Path.of("libraries", Util.mavenToPath(coordinate))).toList();
     }
 
-    static CompletableFuture<MinecraftData> downloadMinecraftData(InstallInfo info, ExecutorService pool, Consumer<String> logger) {
-        return CompletableFuture.supplyAsync(() -> {
-            logger.accept("Downloading mc version manifest...");
-            for (Map.Entry<String, String> entry : Mirrors.getVersionManifest()) {
-                try (var stream = FileDownloader.read(entry.getValue())) {
-                    var bytes = stream.readAllBytes();
-                    var element = new JsonParser().parse(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
-                    var versions = element.getAsJsonArray("versions");
-                    for (var version : versions) {
-                        var id = version.getAsJsonObject().get("id").getAsString();
-                        if (Objects.equals(id, info.installer.minecraft)) {
-                            var url = version.getAsJsonObject().get("url").getAsString();
-                            try (var versionStream = FileDownloader.read(url)) {
-                                var object = new JsonParser().parse(new String(versionStream.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
-                                var downloads = object.getAsJsonObject("downloads");
-                                var server = downloads.getAsJsonObject("server");
-                                var serverUrl = server.get("url").getAsString();
-                                var serverHash = server.get("sha1").getAsString();
-                                // Since 26.1, Mojang distributes named server classes and
-                                // omits server_mappings from the version manifest altogether.
-                                var mapping = downloads.getAsJsonObject("server_mappings");
-                                var mappingUrl = mapping == null ? null : mapping.get("url").getAsString();
-                                var mappingHash = mapping == null ? null : mapping.get("sha1").getAsString();
-                                logger.accept("Minecraft version: %s, server: %s, mappings: %s".formatted(info.installer.minecraft, serverHash, mappingHash));
-                                return new MinecraftProvider.MinecraftData(entry.getKey(),
-                                        Mirrors.mapMojangMirror(serverUrl, entry.getKey()), serverHash,
-                                        mappingUrl == null ? null : Mirrors.mapMojangMirror(mappingUrl, entry.getKey()),
-                                        mappingHash, serverUrl, mappingUrl);
+    static void download(List<Supplier<Path>> tasks, Consumer<String> logger) {
+        if (tasks.isEmpty()) {
+            return;
+        }
+        logger.accept("Downloading missing or invalid libraries ...");
+        var progress = new DownloadProgress(tasks.size());
+        try (var pool = Executors.newFixedThreadPool(Math.min(8, tasks.size()))) {
+            var downloads = tasks.stream()
+                .map(task -> CompletableFuture.runAsync(() -> {
+                    task.get();
+                    progress.complete();
+                }, pool))
+                .toArray(CompletableFuture<?>[]::new);
+            CompletableFuture.allOf(downloads).join();
+            progress.finish();
+        }
+    }
+
+    static Map<String, Map.Entry<String, String>> withoutSource(Map<String, String> hashes) {
+        var dependencies = new LinkedHashMap<String, Map.Entry<String, String>>();
+        hashes.forEach((coordinate, hash) -> dependencies.put(coordinate, new AbstractMap.SimpleImmutableEntry<>(hash, null)));
+        return dependencies;
+    }
+
+    static List<Supplier<Path>> checkMaven(Map<String, Map.Entry<String, String>> dependencies) {
+        List<Supplier<Path>> missing = new ArrayList<>();
+        dependencies.forEach((coordinate, artifact) -> {
+            Path path = Path.of("libraries", Util.mavenToPath(coordinate));
+            if (!Util.matchesHash(path, artifact.getKey())) {
+                missing.add(new MavenDownloader(Mirrors.getMavenRepo(), coordinate,
+                    path.toString(), artifact.getKey(), artifact.getValue()));
+            }
+        });
+        return missing;
+    }
+
+    static boolean isServerBundle(Path path, String version) {
+        if (!Files.isRegularFile(path)) {
+            return false;
+        }
+
+        String serverEntry = "META-INF/versions/" + version + "/server-" + version + ".jar";
+        try (var archive = new JarFile(path.toFile());
+             var bundle = new ZipInputStream(Files.newInputStream(path))) {
+            if (archive.getJarEntry(serverEntry) == null || archive.getJarEntry("META-INF/libraries.list") == null) {
+                return false;
+            }
+            while (bundle.getNextEntry() != null) {
+                // Reading every entry checks the ZIP's CRCs, including the nested server JAR.
+                bundle.transferTo(OutputStream.nullOutputStream());
+            }
+            return true;
+        } catch (IOException corrupt) {
+            return false;
+        }
+    }
+
+    static Path downloadServer(String version, Path path, Consumer<String> logger) {
+        logger.accept("Downloading Minecraft " + version + " manifest...");
+        var failure = new IOException("Could not download Minecraft server " + version);
+        for (var mirror : Mirrors.getVersionManifest()) {
+            try (var stream = FileDownloader.read(mirror.getValue())) {
+                var manifest = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+                for (var entry : manifest.getAsJsonArray("versions")) {
+                    var release = entry.getAsJsonObject();
+                    if (!version.equals(release.get("id").getAsString())) {
+                        continue;
+                    }
+                    try (var versionStream = FileDownloader.read(release.get("url").getAsString())) {
+                        var info = JsonParser.parseReader(new InputStreamReader(versionStream, StandardCharsets.UTF_8)).getAsJsonObject();
+                        var server = info.getAsJsonObject("downloads").getAsJsonObject("server");
+                        String official = server.get("url").getAsString();
+                        String hash = server.get("sha1").getAsString();
+                        String preferred = Mirrors.mapMojangMirror(official, mirror.getKey());
+                        try {
+                            return new FileDownloader(preferred, path.toString(), hash).get();
+                        } catch (UncheckedIOException downloadFailure) {
+                            failure.addSuppressed(downloadFailure);
+                            if (!preferred.equals(official)) {
+                                return new FileDownloader(official, path.toString(), hash).get();
                             }
                         }
                     }
-                    logger.accept("Version %s not available in %s".formatted(info.installer.minecraft, entry.getKey()));
-                } catch (Exception e) {
-                    logger.accept("Failed to download manifest from " + entry.getKey() + "\n  " + e);
+                    break;
                 }
-            }
-            return null;
-        }, pool);
-    }
-
-    static void handleFutures(Consumer<String> logger, CompletableFuture<?>... futures) {
-        for (CompletableFuture<?> future : futures) {
-            try {
-                future.join();
-            } catch (CompletionException e) {
-                logger.accept(e.getCause().toString());
-                Util.throwException(e.getCause());
-            } catch (Exception e) {
-                e.printStackTrace();
-                throw e;
+            } catch (IOException | RuntimeException attemptFailure) {
+                failure.addSuppressed(attemptFailure);
             }
         }
-    }
-
-    static List<Supplier<Path>> checkMavenNoSource(Map<String, String> map) {
-        LinkedHashMap<String, Map.Entry<String, String>> hashMap = new LinkedHashMap<>(map.size());
-        for (Map.Entry<String, String> entry : map.entrySet()) {
-            hashMap.put(entry.getKey(), new AbstractMap.SimpleImmutableEntry<>(entry.getValue(), null));
-        }
-        return checkMaven(hashMap);
-    }
-
-    static List<Supplier<Path>> checkMaven(Map<String, Map.Entry<String, String>> map) {
-        List<Supplier<Path>> incomplete = new ArrayList<>();
-        for (Map.Entry<String, Map.Entry<String, String>> entry : map.entrySet()) {
-            String maven = entry.getKey();
-            String hash = entry.getValue().getKey();
-            String url = entry.getValue().getValue();
-            String path = "libraries/" + Util.mavenToPath(maven);
-            if (new File(path).exists()) {
-                try {
-                    String fileHash = Util.hash(path);
-                    if (!fileHash.equals(hash)) {
-                        incomplete.add(new MavenDownloader(Mirrors.getMavenRepo(), maven, path, hash, url));
-                    }
-                } catch (Exception e) {
-                    incomplete.add(new MavenDownloader(Mirrors.getMavenRepo(), maven, path, hash, url));
-                }
-            } else {
-                incomplete.add(new MavenDownloader(Mirrors.getMavenRepo(), maven, path, hash, url));
-            }
-        }
-        return incomplete;
-    }
-
-    record MinecraftData(String mirror, String serverUrl, String serverHash, String mappingUrl,
-                         String mappingHash, String officialServerUrl, String officialMappingUrl) {
-
-        Path downloadServer(String target) {
-            try {
-                return new FileDownloader(serverUrl, target, serverHash).get();
-            } catch (Exception mirrorFailure) {
-                if (serverUrl.equals(officialServerUrl)) {
-                    throw new CompletionException(mirrorFailure);
-                }
-                try {
-                    return new FileDownloader(officialServerUrl, target, serverHash).get();
-                } catch (Exception officialFailure) {
-                    officialFailure.addSuppressed(mirrorFailure);
-                    throw new CompletionException(officialFailure);
-                }
-            }
-        }
+        throw new UncheckedIOException(failure);
     }
 }

@@ -18,7 +18,7 @@ import gr1mly4memes.felt.bridge.core.world.level.WorldBridge;
 import gr1mly4memes.felt.bridge.core.world.clock.ServerClockOwnerBridge;
 import gr1mly4memes.felt.mod.server.FeltServer;
 import gr1mly4memes.felt.mod.server.world.border.FeltBorderChangeListener;
-import gr1mly4memes.felt.mod.util.Blackhole;
+import gr1mly4memes.felttools.util.Blackhole;
 import gr1mly4memes.felttools.mixin.Decorate;
 import gr1mly4memes.felttools.mixin.DecorationOps;
 import gr1mly4memes.felttools.mixin.Eject;

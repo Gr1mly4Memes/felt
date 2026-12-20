@@ -1,10 +1,12 @@
 package gr1mly4memes.felt.installer;
 
-import java.io.File;
-import java.math.BigInteger;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.DigestInputStream;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 
 class Util {
 
@@ -27,24 +29,24 @@ class Util {
         } else throw new RuntimeException("Wrong maven coordinate " + maven);
     }
 
-    private static final String SHA_PAD = String.format("%040d", 0);
-
-    public static String hash(String path) throws Exception {
-        return hash(new File(path).toPath());
+    static String hash(Path path) throws IOException {
+        MessageDigest digest;
+        try {
+            digest = MessageDigest.getInstance("SHA-1");
+        } catch (NoSuchAlgorithmException failure) {
+            throw new IllegalStateException(failure);
+        }
+        try (var stream = new DigestInputStream(Files.newInputStream(path), digest)) {
+            stream.transferTo(java.io.OutputStream.nullOutputStream());
+        }
+        return HexFormat.of().formatHex(digest.digest());
     }
 
-    public static String hash(File path) throws Exception {
-        return hash(path.toPath());
-    }
-
-    public static String hash(Path path) throws Exception {
-        MessageDigest digest = MessageDigest.getInstance("SHA-1");
-        String hash = new BigInteger(1, digest.digest(Files.readAllBytes(path))).toString(16);
-        return (SHA_PAD + hash).substring(hash.length());
-    }
-
-    @SuppressWarnings("unchecked")
-    public static <E extends Throwable> void throwException(Throwable e) throws E {
-        throw (E) e;
+    static boolean matchesHash(Path path, String expected) {
+        try {
+            return Files.isRegularFile(path) && hash(path).equalsIgnoreCase(expected);
+        } catch (IOException unreadable) {
+            return false;
+        }
     }
 }

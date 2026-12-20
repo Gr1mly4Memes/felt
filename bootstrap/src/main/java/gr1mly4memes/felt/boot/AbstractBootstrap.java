@@ -22,7 +22,6 @@ import java.util.Map;
 import java.util.jar.Attributes;
 import java.util.jar.JarFile;
 import java.util.jar.Manifest;
-import java.util.stream.Collectors;
 
 public interface AbstractBootstrap {
 
@@ -101,13 +100,9 @@ public interface AbstractBootstrap {
     }
 
     default void setupMod(FeltPlatform platform) throws Exception {
-        setupMod(platform, true);
-    }
-
-    default void setupMod(FeltPlatform platform, boolean extract) throws Exception {
         FeltVersion.setVersion(FeltVersion.V26_4);
         FeltPlatform.setPlatform(platform);
-        if (!extract && Boolean.getBoolean("fabric.development")) {
+        if (Boolean.getBoolean("fabric.development")) {
             LogManager.getLogger("Felt").info("Running Felt from development source roots");
             return;
         }
@@ -115,11 +110,6 @@ public interface AbstractBootstrap {
             Manifest manifest = new Manifest(stream);
             Attributes attributes = manifest.getMainAttributes();
             String version = attributes.getValue(Attributes.Name.IMPLEMENTATION_VERSION);
-            if (extract) {
-                try (InputStream common = ownArchiveResource(getClass(), "common.jar")) {
-                    extract(common, version);
-                }
-            }
             String buildTime = attributes.getValue("Implementation-Timestamp");
             LogManager.getLogger("Felt").info("Version {} / Build Date {}", version, buildTime);
         }
@@ -155,32 +145,4 @@ public interface AbstractBootstrap {
         };
     }
 
-    private void extract(InputStream path, String version) throws Exception {
-        System.setProperty("felt.version", version);
-        var dir = Paths.get(".felt", "mod_file");
-        if (!Files.exists(dir)) {
-            Files.createDirectories(dir);
-        }
-        var mod = dir.resolve(version + ".jar");
-        var staged = Files.createTempFile(dir, ".common-", ".jar");
-        try {
-            Files.copy(path, staged, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-            // A rebuilt snapshot can keep its version and commit. Refresh by content,
-            // otherwise replacing the launcher leaves the previous common.jar active.
-            if (!Files.exists(mod) || Boolean.getBoolean("felt.alwaysExtract") || Files.mismatch(staged, mod) != -1L) {
-                try {
-                    Files.move(staged, mod, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
-                } catch (java.nio.file.AtomicMoveNotSupportedException unsupported) {
-                    Files.move(staged, mod, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                }
-                try (var entries = Files.list(dir)) {
-                    for (Path old : entries.filter(file -> !file.equals(mod) && !file.equals(staged)).toList()) {
-                        Files.delete(old);
-                    }
-                }
-            }
-        } finally {
-            Files.deleteIfExists(staged);
-        }
-    }
 }

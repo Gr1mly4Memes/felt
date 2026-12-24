@@ -1,16 +1,17 @@
 package gr1mly4memes.felt.mixin.bukkit;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
 import org.bukkit.craftbukkit.inventory.CraftTransmuteRecipe;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value = CraftTransmuteRecipe.class, remap = false)
 public abstract class CraftTransmuteRecipeMixin {
 
-    @Inject(method = "addToRecipeManager", at = @At("HEAD"))
-    private void felt$validateMaterialCount(CallbackInfo ci) {
+    @Inject(method = "toMinecraftRecipe", at = @At("HEAD"))
+    private void felt$validateMaterialCount(CallbackInfoReturnable<RecipeHolder<?>> cir) {
         CraftTransmuteRecipe recipe = (CraftTransmuteRecipe) (Object) this;
         felt$validateBounds(recipe.getMinimumMaterialCount(), recipe.getMaximumMaterialCount());
     }

@@ -2,8 +2,6 @@
 
 Paper-owned server classes, including anti-xray and `PaperBootstrap`, are compiled from `upstream/Paper`. Minecraft changes still require corresponding Felt mixins; compiling the Paper API alone does not guarantee feature parity.
 
-Full Paper parity remains incomplete. `build-support/paper-parity-status.json` records the behaviors covered by the dedicated-world regression and the remaining audit work. Run `python tools/audit-paper-parity.py` to inventory the pinned upstream patches and Felt-added unsupported-operation sites in `build/paper-parity-audit.json`. An unsupported-operation site is a review candidate, and patch presence alone is not evidence of working behavior.
-
 Per-player natural-spawn caps and cancellation backoff use Moonrise's tick-distance player map, including Paper's natural-only/count-all spawning setting. The Bukkit async chunk and teleport APIs use the native scheduler. Independent world send distance, MobGoals, world void damage, persistent entity spawn/origin metadata, freeze and visual-fire controls, daylight burning, peaceful despawn overrides, furnace cook-speed multipliers and beacon effect ranges are connected to their runtime implementations. Biome and terrain work runs on the worker already selected by Moonrise instead of dispatching to a second executor.
 
 Lootable blocks and vehicles retain their item contents alongside refill tables, persist player loot history, honor replenishment settings and cancellation, and clear used shulker refill data from drops. Campfires support per-slot and all-slot cooking suspension, including saved state. These paths are exercised by the live-world regression rather than being API-only implementations.

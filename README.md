@@ -2,6 +2,9 @@
 
 A Paper server implementation on Fabric.
 
+> [!WARNING]
+> I am a man of moving forward and will **not** support older versions of Felt — only newer versions. If you are running an outdated build, upgrade; there will be no backports or fixes for old releases.
+
 ![License](https://img.shields.io/github/license/Gr1mly4Memes/felt?style=flat-square)
 
 ## Installing
@@ -9,8 +12,6 @@ A Paper server implementation on Fabric.
 * Download the jar.  
 * Launch with command `java -jar felt.jar nogui`. 
   * The `nogui` argument will disable the server control panel.
-
-Read our document for more information.
 
 ## Building
 
@@ -41,7 +42,6 @@ Then build with:
 ### Editing Paper
 
 Open the project from this repository root. The Paper API and server source directories under `upstream/Paper` are Gradle source roots, so they can be edited, indexed, and compiled directly in IntelliJ IDEA.
-
 The files in `patches/` remain the reproducible record of the changes made to the pinned Paper revision:
 
 ```bash
